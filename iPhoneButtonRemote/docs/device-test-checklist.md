@@ -48,3 +48,11 @@ The user reported that the iPhone stopped responding or responded slowly after c
 - [ ] Repeat the gesture tests in a second app and record where pointer behavior differs from touch.
 
 For each failing stage, record the last successful stage, exact Windows error or status, and visible phone behavior. Use `Demonstrated on actual devices`, `Ready for manual device testing`, or `Blocked` for the final feature status.
+
+## Live wheel checkpoints
+
+- [x] Windows dry run emitted two absolute positions, one button press, a small relative step, and a neutral release for one positive notch. It ignored wheel input when disabled, when editing a setting, while checking position or recording, and while another window was focused. Turning off the toggle during a drag released the button.
+- [ ] In the middle of a long Safari article, check that one notch makes a small visible move and several slow notches stop promptly when the wheel stops.
+- [ ] Spin quickly and pause. Check for visible coast, then reverse during a drag and again during coast.
+- [ ] Keep turning in each direction through a pointer re-center. Confirm that scrolling continues and Safari stays open.
+- [ ] Run a preset after live scrolling, then reconnect with the lid open and confirm a fresh turn works after position verification.

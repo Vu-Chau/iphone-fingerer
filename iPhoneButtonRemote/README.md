@@ -1,8 +1,8 @@
 # iPhoneButtonRemote
 
-Use two Windows buttons to test a future Bluetooth remote on an iPhone. Either button can be bound to wheel scrolling, a directional swipe, a saved tap, or a swipe you draw on Windows. The iPhone receives Bluetooth mouse input through AssistiveTouch.
+Use two Windows buttons and a mouse wheel to test a future Bluetooth remote on an iPhone. Either button can be bound to wheel scrolling, a directional swipe, a saved tap, or a swipe you draw on Windows. The iPhone receives Bluetooth mouse input through AssistiveTouch.
 
-**Device status:** The iPhone paired with the composite profile. Both vertical swipe buttons moved a Safari article, and a recorded diagonal swipe replayed from its assigned button. Wheel scrolling produced no visible change in Safari. See the [device checklist and observed results](docs/device-test-checklist.md).
+**Device status.** The iPhone paired with the composite profile. Both vertical swipe buttons moved a Safari article, and a recorded diagonal swipe replayed from its assigned button. Direct Bluetooth wheel counts produced no visible change in Safari. See the [device checklist and observed results](docs/device-test-checklist.md).
 
 ## PowerShell setup
 
@@ -42,7 +42,7 @@ if (-not (Test-Path .\config.local.json)) {
 .\.venv\Scripts\python.exe -m iphone_button_remote run --dry-run --check-binding 1
 ```
 
-The first command opens the controls and prints reports to the console. The second prints a binding without a window. For live wheel input, use `run` without `--dry-run`.
+The first command opens the controls and prints reports to the console. The second prints a binding without a window. Omit `--dry-run` to connect the controls to an iPhone.
 
 - Choose Button **1** or **2** in setup. Choose a direction and click **Bind preset**.
 - For **Saved tap**, click the target location in the portrait drawing area.
@@ -63,6 +63,14 @@ For a new configuration, Button 1 starts as Swipe up and Button 2 as Swipe down.
 Under **Preset swipe settings**, enter **Length (%)** and **Duration (ms)**, then click **Apply**. Length is the intended fraction of the screen dimension along the swipe direction. A shorter duration makes the same swipe faster. Both buttons use these settings for directional presets. Recorded swipes retain the path and timing you drew.
 
 After confirming pointer positioning, tick **Enable taps and swipes after checking**. Keep the existing pairing when switching from the composite diagnostic to these controls. Use the same portrait orientation and pointer sensitivity for recorded paths.
+
+### Live wheel
+
+Turn off **Check position without clicking** after confirming the pointer, then enable **Live wheel**. With the Windows app focused, turn the mouse wheel over the main controls or the drawing area. Wheel up moves toward the start of the page and wheel down moves toward the end. The app sends relative drags between points inside the screen. Slow turns request smaller movements, while fast turns request larger movements and a quicker release so the phone can coast if the app supports it.
+
+Live wheel starts off in each new window. After reconnecting, check pointer positioning again. Use **Stop (Esc)** to release the drag and ignore the tail of a wheel spin. Use **Live wheel** in the dry-run window to inspect the same reports locally.
+
+### Alternate positioning profile
 
 If comparing the basic absolute-positioning profile, stop the app and forget the existing pairing before changing the report map. The phone may cache the old service. Use the AssistiveTouch device entry, or the device's information button under **Settings > Bluetooth** if it also appears there. Remove the old pairing on Windows if needed, then pair again through AssistiveTouch.
 

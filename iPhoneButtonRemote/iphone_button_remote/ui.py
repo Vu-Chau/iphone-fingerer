@@ -43,20 +43,21 @@ async def show_wheel_test(controls, exercise, connected) -> None:
         root.destroy()
 
 
-async def show_controls(transport, config, path, calibration, *, dry_run: bool) -> None:
+async def show_controls(transport, config, path, calibration, *, dry_run: bool, log=print) -> None:
     root = tk.Tk()
     root.title("iPhoneButtonRemote")
     panel = ttk.Frame(root, padding=12)
     panel.grid(sticky="nsew")
     text = tk.StringVar()
     verified = tk.BooleanVar(value=dry_run)
+    live_wheel = tk.BooleanVar(value=False)
 
     def session_changed(session):
         verified.set(dry_run)
         text.set("Dry run" if dry_run else "Mouse reports subscribed" if session else "Pair in AssistiveTouch")
 
     session_changed(transport.session_id)
-    runner = ActionRunner(transport, session_changed)
+    runner = ActionRunner(transport, session_changed, log=log)
     active_button = None
     keys_held = set()
     closed = False
@@ -103,9 +104,9 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
                 runner.stop_repeat()
             active_button = None
 
-    def stop():
+    def stop(*, suppress_wheel_tail=False):
         nonlocal active_button, started_at
-        runner.stop()
+        runner.stop(suppress_wheel_tail=suppress_wheel_tail)
         active_button = None
         started_at = None
         recording.clear()
@@ -124,6 +125,29 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
         if event.widget not in (length_input, duration_input):
             press(number)
 
+    def wheel(event):
+        if not live_wheel.get() or verify_mode.get() or started_at is not None:
+            return
+        try:
+            focus = root.focus_displayof()
+            target = root.winfo_containing(event.x_root, event.y_root)
+        except KeyError:
+            return  # A native combobox popdown is handled by Tk.
+        if focus is None or focus.winfo_toplevel() != root:
+            return
+        if any(widget is not None and widget.winfo_class() in ("Entry", "TEntry", "TCombobox")
+               for widget in (event.widget, focus, target)):
+            return
+        if calibration is None:
+            text.set("Calibrate pointer movement before using live wheel")
+        elif not verified.get():
+            text.set("Check pointer positioning before using live wheel")
+        elif not all(map(transport.supports, (1, 2))):
+            text.set("Required iPhone report subscription is missing")
+        elif runner.feed_wheel(event.delta, calibration):
+            text.set("Live wheel")
+        return "break"
+
     labels = {number: tk.StringVar() for number in ("1", "2")}
     for column, number in enumerate(labels):
         control = ttk.Button(panel, textvariable=labels[number])
@@ -132,7 +156,7 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
         control.bind("<ButtonRelease-1>", lambda _, number=number: release(number))
         root.bind(f"<KeyPress-{number}>", lambda event, number=number: key_press(event, number))
         root.bind(f"<KeyRelease-{number}>", lambda _, number=number: release(number))
-    ttk.Button(panel, text="Stop (Esc)", command=stop).grid(row=0, column=2, padx=3)
+    ttk.Button(panel, text="Stop (Esc)", command=lambda: stop(suppress_wheel_tail=True)).grid(row=0, column=2, padx=3)
 
     setup = ttk.LabelFrame(panel, text="Button setup", padding=8)
     setup.grid(row=1, column=0, columnspan=3, pady=8, sticky="ew")
@@ -181,10 +205,12 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
             save(Action(kind))
 
     ttk.Button(setup, text="Bind preset", command=bind_preset).grid(row=1, column=2, sticky="e")
-    ttk.Checkbutton(setup, text="Check position without clicking", variable=verify_mode).grid(
+    ttk.Checkbutton(setup, text="Check position without clicking", variable=verify_mode,
+                    command=lambda: verify_mode.get() and runner.cancel_live_wheel()).grid(
         row=3, column=0, columnspan=3, sticky="w",
     )
-    ttk.Checkbutton(setup, text="Enable taps and swipes after checking", variable=verified).grid(
+    ttk.Checkbutton(setup, text="Enable taps and swipes after checking", variable=verified,
+                    command=lambda: not verified.get() and runner.cancel_live_wheel()).grid(
         row=4, column=0, columnspan=3, sticky="w",
     )
 
@@ -215,7 +241,11 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
     ttk.Label(swipe_settings, text="Shorter duration is faster.").grid(row=2, column=0, columnspan=3, sticky="w")
     for entry in (length_input, duration_input):
         entry.bind("<Return>", lambda _: apply_swipe_settings())
-    ttk.Label(panel, textvariable=text, wraplength=390).grid(row=3, column=0, columnspan=3, sticky="w")
+    ttk.Checkbutton(panel, text="Live wheel", variable=live_wheel,
+                    command=lambda: not live_wheel.get() and runner.cancel_live_wheel()).grid(
+        row=3, column=0, columnspan=3, sticky="w", pady=(0, 4),
+    )
+    ttk.Label(panel, textvariable=text, wraplength=390).grid(row=4, column=0, columnspan=3, sticky="w")
 
     def point(event):
         x = min(1.0, max(0.0, event.x / (surface.winfo_width() - 1)))
@@ -236,6 +266,7 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
             surface.delete("path")
             surface.create_oval(event.x - 3, event.y - 3, event.x + 3, event.y + 3, fill="#2458aa", tags="path")
         elif selected_kind() == "recorded_swipe":
+            runner.cancel_live_wheel()
             started_at = time.monotonic()
             recording[:] = [Sample(0, target)]
             surface.delete("path")
@@ -267,7 +298,8 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool) 
     surface.bind("<ButtonPress-1>", down)
     surface.bind("<B1-Motion>", drag)
     surface.bind("<ButtonRelease-1>", up)
-    root.bind("<Escape>", lambda _: stop())
+    root.bind("<MouseWheel>", wheel)
+    root.bind("<Escape>", lambda _: stop(suppress_wheel_tail=True))
     root.bind("<FocusOut>", lambda _: root.after_idle(focus_check))
     root.protocol("WM_DELETE_WINDOW", close)
     update_labels()

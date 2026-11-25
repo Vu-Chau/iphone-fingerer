@@ -119,7 +119,7 @@ async def run_controls(args, log=print) -> int:
         from .ui import show_controls
 
         if args.dry_run:
-            await show_controls(PrintTransport(log), config, args.config, calibration, dry_run=True)
+            await show_controls(PrintTransport(log), config, args.config, calibration, dry_run=True, log=log)
         else:
             from .transport import HidTransport
 
@@ -129,7 +129,7 @@ async def run_controls(args, log=print) -> int:
             )
             try:
                 await transport.start()
-                await show_controls(transport, config, args.config, calibration, dry_run=False)
+                await show_controls(transport, config, args.config, calibration, dry_run=False, log=log)
             finally:
                 await transport.close()
         return 0
