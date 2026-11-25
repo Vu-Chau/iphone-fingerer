@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "button1": {
+    "kind": "wheel_up"
+  },
+  "button2": {
+    "kind": "wheel_down"
+  },
+  "wheel_amount": 1,
+  "invert_wheel": false,
+  "repeat_enabled": false,
+  "repeat_delay_ms": 400,
+  "repeat_interval_ms": 120,
+  "swipe_distance": 0.5,
+  "swipe_duration_ms": 300
+}

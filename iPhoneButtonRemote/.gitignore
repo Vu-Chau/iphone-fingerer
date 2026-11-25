@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.egg-info/
+config.local.json
+config.iphone.local.json
