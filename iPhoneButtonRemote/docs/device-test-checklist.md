@@ -24,6 +24,10 @@ Preset swipes are centered, so increasing **Length (%)** moves the starting poin
 - Both dry-run bindings printed their expected wheel reports. The dry-run window constructed and closed, and `pip check` reported no broken requirements.
 - Device behavior remains pending for the absolute-positioning report and the calibrated relative movement that follows it. Corner-based positioning is deferred until there is evidence direct positioning fails on the phone.
 
+## Lid-close and reconnect investigation
+
+The user reported that the iPhone stopped responding or responded slowly after closing the laptop lid. The Windows lid-close action is Sleep on battery and on AC power. The existing log contained repeated keyboard LED write errors, with no mouse reports logged on the day of the investigation. The mouse-only diagnostic keeps both tested pointer report layouts and omits the unused keyboard and media channels. A deliberate reconnect comparison on the phone is pending.
+
 ## Live device checkpoints
 
 - [ ] Probe shows advertising started or started with incomplete advertisement data. Record the exact status.

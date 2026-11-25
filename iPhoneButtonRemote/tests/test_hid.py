@@ -1,10 +1,17 @@
 import unittest
 
 from iphone_button_remote.hid import Report, boot_mouse_report, mouse_report
-from iphone_button_remote.iphone_profile import IPHONE_REPORT_MAP, IPHONE_INPUT_REPORTS, iphone_wire_report
+from iphone_button_remote.iphone_profile import (
+    IPHONE_INPUT_REPORTS, IPHONE_MOUSE_INPUT_REPORTS, IPHONE_MOUSE_REPORT_MAP,
+    IPHONE_REPORT_MAP, iphone_wire_report,
+)
 
 
 class ReportTests(unittest.TestCase):
+    def test_mouse_only_profile_keeps_both_mouse_reports(self):
+        self.assertEqual(IPHONE_MOUSE_INPUT_REPORTS, ((2, 2, 5), (1, 3, 4)))
+        self.assertEqual(len(IPHONE_MOUSE_REPORT_MAP), 108)
+        self.assertEqual(IPHONE_MOUSE_REPORT_MAP, IPHONE_REPORT_MAP[65:173])
     def test_iphone_profile_matches_its_report_references_and_payloads(self):
         self.assertEqual(len(IPHONE_REPORT_MAP), 198)
         self.assertEqual(IPHONE_INPUT_REPORTS, ((3, 1, 8), (2, 2, 5), (1, 3, 4), (4, 4, 2)))

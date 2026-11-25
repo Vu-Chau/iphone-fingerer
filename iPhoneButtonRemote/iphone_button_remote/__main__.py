@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 from contextlib import nullcontext
+from datetime import datetime
 from pathlib import Path
 import sys
 
@@ -9,18 +10,20 @@ from .probe import run_probe
 
 async def wheel_test(
     advertise_seconds: float | None, *, boot_mouse: bool = False, iphone_compat: bool = False,
-    wheel_amount: int = 1, window: bool = False, log=print,
+    iphone_mouse_only: bool = False, wheel_amount: int = 1, window: bool = False, log=print,
 ) -> int:
     from .actions import ActionRunner, Calibration, TimedReport, compile_action
     from .config import Action, Config, Point
     from .hid import boot_mouse_report, mouse_report, position_report
     from .transport import HidTransport
 
-    transport = HidTransport(log, boot_mouse=boot_mouse, iphone_compat=iphone_compat)
+    transport = HidTransport(
+        log, boot_mouse=boot_mouse, iphone_compat=iphone_compat, iphone_mouse_only=iphone_mouse_only,
+    )
     runner = ActionRunner(transport)
     position = Point(.25, .35)
     drags = {}
-    if iphone_compat:
+    if iphone_compat or iphone_mouse_only:
         swipe = Action("swipe_up")
         config = Config(swipe_duration_ms=450)
         drags["d"] = compile_action(swipe, config, Calibration(400, 400))
@@ -28,7 +31,7 @@ async def wheel_test(
     controls = {"1": "Scroll up", "2": "Scroll down", "x": "Move right", "y": "Move down"}
     if boot_mouse:
         controls["b"] = "Boot Mouse"
-    if iphone_compat:
+    if iphone_compat or iphone_mouse_only:
         controls.update({"p": "Move pointer", "d": "Relative drag up", "a": "Absolute drag up"})
 
     def exercise(key):
@@ -101,7 +104,7 @@ async def run_controls(args, log=print) -> int:
     try:
         if args.config.exists():
             config = load_config(args.config)
-        elif args.iphone_compat:
+        elif args.iphone_compat or args.iphone_mouse_only:
             config = Config(button1=Action("swipe_up"), button2=Action("swipe_down"), swipe_duration_ms=450)
         else:
             config = Config()
@@ -120,7 +123,10 @@ async def run_controls(args, log=print) -> int:
         else:
             from .transport import HidTransport
 
-            transport = HidTransport(log, positioning=args.experimental_positioning, iphone_compat=args.iphone_compat)
+            transport = HidTransport(
+                log, positioning=args.experimental_positioning, iphone_compat=args.iphone_compat,
+                iphone_mouse_only=args.iphone_mouse_only,
+            )
             try:
                 await transport.start()
                 await show_controls(transport, config, args.config, calibration, dry_run=False)
@@ -139,7 +145,9 @@ def main() -> int:
     wheel = commands.add_parser("wheel-test", help="Pair an iPhone and send test wheel input")
     wheel.add_argument("--advertise-seconds", type=float, help="Advertise briefly without polling keyboard input")
     wheel.add_argument("--boot-mouse", action="store_true", help="Test Boot Mouse and log iPhone protocol selection")
-    wheel.add_argument("--iphone-compat", action="store_true", help="Test a composite iPhone HID layout with an absolute pointer")
+    wheel_profile = wheel.add_mutually_exclusive_group()
+    wheel_profile.add_argument("--iphone-compat", action="store_true", help="Test the composite iPhone HID layout")
+    wheel_profile.add_argument("--iphone-mouse-only", action="store_true", help="Test iPhone mouse reports without keyboard channels")
     wheel.add_argument("--wheel-amount", type=int, default=1, metavar="COUNTS", help="Wheel counts per press (1 to 127)")
     wheel.add_argument("--window", action="store_true", help="Open clickable test controls")
     wheel.add_argument("--log-file", type=Path, help="Save report status to this file")
@@ -150,6 +158,7 @@ def main() -> int:
     profile = run.add_mutually_exclusive_group()
     profile.add_argument("--experimental-positioning", action="store_true", help="Expose the basic absolute pointer report")
     profile.add_argument("--iphone-compat", action="store_true", help="Use the composite iPhone mouse profile")
+    profile.add_argument("--iphone-mouse-only", action="store_true", help="Use iPhone mouse reports without keyboard channels")
     run.add_argument("--calibration", type=float, nargs=2, metavar=("X_COUNTS", "Y_COUNTS"))
     run.add_argument("--log-file", type=Path, help="Save report status to this file")
     args = parser.parse_args()
@@ -172,13 +181,15 @@ def main() -> int:
             if sys.stdout is not None:
                 print(message)
             if log_file is not None:
-                print(message, file=log_file)
+                timestamp = datetime.now().astimezone().isoformat(timespec="milliseconds")
+                print(f"{timestamp} {message}", file=log_file)
 
         if args.command == "run":
             return asyncio.run(run_controls(args, log=log))
         return asyncio.run(wheel_test(
             args.advertise_seconds, boot_mouse=args.boot_mouse, iphone_compat=args.iphone_compat,
-            wheel_amount=args.wheel_amount, window=args.window, log=log,
+            iphone_mouse_only=args.iphone_mouse_only, wheel_amount=args.wheel_amount,
+            window=args.window, log=log,
         ))
 
 

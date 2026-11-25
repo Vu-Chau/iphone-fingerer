@@ -3,7 +3,10 @@ from collections.abc import Callable
 from uuid import UUID
 
 from .hid import MOUSE_MAP, POSITION_MAP, Report, mouse_report
-from .iphone_profile import IPHONE_INPUT_REPORTS, IPHONE_REPORT_MAP, iphone_wire_report
+from .iphone_profile import (
+    IPHONE_INPUT_REPORTS, IPHONE_MOUSE_INPUT_REPORTS, IPHONE_MOUSE_REPORT_MAP,
+    IPHONE_REPORT_MAP, iphone_wire_report,
+)
 from .probe import HID_SERVICE, advertise
 
 
@@ -52,7 +55,7 @@ async def create_characteristic(service, uuid: int, mode: str, value: bytes | No
 class HidTransport:
     def __init__(
         self, log: Callable[[str], None] = print, *, positioning: bool = False,
-        boot_mouse: bool = False, iphone_compat: bool = False,
+        boot_mouse: bool = False, iphone_compat: bool = False, iphone_mouse_only: bool = False,
     ):
         self._log = log
         self._provider = None
@@ -68,7 +71,8 @@ class HidTransport:
         self._positioning = positioning
         self._boot_mouse = boot_mouse
         self._protocol_modes = {}
-        self._iphone_compat = iphone_compat
+        self._iphone_compat = iphone_compat or iphone_mouse_only
+        self._iphone_mouse_only = iphone_mouse_only
         self._keyboard_leds = {}
 
     def supports(self, report_id: int) -> bool:
@@ -108,7 +112,11 @@ class HidTransport:
                 await create_characteristic(service, 0x2A4A, "read", bytes.fromhex("11 01 00 02"))
                 report_map = MOUSE_MAP + POSITION_MAP if self._positioning else MOUSE_MAP
                 input_reports = ((1, 1, 4), (2, 2, 4)) if self._positioning else ((1, 1, 4),)
-                if self._iphone_compat:
+                if self._iphone_mouse_only:
+                    report_map = IPHONE_MOUSE_REPORT_MAP
+                    input_reports = IPHONE_MOUSE_INPUT_REPORTS
+                    self._log("iPhone mouse-only layout: absolute pointer is Report 2, relative mouse is Report 3")
+                elif self._iphone_compat:
                     report_map = IPHONE_REPORT_MAP
                     input_reports = IPHONE_INPUT_REPORTS
                     self._log("iPhone compatibility layout: absolute pointer is Report 2, relative mouse is Report 3")
@@ -129,7 +137,7 @@ class HidTransport:
                     self._register_report(loop, report_id, report)
 
                 self._register_request(loop, control, "write", self._hid_write)
-                if self._iphone_compat:
+                if self._iphone_compat and not self._iphone_mouse_only:
                     leds = await create_characteristic(service, 0x2A4D, "output")
                     await add_reference(leds, 1, 2)
                     self._register_request(loop, leds, "read", self._read_keyboard_leds)

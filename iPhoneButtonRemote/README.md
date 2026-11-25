@@ -93,6 +93,7 @@ To measure relative movement for swipes, exit the controls and use the **x** and
 | Paired but no wheel subscription | Check the log for Report 1 and confirm the iPhone is using the report-protocol mouse characteristics. |
 | Report says success but Safari stays still | Try a known scrollable page and compare with the optional baseline mouse. Note whether the pointer appears and whether both signs behave the same. |
 | Gesture misses the target | Recheck portrait orientation, pointer positioning, tracking speed, and measured calibration before attempting another tap or drag. |
+| iPhone input stalls after closing the laptop lid | Close the remote and disconnect its AssistiveTouch device before closing the lid. For a controlled reconnect test with the laptop open, `run --iphone-mouse-only` offers the same pointer reports without the keyboard and media channels. Switching profiles requires a fresh pairing. Pass `--log-file` to record timestamps for connection and input events. |
 
 If Windows cannot provide connectable advertising, a second Windows machine with a verified peripheral-capable path is a software-first comparison. If one is available, a standard Bluetooth mouse can validate the phone's pointer behavior while the Windows path is investigated. A BLE HID microcontroller would bypass that Windows peripheral dependency. Its GPIO inputs could invoke the same tested report sequences for wheel movement, button state, and pointer motion, with separate per-device verification of coordinates.
 
