@@ -4,15 +4,18 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
-from .actions import ActionRunner, TimedReport, compile_action
+from .actions import ActionRunner, TimedReport
 from .config import Action, PRESETS, Point, Sample, make_swipe, save_config
+from .controls import BUTTON_IDS, RemoteInputs
 from .hid import position_report
+from .wheel_widget import VirtualWheel
 
 
 LABELS = dict(zip(PRESETS, (
     "Scroll up", "Scroll down", "Swipe up", "Swipe down", "Swipe left", "Swipe right",
     "Saved tap", "Recorded swipe",
 ), strict=True))
+WINDOWS_WHEEL_DELTA = 120
 
 
 async def show_wheel_test(controls, exercise, connected) -> None:
@@ -54,60 +57,34 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
 
     def session_changed(session):
         verified.set(dry_run)
+        inputs.reset_buttons()
         text.set("Dry run" if dry_run else "Mouse reports subscribed" if session else "Pair in AssistiveTouch")
 
-    session_changed(transport.session_id)
     runner = ActionRunner(transport, session_changed, log=log)
-    active_button = None
-    keys_held = set()
+    inputs = RemoteInputs(transport, runner, config, calibration)
     closed = False
     recording = []
     started_at = None
 
-    def action_for(number):
-        return config.button1 if number == "1" else config.button2
+    def verification_changed(*_):
+        inputs.position_verified = verified.get()
+        if not inputs.position_verified:
+            runner.cancel_live_wheel()
+
+    verified.trace_add("write", verification_changed)
+    session_changed(transport.session_id)
 
     def press(number):
-        nonlocal active_button
-        if number in keys_held:
-            return
-        keys_held.add(number)
-        if active_button is not None:
-            runner.stop()
-            active_button = None
-        action = action_for(number)
         try:
-            sequence = compile_action(action, config, calibration)
-            if any(not transport.supports(item.report.id) for item in sequence):
-                text.set("Required iPhone report subscription is missing")
-                return
-            if not action.kind.startswith("wheel_") and not verified.get():
-                text.set("Check pointer positioning before enabling taps or swipes")
-                return
-            repeat = None
-            if action.kind.startswith("wheel_") and config.repeat_enabled:
-                repeat = config.repeat_delay_ms, config.repeat_interval_ms
-            if runner.start(sequence, repeat=repeat):
-                active_button = number
-                text.set(f"Button {number}: {LABELS[action.kind]}")
-            else:
-                text.set("No subscriber or action still stopping")
+            if inputs.press(number):
+                text.set(labels[number].get())
         except ValueError as error:
             text.set(str(error))
 
-    def release(number):
-        nonlocal active_button
-        keys_held.discard(number)
-        if number == active_button:
-            action = action_for(number)
-            if action.kind.startswith("wheel_") and config.repeat_enabled:
-                runner.stop_repeat()
-            active_button = None
-
     def stop(*, suppress_wheel_tail=False):
-        nonlocal active_button, started_at
-        runner.stop(suppress_wheel_tail=suppress_wheel_tail)
-        active_button = None
+        nonlocal started_at
+        inputs.stop(suppress_wheel_tail=suppress_wheel_tail)
+        virtual_wheel.cancel_drag()
         started_at = None
         recording.clear()
         text.set("Stopped")
@@ -120,10 +97,23 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
     def focus_check():
         if root.focus_displayof() is None:
             stop()
+            inputs.reset_buttons()
 
     def key_press(event, number):
         if event.widget not in (length_input, duration_input):
             press(number)
+
+    def turn_wheel(notches):
+        if verify_mode.get() or started_at is not None:
+            return
+        if not live_wheel.get():
+            text.set("Enable Live wheel before turning the wheel")
+            return
+        try:
+            if inputs.turn_wheel(notches):
+                text.set("Live wheel")
+        except ValueError as error:
+            text.set(str(error))
 
     def wheel(event):
         if not live_wheel.get() or verify_mode.get() or started_at is not None:
@@ -138,24 +128,17 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
         if any(widget is not None and widget.winfo_class() in ("Entry", "TEntry", "TCombobox")
                for widget in (event.widget, focus, target)):
             return
-        if calibration is None:
-            text.set("Calibrate pointer movement before using live wheel")
-        elif not verified.get():
-            text.set("Check pointer positioning before using live wheel")
-        elif not all(map(transport.supports, (1, 2))):
-            text.set("Required iPhone report subscription is missing")
-        elif runner.feed_wheel(event.delta, calibration):
-            text.set("Live wheel")
+        turn_wheel(event.delta / WINDOWS_WHEEL_DELTA)
         return "break"
 
-    labels = {number: tk.StringVar() for number in ("1", "2")}
+    labels = {number: tk.StringVar() for number in BUTTON_IDS}
     for column, number in enumerate(labels):
         control = ttk.Button(panel, textvariable=labels[number])
         control.grid(row=0, column=column, padx=3, pady=4, sticky="ew")
         control.bind("<ButtonPress-1>", lambda _, number=number: press(number))
-        control.bind("<ButtonRelease-1>", lambda _, number=number: release(number))
+        control.bind("<ButtonRelease-1>", lambda _, number=number: inputs.release(number))
         root.bind(f"<KeyPress-{number}>", lambda event, number=number: key_press(event, number))
-        root.bind(f"<KeyRelease-{number}>", lambda _, number=number: release(number))
+        root.bind(f"<KeyRelease-{number}>", lambda _, number=number: inputs.release(number))
     ttk.Button(panel, text="Stop (Esc)", command=lambda: stop(suppress_wheel_tail=True)).grid(row=0, column=2, padx=3)
 
     setup = ttk.LabelFrame(panel, text="Button setup", padding=8)
@@ -165,7 +148,7 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
     ttk.Label(setup, text="Button").grid(row=0, column=0, sticky="w")
     binding = ttk.Combobox(setup, state="readonly", values=("1", "2"), textvariable=button, width=3)
     binding.grid(row=0, column=1, sticky="w")
-    binding.bind("<<ComboboxSelected>>", lambda _: mode.set(LABELS[action_for(button.get()).kind]))
+    binding.bind("<<ComboboxSelected>>", lambda _: mode.set(LABELS[inputs.action_for(int(button.get())).kind]))
     ttk.Combobox(
         setup, state="readonly", values=tuple(LABELS.values()), textvariable=mode,
     ).grid(row=0, column=2, sticky="ew")
@@ -175,26 +158,25 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
 
     def update_labels():
         for number, label in labels.items():
-            label.set(f"{number}: {LABELS[action_for(number).kind]}")
+            label.set(f"{number}: {LABELS[inputs.action_for(number).kind]}")
 
     def selected_kind():
         return next(kind for kind, label in LABELS.items() if label == mode.get())
 
     def save_settings(updated, confirmation):
-        nonlocal config
         try:
             save_config(path, updated)
         except (OSError, ValueError) as error:
             text.set(str(error))
             return
         stop()
-        config = updated
+        inputs.config = updated
         text.set(confirmation)
         update_labels()
 
     def save(action):
         target = button.get()
-        updated = replace(config, **{f"button{target}": action})
+        updated = replace(inputs.config, **{f"button{target}": action})
         save_settings(updated, f"Button {target} bound to {LABELS[action.kind]}")
 
     def bind_preset():
@@ -209,8 +191,7 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
                     command=lambda: verify_mode.get() and runner.cancel_live_wheel()).grid(
         row=3, column=0, columnspan=3, sticky="w",
     )
-    ttk.Checkbutton(setup, text="Enable taps and swipes after checking", variable=verified,
-                    command=lambda: not verified.get() and runner.cancel_live_wheel()).grid(
+    ttk.Checkbutton(setup, text="Enable taps and swipes after checking", variable=verified).grid(
         row=4, column=0, columnspan=3, sticky="w",
     )
 
@@ -234,18 +215,29 @@ async def show_controls(transport, config, path, calibration, *, dry_run: bool, 
         except ValueError:
             text.set("Use a length above 0% through 100% and a duration of 25 to 10000 ms.")
             return
-        updated = replace(config, swipe_distance=percent / 100, swipe_duration_ms=milliseconds)
+        updated = replace(inputs.config, swipe_distance=percent / 100, swipe_duration_ms=milliseconds)
         save_settings(updated, f"Preset swipes saved at {percent:g}% and {milliseconds} ms")
 
     ttk.Button(swipe_settings, text="Apply", command=apply_swipe_settings).grid(row=1, column=2)
     ttk.Label(swipe_settings, text="Shorter duration is faster.").grid(row=2, column=0, columnspan=3, sticky="w")
     for entry in (length_input, duration_input):
         entry.bind("<Return>", lambda _: apply_swipe_settings())
-    ttk.Checkbutton(panel, text="Live wheel", variable=live_wheel,
-                    command=lambda: not live_wheel.get() and runner.cancel_live_wheel()).grid(
-        row=3, column=0, columnspan=3, sticky="w", pady=(0, 4),
+    def wheel_toggled():
+        if not live_wheel.get():
+            virtual_wheel.cancel_drag()
+            runner.cancel_live_wheel()
+
+    wheel_panel = ttk.LabelFrame(panel, text="Virtual wheel", padding=8)
+    wheel_panel.grid(row=1, column=3, sticky="n", padx=(10, 0), pady=8)
+    virtual_wheel = VirtualWheel(wheel_panel, turn_wheel)
+    ttk.Checkbutton(wheel_panel, text="Live wheel", variable=live_wheel, command=wheel_toggled).grid(
+        row=0, column=0, sticky="w", pady=(0, 8),
     )
-    ttk.Label(panel, textvariable=text, wraplength=390).grid(row=4, column=0, columnspan=3, sticky="w")
+    ttk.Button(wheel_panel, text="Step up", command=lambda: virtual_wheel.step(1)).grid(row=1, column=0, sticky="ew")
+    virtual_wheel.grid(row=2, column=0, pady=5)
+    ttk.Button(wheel_panel, text="Step down", command=lambda: virtual_wheel.step(-1)).grid(row=3, column=0, sticky="ew")
+    ttk.Label(wheel_panel, text="Drag to turn").grid(row=4, column=0, pady=(6, 0))
+    ttk.Label(panel, textvariable=text, wraplength=390).grid(row=3, column=0, columnspan=4, sticky="w")
 
     def point(event):
         x = min(1.0, max(0.0, event.x / (surface.winfo_width() - 1)))

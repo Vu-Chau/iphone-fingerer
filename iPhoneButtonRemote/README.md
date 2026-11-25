@@ -1,6 +1,6 @@
 # iPhoneButtonRemote
 
-Use two Windows buttons and a mouse wheel to test a future Bluetooth remote on an iPhone. Either button can be bound to wheel scrolling, a directional swipe, a saved tap, or a swipe you draw on Windows. The iPhone receives Bluetooth mouse input through AssistiveTouch.
+Use two Windows buttons and a virtual or physical mouse wheel to test a future Bluetooth remote on an iPhone. Either button can be bound to wheel scrolling, a directional swipe, a saved tap, or a swipe you draw on Windows. The iPhone receives Bluetooth mouse input through AssistiveTouch.
 
 **Device status.** The iPhone paired with the composite profile. Both vertical swipe buttons moved a Safari article, and a recorded diagonal swipe replayed from its assigned button. Direct Bluetooth wheel counts produced no visible change in Safari. See the [device checklist and observed results](docs/device-test-checklist.md).
 
@@ -66,9 +66,17 @@ After confirming pointer positioning, tick **Enable taps and swipes after checki
 
 ### Live wheel
 
-Turn off **Check position without clicking** after confirming the pointer, then enable **Live wheel**. With the Windows app focused, turn the mouse wheel over the main controls or the drawing area. Wheel up moves toward the start of the page and wheel down moves toward the end. The app sends relative drags between points inside the screen. Slow turns request smaller movements, while fast turns request larger movements and a quicker release so the phone can coast if the app supports it.
+Turn off **Check position without clicking** after confirming the pointer, then enable **Live wheel** in the **Virtual wheel** panel. Drag the ridged wheel up or down. Use **Step up** or **Step down** for one notch, or focus the wheel and press the up or down arrow. A physical mouse wheel also works over the main controls or the drawing area while the Windows app is focused.
+
+Wheel up moves toward the start of the page and wheel down moves toward the end. The app sends relative drags between points inside the screen. Slow turns request smaller movements, while fast turns request larger movements and a quicker release so the phone can coast if the app supports it.
 
 Live wheel starts off in each new window. After reconnecting, check pointer positioning again. Use **Stop (Esc)** to release the drag and ignore the tail of a wheel spin. Use **Live wheel** in the dry-run window to inspect the same reports locally.
+
+### Mapping remote hardware
+
+The on-screen buttons and keyboard keys call `RemoteInputs.press(button_id)` and `RemoteInputs.release(button_id)`. A hardware input source can send the same debounced press and release events with IDs `1` and `2` for the two existing bindings. A repeated press while a button is held is ignored.
+
+Both wheels call `RemoteInputs.turn_wheel(notches)`. An encoder can report `+1` per detent toward the start of the page and `-1` toward the end. Deliver turns as they happen so their timing carries the user's speed. The existing action runner applies the bindings and converts wheel input into drags. If the remote later runs on a standalone Bluetooth microcontroller, the same input events and gesture behavior can guide its firmware.
 
 ### Alternate positioning profile
 

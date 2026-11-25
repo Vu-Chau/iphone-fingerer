@@ -150,10 +150,11 @@ class ActionRunner:
         )
         return True
 
-    def feed_wheel(self, delta: int, calibration: Calibration) -> bool:
+    def feed_wheel(self, notches: float, calibration: Calibration) -> bool:
         session = self._transport.session_id
         travel = math.floor((WHEEL_BOTTOM - WHEEL_TOP) * calibration.counts_y)
-        if not delta or session is None or travel < 1 or not all(map(self._transport.supports, (1, 2))):
+        if (not notches or not math.isfinite(notches) or session is None or travel < 1
+                or not all(map(self._transport.supports, (1, 2)))):
             return False
         now = asyncio.get_running_loop().time()
         if now < self._wheel_quiet_until:
@@ -164,14 +165,14 @@ class ActionRunner:
                 return False
             drag = self._wheel
             if not self._stopped.is_set() and (not drag.moved or now < drag.deadline):
-                drag.motion.push(delta, now)
+                drag.motion.push(notches, now)
                 drag.updated.set()
                 return True
             self.stop()
 
         previous = self._task
         drag = _WheelDrag()
-        drag.motion.push(delta, now)
+        drag.motion.push(notches, now)
         self._wheel = drag
         self._stopped = asyncio.Event()
         self._task = asyncio.create_task(

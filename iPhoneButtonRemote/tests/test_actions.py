@@ -103,8 +103,8 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.runner.close()
 
-    def feed(self, delta):
-        return self.runner.feed_wheel(delta, self.calibration)
+    def feed(self, notches):
+        return self.runner.feed_wheel(notches, self.calibration)
 
     def reports(self):
         return [report for _, report in self.transport.sent]
@@ -119,9 +119,9 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
         return int.from_bytes(report.payload[2:3], signed=True) if report.id == 1 else 0
 
     async def test_live_wheel_single_drag_releases_at_idle(self):
-        self.assertTrue(self.feed(120))
+        self.assertTrue(self.feed(1))
         await self.wait_until(lambda: any(map(self.dy, self.reports())))
-        self.assertTrue(self.feed(120))
+        self.assertTrue(self.feed(1))
         await self.wait_until(lambda: not self.runner.running)
         reports = self.reports()
         self.assertEqual([report.id for report in reports[:2]], [2, 2])
@@ -136,7 +136,7 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_live_wheel_requires_whole_movement(self):
         self.assertFalse(self.feed(0))
-        self.feed(1)
+        self.feed(1 / 120)
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports(), [])
 
@@ -146,7 +146,7 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             return True
 
         self.transport.on_send = slow_send
-        self.assertTrue(self.feed(480))
+        self.assertTrue(self.feed(4))
         await self.wait_until(lambda: not self.runner.running)
         reports = self.reports()
         self.assertGreaterEqual(len(reports), 5)
@@ -163,9 +163,9 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             return True
 
         self.transport.on_send = gate_press
-        self.feed(120)
+        self.feed(1)
         await self.wait_until(lambda: mouse_report(buttons=1) in self.reports())
-        self.feed(-120)
+        self.feed(-1)
         resume.set()
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports()[3], mouse_report(buttons=1, dy=-14))
@@ -179,10 +179,10 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             return True
 
         self.transport.on_send = gate
-        self.feed(120)
+        self.feed(1)
         await self.wait_until(lambda: any(map(self.dy, self.reports())))
-        self.feed(480)
-        self.feed(-120)
+        self.feed(4)
+        self.feed(-1)
         resume.set()
         await self.wait_until(lambda: not self.runner.running)
         moves = [self.dy(report) for report in self.reports() if self.dy(report)]
@@ -194,7 +194,7 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(direction=direction):
                 self.transport.sent.clear()
                 for _ in range(25):
-                    self.feed(direction * 480)
+                    self.feed(direction * 4)
                     await asyncio.sleep(.025)
                 await self.wait_until(lambda: not self.runner.running)
                 self.assertGreaterEqual(self.reports().count(mouse_report(buttons=1)), 2)
@@ -220,26 +220,26 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             return True
 
         self.transport.on_send = gate
-        self.feed(120)
+        self.feed(1)
         await self.wait_until(lambda: any(map(self.dy, self.reports())))
         self.assertTrue(self.runner.start((TimedReport(0, preset),)))
-        self.assertFalse(self.feed(-120))
+        self.assertFalse(self.feed(-1))
         self.runner.cancel_live_wheel()
         resume.set()
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports()[-2:], [mouse_report(), preset])
 
     async def test_live_wheel_stop_suppresses_current_spin(self):
-        self.feed(120)
+        self.feed(1)
         await self.wait_until(lambda: any(map(self.dy, self.reports())))
         self.runner.stop(suppress_wheel_tail=True)
         for _ in range(3):
-            self.assertFalse(self.feed(120))
+            self.assertFalse(self.feed(1))
             await asyncio.sleep(.04)
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports().count(mouse_report(buttons=1)), 1)
         await asyncio.sleep(.19)
-        self.assertTrue(self.feed(120))
+        self.assertTrue(self.feed(1))
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports().count(mouse_report(buttons=1)), 2)
 
@@ -248,7 +248,7 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             return not self.dy(report) and report != mouse_report()
 
         self.transport.on_send = fail_move_and_release
-        self.feed(120)
+        self.feed(1)
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports()[-1], mouse_report())
         self.transport.on_send = None
@@ -267,10 +267,10 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
             return True
 
         self.transport.on_send = disconnect_at_press
-        self.feed(120)
+        self.feed(1)
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual([session for session, _ in self.transport.sent], [1, 1, 1])
-        self.assertTrue(self.feed(120))
+        self.assertTrue(self.feed(1))
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.transport.sent[-1], (2, mouse_report()))
 

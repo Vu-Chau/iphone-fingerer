@@ -13,19 +13,18 @@ class WheelMotion:
         self.last_input_at = -math.inf
         self._direction = 0
 
-    def push(self, delta: int, now: float) -> None:
-        if not delta:
+    def push(self, notches: float, now: float) -> None:
+        if not notches:
             return
-        direction = 1 if delta > 0 else -1
+        direction = 1 if notches > 0 else -1
         if direction == self._direction and now < self.idle_at:
             interval = max(now - self.last_input_at, 0.020)
         else:
             interval = SLOW_RELEASE_S
             self.pending_counts = 0.0
 
-        notches = abs(delta) / 120
-        gain = min(2.5, max(1.0, notches / interval / 10))
-        self.pending_counts = max(-60.0, min(60.0, self.pending_counts + direction * 14 * notches * gain))
+        gain = min(2.5, max(1.0, abs(notches) / interval / 10))
+        self.pending_counts = max(-60.0, min(60.0, self.pending_counts + 14 * notches * gain))
         self.release_interval = FAST_RELEASE_S if gain > 1.4 else SLOW_RELEASE_S
         self.idle_at = now + self.release_interval
         self.last_input_at = now
