@@ -1,5 +1,5 @@
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 
 from .config import Action, Config, Point, Sample
@@ -26,6 +26,19 @@ class Calibration:
     def __post_init__(self):
         if any(not 0 < value <= 32767 for value in (self.counts_x, self.counts_y)):
             raise ValueError("Calibration counts must be greater than 0 and at most 32767")
+
+
+@dataclass(slots=True)
+class _WheelDrag:
+    motion: WheelMotion = field(default_factory=WheelMotion)
+    updated: asyncio.Event = field(default_factory=asyncio.Event)
+    moved: bool = False
+
+    @property
+    def deadline(self) -> float:
+        if self.moved:
+            return self.motion.idle_at
+        return self.motion.last_input_at + SLOW_RELEASE_S
 
 
 def compile_action(
@@ -105,7 +118,7 @@ class ActionRunner:
         self._task = None
         self._stopped = asyncio.Event()
         self._repeat_stopped = asyncio.Event()
-        self._wheel: tuple[WheelMotion, asyncio.Event] | None = None
+        self._wheel: _WheelDrag | None = None
         self._wheel_quiet_until = -math.inf
         self._wheel_quiet_interval = SLOW_RELEASE_S
         self._wheel_held_session: int | None = None
@@ -149,20 +162,21 @@ class ActionRunner:
         if self.running:
             if self._wheel is None:
                 return False
-            motion, updated = self._wheel
-            if not self._stopped.is_set() and now < motion.idle_at:
-                motion.push(delta, now)
-                updated.set()
+            drag = self._wheel
+            if not self._stopped.is_set() and (not drag.moved or now < drag.deadline):
+                drag.motion.push(delta, now)
+                drag.updated.set()
                 return True
             self.stop()
 
         previous = self._task
-        motion = WheelMotion()
-        updated = asyncio.Event()
-        motion.push(delta, now)
-        self._wheel = motion, updated
+        drag = _WheelDrag()
+        drag.motion.push(delta, now)
+        self._wheel = drag
         self._stopped = asyncio.Event()
-        self._task = asyncio.create_task(self._run_wheel(previous, session, travel, motion, updated, self._stopped))
+        self._task = asyncio.create_task(
+            self._run_wheel(previous, session, travel, calibration.counts_y, drag, self._stopped),
+        )
         return True
 
     def cancel_live_wheel(self) -> None:
@@ -171,11 +185,10 @@ class ActionRunner:
 
     def stop(self, *, suppress_wheel_tail: bool = False) -> None:
         if self._wheel is not None:
-            motion, updated = self._wheel
             if suppress_wheel_tail and self.running:
-                self._wheel_quiet_interval = motion.release_interval
+                self._wheel_quiet_interval = self._wheel.motion.release_interval
                 self._wheel_quiet_until = asyncio.get_running_loop().time() + self._wheel_quiet_interval
-            updated.set()
+            self._wheel.updated.set()
         self._stopped.set()
         self.stop_repeat()
 
@@ -214,10 +227,10 @@ class ActionRunner:
         self._log("Live wheel release failed")
         return False
 
-    async def _place_wheel_pointer(self, positive: bool, session: int, stopped: asyncio.Event) -> bool:
+    async def _place_wheel_pointer(self, y: float, positive: bool, session: int, stopped: asyncio.Event) -> bool:
         loop = asyncio.get_running_loop()
-        anchor = Point(.5, WHEEL_TOP if positive else WHEEL_BOTTOM)
-        nearby = Point(.48, anchor.y + (.02 if positive else -.02))
+        anchor = Point(.5, y)
+        nearby = Point(.48, y + (.02 if positive else -.02))
         if not await self._send_at(loop.time(), position_report(nearby), session, stopped):
             return False
         if not await self._send_at(loop.time() + WHEEL_REPORT_INTERVAL, position_report(anchor), session, stopped):
@@ -226,7 +239,7 @@ class ActionRunner:
         return not stopped.is_set() and self._transport.session_id == session
 
     async def _run_wheel(
-        self, previous, session: int, travel: int, motion: WheelMotion, updated: asyncio.Event,
+        self, previous, session: int, travel: int, counts_y: float, drag: _WheelDrag,
         stopped: asyncio.Event,
     ) -> None:
         if previous is not None:
@@ -235,17 +248,21 @@ class ActionRunner:
             return
 
         loop = asyncio.get_running_loop()
+        motion = drag.motion
+        reverse_room = math.floor(.04 * counts_y)
         offset = None
         held = False
         next_move = 0.0
         try:
             while not stopped.is_set() and self._transport.session_id == session:
                 now = loop.time()
-                if now >= motion.idle_at:
+                pending = abs(motion.pending_counts) >= 1
+                # Once pressed, give the first movement a chance to land before releasing.
+                if now >= drag.deadline and (not held or drag.moved or not pending):
                     return
-                if abs(motion.pending_counts) < 1:
-                    updated.clear()
-                    await self._wait_for(updated, motion.idle_at - now)
+                if not pending:
+                    drag.updated.clear()
+                    await self._wait_for(drag.updated, drag.deadline - now)
                     continue
                 if now < next_move:
                     await self._wait_for(stopped, next_move - now)
@@ -253,9 +270,10 @@ class ActionRunner:
 
                 positive = motion.pending_counts > 0
                 if offset is None:
-                    if not await self._place_wheel_pointer(positive, session, stopped):
+                    offset = reverse_room if positive else travel - reverse_room
+                    y = WHEEL_TOP + offset / counts_y
+                    if not await self._place_wheel_pointer(y, positive, session, stopped):
                         return
-                    offset = 0 if positive else travel
                     continue
 
                 remaining = travel - offset if positive else offset
@@ -264,6 +282,7 @@ class ActionRunner:
                     if not await self._release_wheel(session):
                         return
                     self._log("Live wheel repositioning inside the screen")
+                    drag.moved = False
                     offset = None
                     continue
 
@@ -275,6 +294,7 @@ class ActionRunner:
                     step = motion.take_step(min(32, remaining))
                     report = mouse_report(buttons=1, dy=step)
                     offset += step
+                    drag.moved = True
                 if not await self._send_at(now, report, session, stopped):
                     return
                 next_move = loop.time() + WHEEL_REPORT_INTERVAL

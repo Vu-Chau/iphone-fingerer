@@ -126,7 +126,7 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
         reports = self.reports()
         self.assertEqual([report.id for report in reports[:2]], [2, 2])
         self.assertNotEqual(reports[0], reports[1])
-        self.assertEqual(reports[1], position_report(Point(.5, .22)))
+        self.assertEqual(reports[1], position_report(Point(.5, .26)))
         self.assertEqual(reports[2], mouse_report(buttons=1))
         self.assertGreaterEqual(len(reports[3:-1]), 2)
         for report in reports[3:-1]:
@@ -139,6 +139,36 @@ class LiveWheelTests(unittest.IsolatedAsyncioTestCase):
         self.feed(1)
         await self.wait_until(lambda: not self.runner.running)
         self.assertEqual(self.reports(), [])
+
+    async def test_single_fast_wheel_event_moves_before_releasing_on_slow_transport(self):
+        async def slow_send(_report, _session):
+            await asyncio.sleep(.015)
+            return True
+
+        self.transport.on_send = slow_send
+        self.assertTrue(self.feed(480))
+        await self.wait_until(lambda: not self.runner.running)
+        reports = self.reports()
+        self.assertGreaterEqual(len(reports), 5)
+        self.assertEqual(reports[2], mouse_report(buttons=1))
+        self.assertGreater(self.dy(reports[3]), 0)
+        self.assertEqual(reports[-1], mouse_report())
+
+    async def test_live_wheel_can_reverse_while_the_first_press_is_in_flight(self):
+        resume = asyncio.Event()
+
+        async def gate_press(report, _session):
+            if report == mouse_report(buttons=1):
+                await asyncio.wait_for(resume.wait(), 2)
+            return True
+
+        self.transport.on_send = gate_press
+        self.feed(120)
+        await self.wait_until(lambda: mouse_report(buttons=1) in self.reports())
+        self.feed(-120)
+        resume.set()
+        await self.wait_until(lambda: not self.runner.running)
+        self.assertEqual(self.reports()[3], mouse_report(buttons=1, dy=-14))
 
     async def test_live_wheel_reverse_discards_queued_movement(self):
         resume = asyncio.Event()
