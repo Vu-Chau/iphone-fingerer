@@ -52,6 +52,7 @@ For each failing stage, record the last successful stage, exact Windows error or
 ## Live wheel checkpoints
 
 - [x] Windows dry run emitted two absolute positions, one button press, a small relative step, and a neutral release for one positive notch. It ignored wheel input when disabled, when editing a setting, while checking position or recording, and while another window was focused. Turning off the toggle during a drag released the button.
+- [x] On 25 November 2026, the iPhone subscribed to both pointer reports. A single wheel-down notch sent two pointer positions, a press, one `dy=-14` movement with the button held, and a release. Windows reported `SUCCESS` for all five notifications. Visible Safari movement is pending.
 - [ ] In the middle of a long Safari article, check that one notch makes a small visible move and several slow notches stop promptly when the wheel stops.
 - [ ] Spin quickly and pause. Check for visible coast, then reverse during a drag and again during coast.
 - [ ] Keep turning in each direction through a pointer re-center. Confirm that scrolling continues and Safari stays open.
