@@ -4,6 +4,12 @@ import math
 
 from .config import Action, Config, Point, Sample
 from .hid import Report, absolute_pointer_report, mouse_report, position_report
+from .live_wheel import SLOW_RELEASE_S, WheelMotion
+
+
+WHEEL_TOP = .22
+WHEEL_BOTTOM = .78
+WHEEL_REPORT_INTERVAL = .020
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,14 +99,22 @@ def compile_action(
 
 
 class ActionRunner:
-    def __init__(self, transport, on_session=lambda _: None):
+    def __init__(self, transport, on_session=lambda _: None, *, log=print):
         self._transport = transport
+        self._log = log
         self._task = None
         self._stopped = asyncio.Event()
         self._repeat_stopped = asyncio.Event()
+        self._wheel: tuple[WheelMotion, asyncio.Event] | None = None
+        self._wheel_quiet_until = -math.inf
+        self._wheel_quiet_interval = SLOW_RELEASE_S
+        self._wheel_held_session: int | None = None
 
         def session_changed(session):
             self.stop()
+            self._wheel_quiet_until = -math.inf
+            if self._wheel_held_session != session:
+                self._wheel_held_session = None
             on_session(session)
 
         transport.set_session_callback(session_changed)
@@ -115,6 +129,7 @@ class ActionRunner:
             return False
         self.stop()
         previous = self._task
+        self._wheel = None
         self._stopped = asyncio.Event()
         self._repeat_stopped = asyncio.Event()
         self._task = asyncio.create_task(
@@ -122,7 +137,45 @@ class ActionRunner:
         )
         return True
 
-    def stop(self) -> None:
+    def feed_wheel(self, delta: int, calibration: Calibration) -> bool:
+        session = self._transport.session_id
+        travel = math.floor((WHEEL_BOTTOM - WHEEL_TOP) * calibration.counts_y)
+        if not delta or session is None or travel < 1 or not all(map(self._transport.supports, (1, 2))):
+            return False
+        now = asyncio.get_running_loop().time()
+        if now < self._wheel_quiet_until:
+            self._wheel_quiet_until = now + self._wheel_quiet_interval
+            return False
+        if self.running:
+            if self._wheel is None:
+                return False
+            motion, updated = self._wheel
+            if not self._stopped.is_set() and now < motion.idle_at:
+                motion.push(delta, now)
+                updated.set()
+                return True
+            self.stop()
+
+        previous = self._task
+        motion = WheelMotion()
+        updated = asyncio.Event()
+        motion.push(delta, now)
+        self._wheel = motion, updated
+        self._stopped = asyncio.Event()
+        self._task = asyncio.create_task(self._run_wheel(previous, session, travel, motion, updated, self._stopped))
+        return True
+
+    def cancel_live_wheel(self) -> None:
+        if self._wheel is not None:
+            self.stop()
+
+    def stop(self, *, suppress_wheel_tail: bool = False) -> None:
+        if self._wheel is not None:
+            motion, updated = self._wheel
+            if suppress_wheel_tail and self.running:
+                self._wheel_quiet_interval = motion.release_interval
+                self._wheel_quiet_until = asyncio.get_running_loop().time() + self._wheel_quiet_interval
+            updated.set()
         self._stopped.set()
         self.stop_repeat()
 
@@ -134,16 +187,101 @@ class ActionRunner:
         if self._task is not None:
             await self._task
 
+    @staticmethod
+    async def _wait_for(event: asyncio.Event, remaining: float) -> None:
+        if remaining > 0:
+            try:
+                async with asyncio.timeout(remaining):
+                    await event.wait()
+            except TimeoutError:
+                pass
+
     async def _send_at(self, deadline: float, report: Report, session: int, stopped: asyncio.Event) -> bool:
         remaining = deadline - asyncio.get_running_loop().time()
         if remaining > 0 and not stopped.is_set():
-            try:
-                await asyncio.wait_for(stopped.wait(), remaining)
-            except TimeoutError:
-                pass
+            await self._wait_for(stopped, remaining)
         if stopped.is_set() or self._transport.session_id != session:
             return False
         return await self._transport.send(report, session)
+
+    async def _release_wheel(self, session: int) -> bool:
+        if self._wheel_held_session != session or self._transport.session_id != session:
+            return True
+        if self._transport.supports(1) and await self._transport.send(mouse_report(), session):
+            self._wheel_held_session = None
+            self._log("Live wheel released")
+            return True
+        self._log("Live wheel release failed")
+        return False
+
+    async def _place_wheel_pointer(self, positive: bool, session: int, stopped: asyncio.Event) -> bool:
+        loop = asyncio.get_running_loop()
+        anchor = Point(.5, WHEEL_TOP if positive else WHEEL_BOTTOM)
+        nearby = Point(.48, anchor.y + (.02 if positive else -.02))
+        if not await self._send_at(loop.time(), position_report(nearby), session, stopped):
+            return False
+        if not await self._send_at(loop.time() + WHEEL_REPORT_INTERVAL, position_report(anchor), session, stopped):
+            return False
+        await self._wait_for(stopped, .030)
+        return not stopped.is_set() and self._transport.session_id == session
+
+    async def _run_wheel(
+        self, previous, session: int, travel: int, motion: WheelMotion, updated: asyncio.Event,
+        stopped: asyncio.Event,
+    ) -> None:
+        if previous is not None:
+            await previous
+        if stopped.is_set() or self._transport.session_id != session or not await self._release_wheel(session):
+            return
+
+        loop = asyncio.get_running_loop()
+        offset = None
+        held = False
+        next_move = 0.0
+        try:
+            while not stopped.is_set() and self._transport.session_id == session:
+                now = loop.time()
+                if now >= motion.idle_at:
+                    return
+                if abs(motion.pending_counts) < 1:
+                    updated.clear()
+                    await self._wait_for(updated, motion.idle_at - now)
+                    continue
+                if now < next_move:
+                    await self._wait_for(stopped, next_move - now)
+                    continue
+
+                positive = motion.pending_counts > 0
+                if offset is None:
+                    if not await self._place_wheel_pointer(positive, session, stopped):
+                        return
+                    offset = 0 if positive else travel
+                    continue
+
+                remaining = travel - offset if positive else offset
+                if not remaining:
+                    held = False
+                    if not await self._release_wheel(session):
+                        return
+                    self._log("Live wheel repositioning inside the screen")
+                    offset = None
+                    continue
+
+                if not held:
+                    held = True
+                    self._wheel_held_session = session
+                    report = mouse_report(buttons=1)
+                else:
+                    step = motion.take_step(min(32, remaining))
+                    report = mouse_report(buttons=1, dy=step)
+                    offset += step
+                if not await self._send_at(now, report, session, stopped):
+                    return
+                next_move = loop.time() + WHEEL_REPORT_INTERVAL
+        finally:
+            stopped.set()
+            if held:
+                await self._release_wheel(session)
 
     async def _run_after(
         self, previous, sequence, repeat, session: int, stopped: asyncio.Event, repeat_stopped: asyncio.Event,
@@ -151,6 +289,8 @@ class ActionRunner:
         if previous is not None:
             await previous
         if stopped.is_set() or self._transport.session_id != session:
+            return
+        if not await self._release_wheel(session):
             return
         loop = asyncio.get_running_loop()
         start = loop.time()
