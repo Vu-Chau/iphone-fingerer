@@ -72,7 +72,13 @@ The owner asked for the board to be routed two ways so they can be compared (21 
 - **Copy A, `remote-v1-fr.kicad_pcb`:** routed by Freerouting 2.4.1, then reviewed. Two corner
   ground pins of the module were joined by hand. Result: all nets connected, DRC clean apart
   from the USB-C silkscreen note and one starved thermal on the mode-switch placeholder.
-- **Copy B, `remote-v1-hand.kicad_pcb`:** routed by hand.
+- **Copy B, `remote-v1-hand.kicad_pcb`:** routed by my own router (`tools/maze.py`), with the
+  USB pair and the CC1 escape joined by hand first. Every signal is connected with no clearance
+  errors, but 5 small ground patches (around the module's decoupling capacitors, its corner
+  ground pins and the mode switch) do not join the main ground yet. It uses about 250 vias,
+  130 of them for ground.
+- **Recommendation: copy A.** It is complete and DRC-clean with 69 vias. Copy B would need
+  signal traces moved near the module before its ground is whole.
 - `remote-v1.kicad_pcb` stays unrouted until one copy is chosen.
 
 Rules used for both:
@@ -85,14 +91,18 @@ Rules used for both:
 | Minimum trace | 0.127 mm | Allows Freerouting's neck-downs at fine-pitch pads. JLCPCB's 2-layer minimum. |
 | Antenna keep-out | No copper in the top 5 mm of the board, both layers | Keeps the module's antenna clear. |
 | Touch keep-out | No ground pour under or around the touch strip | Ground there would swamp the finger's signal. |
-| Ground pour | Both layers, below the antenna keep-out | Return path and shielding. |
+| Ground pour | Both layers, below the antenna keep-out. Surface-mount pads connect solid, through-hole pads with spokes. | Return path and shielding. Solid pads keep the small capacitor grounds joined. |
 
 The USB protection chip (U4) sits to the right of USB-C so D+ and D- run up the right edge,
 and the CC resistors sit on the left.
 
 Freerouting is the official v2.4.1 Windows release (GitHub, SHA-256 checked), unpacked
 without installing. Adom's own installer for it failed with a Windows installer error.
-The steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
+Copy B's steps: `tools/geom.py` (KiCad's python) dumps the copper, `tools/maze.py` routes it,
+`tools/place.py` writes the tracks, then `tools/pour.py`, DRC, `tools/prune.py` to drop
+dangling stitching vias, and `tools/islands.py` to find unjoined ground.
+
+Copy A's steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
 `tools/pour.py`, then `kicad-cli pcb drc --refill-zones`.
 
 ## Firmware notes
@@ -108,7 +118,7 @@ The steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
 - Pick the real SP3T slide switch and draw its footprint.
 - Confirm the PEC11R pinout and mounting lugs against the EC11E footprint, and choose the wheel.
 - Check that the battery fits behind the board, away from the antenna.
-- Choose between the Freerouting copy and the hand-routed copy.
+- The owner to confirm copy A (Freerouting) as the board to take forward, then copy it over `remote-v1.kicad_pcb`.
 - Check the 10 µH DCCH inductor against the MDBT50Q datasheet.
 
 ## How the design files are made

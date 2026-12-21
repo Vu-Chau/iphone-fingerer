@@ -29,7 +29,7 @@ def blocks(src, head):
         yield i + 1, j + 1; i = j
 
 # 1. drop earlier dress graphics
-s = re.sub(r'\n\t\(gr_(text|poly|line|circle|rect)[^\n]*' + TAG + r'[^\n]*', '', s)
+s = re.sub(r'\n\t\(gr_(text|poly|line|circle|rect|arc)[^\n]*' + TAG + r'[^\n]*', '', s)
 
 # 2. footprints
 import board  # noqa: shares the page offset
