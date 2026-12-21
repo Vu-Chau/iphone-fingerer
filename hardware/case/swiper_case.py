@@ -60,6 +60,7 @@ DEFAULTS = [
     ('strip_y1', 26.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
     ('strip_skin', 0.8, 'Plastic over the touch pads'),
     ('strip_slope', 45.0, 'Slope of the shelf side wall, degrees from vertical'),
+    ('ramp_t', 0.8, 'Inner wall under the groove ramp: thickness at its foot on the board'),
     ('cap_clr', 0.25, 'Gap around each button cap in its hole (FDM: 0.25 so caps slide freely)'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
     ('flange', 0.5, 'Retaining flange around each cap, under the deck'),
@@ -255,16 +256,23 @@ def build():
     shell = body.cut(cavity)
     step('4. Hollowed out: room for the board, the battery pocket and the dial', shell)
 
-    # touch-strip groove: lowered to strip_skin above the pads, outer wall kept, sloped inner side
+    # touch-strip groove: open to the left edge, 0.8 mm over the pads, ramped inner side
     zs = T + P['strip_skin']
     hz = zt + 1 - zs
     run = math.tan(math.radians(P['strip_slope'])) * hz
-    xw = -P['clr']  # keep the full outer wall, so the groove is a closed channel
-    pts = [V(xw, sy0, zs), V(P['strip_x1'], sy0, zs), V(P['strip_x1'] + run, sy0, zs + hz),
-           V(xw, sy0, zs + hz), V(xw, sy0, zs)]
+    pts = [V(-o - 1, sy0, zs), V(P['strip_x1'], sy0, zs), V(P['strip_x1'] + run, sy0, zs + hz),
+           V(-o - 1, sy0, zs + hz), V(-o - 1, sy0, zs)]
     shelf = Part.Face(Part.makePolygon(pts)).extrude(V(0, sy1 - sy0, 0))
     shell = shell.cut(shelf)
-    step('5. Touch-strip groove: 0.8 mm of plastic over the pads, ramped side', shell)
+    # solid inner wall under the ramp, from the groove floor up to the deck, so the
+    # groove does not open into the case; its inside face leans over the parts below
+    sx = P['strip_x1']
+    xr = sx + math.tan(math.radians(P['strip_slope'])) * (zu - zs)
+    wpts = [V(sx, sy0, T), V(sx + P['ramp_t'], sy0, T), V(xr + P['ramp_t'] + 0.4, sy0, zu + 0.01),
+            V(xr, sy0, zu + 0.01), V(sx, sy0, zs), V(sx, sy0, T)]
+    ramp_wall = Part.Face(Part.makePolygon(wpts)).extrude(V(0, sy1 - sy0, 0))
+    shell = shell.fuse(ramp_wall).removeSplitter()
+    step('5. Touch-strip groove: 0.8 mm over the pads, open edge, walled ramp up to the deck', shell)
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
