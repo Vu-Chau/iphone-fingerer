@@ -47,7 +47,10 @@ syms = [sym('E73-2G4M08S1C', 'U', 'remote-v1:Ebyte_E73-2G4M08S1C',
             [('A', 'A'), ('C', 'C'), ('B', 'B')], [('S', 'PUSH'), ('1', 'MNT'), ('2', 'MNT'), ('3', 'MNT'),
                                                 ('4', 'MNT'), ('5', 'MNT'), ('6', 'MNT')]),
         sym('MSK13C02', 'SW', 'remote-v1:Switch_Slide_MSK13C02', 'SP3T side slide switch, pin 3 common',
-            [('3', 'COM')], [('1', 'T1'), ('2', 'T2'), ('4', 'T3'), ('5', 'MNT'), ('6', 'MNT')])]
+            [('3', 'COM')], [('1', 'T1'), ('2', 'T2'), ('4', 'T3'), ('5', 'MNT'), ('6', 'MNT')]),
+        sym('K3-1346S', 'SW', 'remote-v1:Switch_Slide_K3-1346S',
+            'SP3T side slide switch, 13 mm body, 4 mm lever; pin 2 common: joins 1, 3 or 4',
+            [('2', 'COM')], [('1', 'T1'), ('3', 'T2'), ('4', 'T3')])]
 # nRF52840 SuperMini (nice!nano v2 pinout), viewed from the top with USB-C up: pins 1-12 down the
 # left (P0.06 ... P1.06), 13-24 up the right (P0.09 ... RAW), as nicekeyboards.com/docs/nice-nano/pinout-schematic
 NN = ['P0.06', 'P0.08', 'GND', 'GND', 'P0.17', 'P0.20', 'P0.22', 'P0.24', 'P1.00', 'P0.11', 'P1.04', 'P1.06',

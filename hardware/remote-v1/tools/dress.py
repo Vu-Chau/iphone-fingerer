@@ -109,8 +109,11 @@ g += circle(CX, CY, 7.4)
 g += tri(CX, CY - 6.8, 'up', 0.6) + tri(CX, CY + 6.8, 'down', 0.6)
 g += tri(CX - 6.9, CY, 'left', 0.6) + tri(CX + 6.9, CY, 'right', 0.6)
 # mode switch, right edge under the dial: positions along the slide, then the name
-g += text('PAD  ALL  WHL', 23.9, 29, 1.0, rot=90)
-g += text('MODE', 27, 35.6, 1.0, bold=True)
+g += text('PAD  ALL  WHL', 23.9, 29.3, 1.0, rot=90)
+# power switch: slid to the pin-1 end (towards +y) is off
+g += text('ON', 1.9, 54.2, 1.0)
+g += text('OFF', 2.2, 69.8, 1.0)
+g += text('MODE', 28.8, 39.4, 1.0, rot=90, bold=True)
 # custom buttons and reset
 g += text('A', 8, 35.35, 1.0, bold=True) + text('B', 22, 35.35, 1.0, bold=True) + text('RST', 15, 42.2, 1.0)
 # back: battery plug J2 and bare-lead pads J4 behind the module; logo and build line in the battery

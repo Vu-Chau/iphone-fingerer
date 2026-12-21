@@ -47,7 +47,7 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 | Battery level | Read by the SuperMini on P0.04 (AIN2, its own divider; not usable for anything else). | |
 | Wheel | SIQ-02FVS3 flat thumb dial (HanElectricity C41430892): 15 clicks a turn, press to click. Knob about 14.4 mm, centre at board (26.0, 31.0), so it overhangs the right edge by about 3.2 mm. The press is wired in parallel with D-pad OK. | The owner chose it 21 December 2026: no printed wheel or axle, low, LCSC stock, US$1.81. |
 | Touch strip | Four nested chevron pads at 5 mm pitch, covered by solder mask, sensed by timing: one drive pin (TOUCH_DRV) charges each pad through its own 1 MΩ resistor (R20 to R23) and the pad's pin times how long it takes to rise. | The SuperMini brings out only three analog pins, so the strip uses ordinary GPIO timing (as Arduino's CapacitiveSensor does) instead of the analog front end. |
-| Mode switch | MSK13C02 SP3T side slide (PAD / ALL / WHL) on one pin: one end position ties it to ground, the other to VDD, the middle leaves it open. Firmware reads it with the pull-up and then the pull-down. | One pin instead of two, no pull-up resistors and no standing current. |
+| Mode switch | K3-1346S-L1 SP3T side slide with a 4 mm lever (was MSK13C02; PAD / ALL / WHL) on one pin: one end position ties it to ground, the other to VDD, the middle leaves it open. Firmware reads it with the pull-up and then the pull-down. | One pin instead of two, no pull-up resistors and no standing current. |
 | D-pad | Five Omron B3U-1000P-size buttons (up, down, left, right, OK) in a ring. | U10. Small so the cross fits. Full-size buttons would add about 8 mm of length. |
 | A and B | Two full-size TS-1187A buttons below the D-pad, free for custom actions. | U11. |
 | LEDs | Red fault LED D1 (2.2 kΩ, about 0.6 mA) and blue status LED D2 (1 kΩ, about 0.4 mA) at the top edge, each driven by a GPIO and off unless firmware lights them. The SuperMini also has a charge LED (lit only while charging) and a user LED on P0.15. | The owner asked for low-power fault LEDs that can be turned off (21 December 2026). |
@@ -119,7 +119,7 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
   USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**
 - **Placement (board mm, top-left origin):** module centre (15, 60.2), USB end at the bottom edge,
   antenna end at y 45. Touch strip x 0.6 to 5.9, y 4.2 to 26; dial centre (26.5, 13), knob overhanging the right edge by 3.7 mm (moved 0.5 mm out on 21 December 2026 so it stands proud without an O-ring; its rim-side tab pads are trimmed to keep 0.5 mm copper-to-edge, and its base reaches 0.35 mm past the edge); D-pad centre
-  (15, 29); mode switch (27.8, 29); A (8, 39), B (22, 39), reset (15, 39.6); LEDs D1 (11.5, 3.6) and D2
+  (15, 29); mode switch SW5 (30, 29.3) and power switch SW11 (0, 62) (see "Switches" below); A (8, 39), B (22, 39), reset (15, 39.6); LEDs D1 (11.5, 3.6) and D2
   (14.6, 3.6). Back: J2 (15, 56), opening toward the cell; J4 pads at (12.75 and 17.25, 64.5), + at x 17.25.
 - **Antenna:** no copper on either layer at x 9.6 to 20.4, y 44.3 to 51.5 (rule area). The glued cell
   reaches y 50.5, so it sits behind the antenna end. Range should still be ample at arm's length; check
@@ -140,6 +140,23 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
 
 VCC is the SuperMini's switched 3.3 V (P0.13 turns it off): keep it on, because the dial pull-ups
 and the mode switch use it.
+
+### Switches: bigger levers and a power switch (owner, 21 December 2026)
+
+The owner found the MSK13C02 too small and asked for an on/off switch. Both switches are now the
+**K3-1346S-L1** (Korean Hroparts, LCSC C223853, US$0.14, 685 in stock): SP3T side slide, body
+13 × 3.5 × 3.4 mm, lever 1.5 × 1.5 mm sticking 4 mm out from the body face, 2 mm a step (4 mm end to
+end), lever centre about 2.3 mm above the board. Pin 2 is common and joins pin 1, 3 or 4 (maker's
+drawing). The footprint origin is the centre of the lever-side body face, which sits on the board edge.
+
+- **Mode, SW5 at (30, 29.3):** right edge below the dial; lever out to the right. Pin 2 = MODE, pin 1 =
+  GND, pin 4 = VCC, pin 3 open (middle = ALL). Silk "PAD ALL WHL" beside it.
+- **Power, SW11 at (0, 62), rotated 180:** left edge beside the module; lever out to the left. The cell
+  (J2/J4 +, net VCELL) goes to pins 3 and 4, and pin 2 feeds the SuperMini's RAW (VBAT). Slid to the
+  pin-1 end (toward the USB end) it is **off**; the other two positions are on. Silk "ON" above, "OFF" below.
+  Check the direction with a meter on the first board.
+- **Charging is cut while the switch is off**, because the SuperMini's charger feeds the cell through RAW.
+  Switch on to charge. This is how the nice!nano documents its own power switch.
 
 ## Rev 2: E73 module and thumb dial (21 December 2026, superseded by rev 3)
 
@@ -354,7 +371,6 @@ printing.
 - Measure the SuperMini when it arrives (outline, pin rows' distance from the USB end, height) and
   adjust `remote-v1.pretty/nRF52840_SuperMini_SMD.kicad_mod` before ordering the PCB.
 - Check whether this SuperMini has an always-on power LED; if so, remove its resistor to save battery.
-- Confirm the dial's height above the board.
 - Test the touch-strip timing and BLE range with the cell glued behind the antenna end.
 - Case: find where the SuperMini's LEDs sit and shrink the thin window to match; print a test and check the fit.
 

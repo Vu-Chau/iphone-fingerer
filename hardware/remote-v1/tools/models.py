@@ -27,6 +27,10 @@ save('Dial_SIQ-02FVS3', [box(-7.54, 3.85, -5.3, 5.3, 0, 1.7), Part.makeCylinder(
 # MSK13C02 side slide switch: body x -1.40..1.40 (footprint), 9.9 mm long, 1.5 mm tall; lever 2 mm past +x
 save('Switch_Slide_MSK13C02', [box(-1.403, 1.397, -4.95, 4.95, 0, 1.5), box(1.397, 3.397, -0.5, 0.5, 0.25, 1.25)])
 
+# K3-1346S-L1 side slide switch, from the maker's drawing: body 3.5 deep x 13 long x 3.4 tall behind
+# the origin (lever-side face); lever 1.5 x 1.5 mm, 4 mm out, centred 2.3 mm above the board (middle position)
+save('Switch_Slide_K3-1346S', [box(-3.5, 0, -6.5, 6.5, 0, 3.4), box(0, 4.0, -0.75, 0.75, 1.55, 3.05)])
+
 # nRF52840 SuperMini, soldered flat: board 18 x 33.02 x 1.2, parts up to 1 mm, USB-C at the footprint's
 # -y end (model +y), its shell overhanging the board edge by 0.3 mm
 yt, yb = 17.78, -15.24              # model y of the USB end and the antenna end

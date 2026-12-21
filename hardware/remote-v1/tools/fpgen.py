@@ -1,4 +1,4 @@
-"""fpgen.py : write the E73 module, the SIQ-02FVS3 dial and the MSK13C02 slide switch footprints
+"""fpgen.py : write the E73 module, the SIQ-02FVS3 dial and the MSK13C02 and K3-1346S slide switch footprints
 into remote-v1.pretty.
 
 Pad positions and sizes come from the JLCEDA/EasyEDA official library (https://easyeda.com,
@@ -43,7 +43,7 @@ def circ(cx, cy, r, layer, w=0.1):
             f'(fill no) (layer "{layer}") {uid()})\n')
 
 
-MODELS = {'Dial_SIQ-02FVS3', 'Switch_Slide_MSK13C02'}   # STEP stand-ins built by tools/models.py
+MODELS = {'Dial_SIQ-02FVS3', 'Switch_Slide_MSK13C02', 'Switch_Slide_K3-1346S'}   # STEP stand-ins built by tools/models.py
 
 
 def model(name):
@@ -145,3 +145,19 @@ body += box(x0 - 0.9, -5.6, x1 + 2.2, 5.6, 'F.CrtYd', 0.05)
 write('Switch_Slide_MSK13C02', 'MSK13C02 SP3T side slide switch, lever towards +x, pin 3 common. ' + SRC,
       body, 'SW', (-3, 0, ), (0, 6.5))
 print('body +x edge at', f(x1))
+
+# ---- K3-1346S-L1 SP3T side slide switch (Korean Hroparts, LCSC C223853), 13 x 3.5 x 3.5 mm body,
+# 1.5 x 1.5 mm lever reaching 4 mm out, 2 mm travel a step; pin 2 is common (it joins 1, 3 or 4).
+# Pads and pegs from the EasyEDA library part (pads 1.2 x 1.75 mm at 2-4-2 mm pitch, two 0.9 mm pegs 3 and
+# 5 mm either side of centre) and the maker's drawing (body front 2 mm from the peg line, pad ends 3.75 mm
+# behind it). Origin at the centre of the body's lever-side face, lever towards +x: put the origin on the
+# board edge. The pads are cut 0.25 mm short at their outer end to stay clear of neighbours.
+body = ''
+for n, u in (('1', -4), ('2', -2), ('3', 2), ('4', 4)):
+    body += pad(n, -4.75, u, 1.5, 1.2)
+for u in (-3, 5):
+    body += hole(-2.0, u, 0.9)
+body += box(-3.5, -6.5, 0, 6.5, 'F.Fab') + box(0, -0.75, 4.0, 0.75, 'F.Fab')
+body += box(-5.6, -6.6, 4.3, 6.6, 'F.CrtYd', 0.05)
+write('Switch_Slide_K3-1346S', 'K3-1346S-L1 SP3T side slide switch, 13 mm body, 4 mm lever towards +x, '
+      'pin 2 common, origin on the lever-side body face. ' + SRC, body, 'SW', (-2, -7.6), (-2, 7.6))

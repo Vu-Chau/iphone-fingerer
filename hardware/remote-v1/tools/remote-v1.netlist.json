@@ -188,10 +188,17 @@
   },
   {
    "ref": "SW5",
-   "symbol": "remote-v1:MSK13C02",
-   "comment": "MSK13C02 mode PAD/ALL/WHL",
+   "symbol": "remote-v1:K3-1346S",
+   "comment": "K3-1346S mode PAD/ALL/WHL",
    "block": "touch",
-   "footprint": "remote-v1:Switch_Slide_MSK13C02"
+   "footprint": "remote-v1:Switch_Slide_K3-1346S"
+  },
+  {
+   "ref": "SW11",
+   "symbol": "remote-v1:K3-1346S",
+   "comment": "K3-1346S power OFF/ON",
+   "block": "mcu",
+   "footprint": "remote-v1:Switch_Slide_K3-1346S"
   }
  ],
  "nets": {
@@ -210,14 +217,13 @@
    "SW9.2",
    "SW10.2",
    "SW4.2",
-   "SW5.1",
    "D1.1",
-   "D2.1"
+   "D2.1",
+   "SW5.1"
   ],
   "VBAT": [
    "U1.24",
-   "J2.1",
-   "J4.1"
+   "SW11.2"
   ],
   "VCC": [
    "U1.21",
@@ -276,7 +282,7 @@
   ],
   "MODE": [
    "U1.10",
-   "SW5.3"
+   "SW5.2"
   ],
   "BTN_B": [
    "U1.9",
@@ -314,13 +320,20 @@
   "LED_STATUS_A": [
    "R31.2",
    "D2.2"
+  ],
+  "VCELL": [
+   "J2.1",
+   "J4.1",
+   "SW11.3",
+   "SW11.4"
   ]
  },
  "overwrite": true,
  "pwrflags": [
   "GND",
   "VBAT",
-  "VCC"
+  "VCC",
+  "VCELL"
  ],
  "project": "remote-v1"
 }

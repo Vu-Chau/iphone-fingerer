@@ -15,8 +15,8 @@ PARTS = {
           'AU$6.58 each for 2+; new-customer deals can be cheaper; free shipping over AU$15'),
  'ENC1': ('Thumb dial encoder with push, 15 detents', 'LCSC', 'C41430892', 'SIQ-02FVS3',
           2, 1.8093, 'USD', 416, 'https://www.lcsc.com/product-detail/C41430892.html', 'One spare'),
- 'SW5':  ('Mode slide switch SP3T, side lever', 'LCSC', 'C2681567', 'MSK13C02', 5, 0.1118, 'USD', 26265,
-          'https://www.lcsc.com/product-detail/C2681567.html', 'Minimum order 5'),
+ 'K3':   ('Slide switch SP3T, 13 mm, 4 mm side lever (mode and power)', 'LCSC', 'C223853', 'K3-1346S-L1', 5, 0.1351,
+          'USD', 685, 'https://www.lcsc.com/product-detail/C223853.html', 'Minimum order 5'),
  'B3U':  ('D-pad and reset button, 3 x 2.5 mm', 'LCSC', 'C231329', 'B3U-1000P', 10, 0.1178, 'USD', 78605,
           'https://www.lcsc.com/product-detail/C231329.html', 'Minimum order 5'),
  'TS1187': ('A and B button, 5.1 mm', 'LCSC', 'C318884', 'TS-1187A-B-A-B', 20, 0.0198, 'USD', 367980,
@@ -43,6 +43,7 @@ SHIPPING_AUD = {'LCSC': (10, 15), 'JLCPCB': (3, 5), 'AliExpress: ICBbuy Shop Sto
 def key(p):
     r, v, fp = p['ref'], p['comment'], p.get('footprint') or ''
     if r in PARTS: return r
+    if 'K3-1346S' in fp: return 'K3'
     if 'B3U' in fp: return 'B3U'
     if 'TS-1187A' in fp: return 'TS1187'
     if fp.startswith('Resistor'): return v

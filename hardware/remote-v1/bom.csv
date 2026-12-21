@@ -9,6 +9,6 @@ R31,Resistor 1 kOhm 1% 0603,1k,R_0603_1608Metric,1,100,LCSC,C21190,0603WAF1001T5
 SW9 SW10,"A and B button, 5.1 mm",,SW_Push_1P1T_XKB_TS-1187A,2,20,LCSC,C318884,TS-1187A-B-A-B,367980,0.0198,USD,0.40,0.61,https://www.lcsc.com/product-detail/C318884.html,Minimum order 20
 ENC1,"Thumb dial encoder with push, 15 detents",SIQ-02FVS3 thumb dial,Dial_SIQ-02FVS3,1,2,LCSC,C41430892,SIQ-02FVS3,416,1.8093,USD,3.62,5.57,https://www.lcsc.com/product-detail/C41430892.html,One spare
 R12 R13 R20 R21 R22 R23,Resistor 1 MOhm 1% 0603,1M,R_0603_1608Metric,6,100,LCSC,C22935,0603WAF1004T5E,2057000,0.0016,USD,0.16,0.25,https://www.lcsc.com/product-detail/C22935.html,Minimum order 100
-SW5,"Mode slide switch SP3T, side lever",MSK13C02 mode PAD/ALL/WHL,Switch_Slide_MSK13C02,1,5,LCSC,C2681567,MSK13C02,26265,0.1118,USD,0.56,0.86,https://www.lcsc.com/product-detail/C2681567.html,Minimum order 5
+SW5 SW11,"Slide switch SP3T, 13 mm, 4 mm side lever (mode and power)",,Switch_Slide_K3-1346S,2,5,LCSC,C223853,K3-1346S-L1,685,0.1351,USD,0.68,1.04,https://www.lcsc.com/product-detail/C223853.html,Minimum order 5
 ,"Bare PCB, 2-layer, 30 x 78 mm, 1.6 mm",,,1,5,JLCPCB,,,,0.4000,USD,2.00,3.08,https://jlcpcb.com,5 boards for about US$2
 ,"LiPo 500 mAh 403048 (4 x 30 x 48 mm), JST-PH (optional, later)",,,1,1,eBay AU,175316691272,,,12.5500,AUD,12.55,12.55,https://www.ebay.com.au/itm/175316691272,Optional: start on the spare 160 mAh cell

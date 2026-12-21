@@ -14,9 +14,11 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  'R20': (9.5, 7, 0, 'top'), 'R21': (9.5, 10, 0, 'top'), 'R22': (9.5, 13, 0, 'top'), 'R23': (9.5, 16, 0, 'top'),
     # side dial: SIQ-02FVS3 knob centre 3.5 mm in from the right edge, so its 14.38 mm knob overhangs by
     # 3.7 mm (the owner wants it to stand out even without an O-ring); its base reaches 0.35 mm past the edge
- 'ENC1': (26.5, 13, 0, 'top'), 'R12': (21.4, 22.2, 0, 'top'), 'R13': (24.4, 22.2, 0, 'top'),
-    # mode slide switch: body edge 0.8 mm in from the right edge (pads keep 0.5 mm), lever overhangs by 1.2 mm
- 'SW5': (27.8, 29, 0, 'top'),
+ 'ENC1': (26.5, 13, 0, 'top'), 'R12': (21.4, 21.7, 0, 'top'), 'R13': (24.4, 21.7, 0, 'top'),
+    # mode slide switch K3-1346S: body face on the right edge, 1.5 mm lever sticking out 4 mm
+ 'SW5': (30, 29.3, 0, 'top'),
+    # power switch, same part, on the left edge beside the module, lever out to the left
+ 'SW11': (0, 62, 180, 'top'),
  # D-pad around (15, 29); OK in the middle
  'SW1': (15, 29, 0, 'top'), 'SW2': (15, 25, 0, 'top'), 'SW6': (15, 33, 0, 'top'),
  'SW7': (10.4, 29, 90, 'top'), 'SW8': (19.6, 29, 90, 'top'),
