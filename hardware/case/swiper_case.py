@@ -59,11 +59,11 @@ DEFAULTS = [
     ('strip_y0', 4.0, 'Top end of the touch-strip shelf (KiCad y)'),
     ('strip_y1', 26.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
     ('strip_skin', 0.8, 'Plastic over the touch pads'),
-    ('strip_slope', 25.0, 'Slope of the shelf side wall, degrees from vertical'),
+    ('strip_slope', 0.0, 'Slope of the groove inner wall, degrees from vertical (0 = straight)'),
     ('ramp_t', 0.8, 'Inner wall under the groove ramp: thickness at its foot on the board'),
-    ('groove_y0', 0.6, 'Top end of the groove, where it has risen back to the surface (KiCad y)'),
-    ('groove_y1', 34.5, 'Bottom end of the groove, just above the A button (KiCad y)'),
-    ('groove_xn', 2.4, 'Floor edge of the groove where it narrows beside the D-pad (KiCad x)'),
+    ('groove_y0', -3.0, 'Top end of the groove (KiCad y); past the case end, so it runs out through the top'),
+    ('strip_end_t', 1.0, 'Wall closing the bottom end of the groove'),
+    ('groove_y1', 33.5, 'Bottom end of the groove, just above the A button (KiCad y)'),
     ('cap_clr', 0.25, 'Gap around each button cap in its hole (FDM: 0.25 so caps slide freely)'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
     ('flange', 0.5, 'Retaining flange around each cap, under the deck'),
@@ -259,48 +259,22 @@ def build():
     shell = body.cut(cavity)
     step('4. Hollowed out: room for the board, the battery pocket and the dial', shell)
 
-    # touch-strip groove: open to the left edge, 0.8 mm over the pads, ramped inner side.
-    # Along its length it narrows to curve round the D-pad's left button, then rises
-    # gently back to the top surface at both ends. Stations: (KiCad y, floor height
-    # above the board, floor edge x); cosine-blended between them.
+    # touch-strip groove: 0.8 mm of plastic over the pads, open to the left edge and out
+    # through the top end, with a straight inner wall and a straight end wall by the A button
     tan_s = math.tan(math.radians(P['strip_slope']))
-    h_out = P['deck_gap'] + P['deck_t'] + 0.2         # above the top surface: no cut
-    hs, xs = P['strip_skin'], P['strip_x1']
-    xn = P['groove_xn']  # narrowed floor edge beside the D-pad (KiCad y 26.4 to 31.6; its left button at 27 to 31)
-    stations = [(P['groove_y0'], h_out, xn + 1), (P['strip_y0'] - 1.7, 2.5, xn + 1.1),
-                (P['strip_y0'] + 0.2, hs, 4.6), (P['strip_y0'] + 1.5, hs, xs),
-                (23.0, hs, xs), (26.4, hs, xn),
-                (31.6, hs, xn), (P['groove_y1'], h_out, xn - 0.9)]
-
-    def profile_at(ky):
-        for (y0, h0, x0), (y1, h1, x1) in zip(stations, stations[1:]):
-            if y0 <= ky <= y1:
-                t = (1 - math.cos(math.pi * (ky - y0) / (y1 - y0))) / 2
-                return h0 + (h1 - h0) * t, x0 + (x1 - x0) * t
-        return stations[-1][1], stations[-1][2]
-
-    yk = []
-    for (y0, _, _), (y1, _, _) in zip(stations, stations[1:]):
-        n = max(2, int(math.ceil((y1 - y0) / 0.6)))
-        yk += [y0 + (y1 - y0) * k / n for k in range(n)]
-    yk.append(stations[-1][0])
-    cut_w, fill_w = [], []
-    for ky in yk:
-        h, xe = profile_at(ky)
-        y, zf = L - ky, T + h
-        cut_w.append(Part.makePolygon([V(-o - 1, y, zf), V(xe, y, zf), V(xe + (zt + 1 - zf) * tan_s, y, zt + 1),
-                                       V(-o - 1, y, zt + 1), V(-o - 1, y, zf)]))
-        xr = xe + max(zu - zf, 0) * tan_s
-        fill_w.append(Part.makePolygon([V(-P['clr'], y, T), V(xe + P['ramp_t'], y, T),
-                                        V(xr + P['ramp_t'] + 0.4, y, zu + 0.01), V(-P['clr'], y, zu + 0.01),
-                                        V(-P['clr'], y, T)]))
-    groove = Part.makeLoft(cut_w, True, True)
-    # solid fill under the groove: the floor sits on the pads, a wall rises to the deck,
-    # and the ends are closed, so the groove never opens into the case
-    fill = Part.makeLoft(fill_w, True, True)
-    shell = shell.fuse(fill).removeSplitter().cut(groove)
+    xs, zs = P['strip_x1'], T + P['strip_skin']
     gy0, gy1 = L - P['groove_y1'], L - P['groove_y0']
-    step('5. Touch-strip groove: 0.8 mm over the pads, curving round the D-pad, fading out at both ends', shell)
+    gp = [V(-o - 1, 0, zs), V(xs, 0, zs), V(xs + (zt + 1 - zs) * tan_s, 0, zt + 1), V(-o - 1, 0, zt + 1)]
+    groove = Part.Face(Part.makePolygon(gp + [gp[0]])).extrude(V(0, gy1 - gy0, 0)).translated(V(0, gy0, 0))
+    # solid fill under and beside the groove: the floor sits on the pads, the inner wall
+    # rises to the deck and the bottom end is closed, so it never opens into the case
+    xr = xs + (zu - zs) * tan_s
+    fp = [V(-P['clr'], 0, T), V(xs + P['ramp_t'], 0, T), V(xr + P['ramp_t'] + 0.4, 0, zu + 0.01),
+          V(-P['clr'], 0, zu + 0.01)]
+    e = P['strip_end_t']
+    fill = Part.Face(Part.makePolygon(fp + [fp[0]])).extrude(V(0, gy1 - gy0 + e, 0)).translated(V(0, gy0 - e, 0))
+    shell = shell.fuse(fill.common(body)).removeSplitter().cut(groove)
+    step('5. Touch-strip groove: 0.8 mm over the pads, straight walls, open at the left edge and the top', shell)
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
