@@ -319,23 +319,25 @@ still replaces the placeholder header.
 
 The owner asked for a 3D-printable case on 21 December 2026: comfortable in one hand while lying in
 bed, good-looking, printed in PETG or PLA, two shells with openings for every control.
-Updated the same day for the rev 2 board (E73 module, SIQ-02FVS3 dial, MSK13C02 switch,
-500 mAh cell), then for its flat back (commit 12cabca).
+Redone the same day for each board change; it now fits rev 3, the carrier for an nRF52840
+SuperMini (commit 93c4428).
 
 | Area | Decision | Why |
 |---|---|---|
 | Tool | FreeCAD 26.3 with the KiCad StepUp workbench, driven by a Python script (`case/swiper_case.py`) | Free, parametric, industrial-style CAD that the owner can open and edit, and it reads KiCad's STEP directly. Chosen over CadQuery for the live, clickable model. |
 | Source of sizes | Every dimension is a named cell in the `Params` sheet of `case/swiper-case.FCStd`. Change a cell, run the script, and the whole case rebuilds. | Easy to adjust after a test print. |
-| Board reference | Rev 2 (`remote-v1.kicad_pcb`) exported as `case/board/remote-v2.step`, origin at the board's bottom-left corner. | The case is checked against the real parts. |
-| Size | 34.2 × 82.2 × 17.4 mm. | Board 30 × 78 mm, 0.3 mm gap, 1.8 mm walls. The cell sits 1 mm under the flat back; the 6.7 mm battery pocket sets the depth. |
-| Split | Two shells meeting at the board's top surface. The bottom shell has a 1.6 mm lip with four small snap bumps; the top shell has a matching rebate. No screws. | The board has no mounting holes. It is clamped between six posts in the top shell and ledges along both long edges and both ends in the bottom shell. |
-| Deck | Underside 4.6 mm above the board, 1.6 mm thick. | Clears the dial (about 4.0 mm, per the Mitsumi SIQ datasheet; still to confirm) and USB-C (3.26 mm). |
-| Dial | Window in the right wall around the SIQ-02FVS3 knob (14.4 mm, centre (26, 31)), 1.0 to 4.4 mm above the board, inside a 1.5 mm thumb recess. The knob stands 1.1 mm proud of the side wall, 2.6 mm proud of the recess. | Low and level with the deck, as the owner asked. The window is tall because the knob's thickness is not known yet (`dial_knob_t`, `dial_h`). The old PEC11R wheel and its housing are gone. |
-| Touch strip | The left edge beside the strip is a lowered shelf with 0.8 mm of plastic over the pads, touching the board, with a sloped inner side. | Any air gap weakens the touch signal. The shelf doubles as a thumb guide. |
-| Buttons | Seven printed caps (OK, four arrows, A, B) with flanges under the deck and a nub on each switch. They stand 1.2 mm above the deck. | The B3U and TS-1187A switches sit too low to reach through the deck. |
-| Mode switch | 10 mm slot at board y 42 to 52 in the right wall, in a 1.2 mm recess. The lever ends about 0.3 mm inside the recess, so it is moved with a fingernail. | MSK13C02 lever sticks out 1.2 mm past the board edge. |
-| Battery | Pocket 30 × 48 × 6.7 mm (plus 0.3 mm swell), board y 21 to 69, 1.0 mm under the flat back. It takes any cell up to 30 × 48 × 6.7 mm: the 403048, the 503035, the spare 402030 and the Core Electronics PiJuice 500 mAh (25 × 40 × 6.7). Cells are soldered to J4 by default (the owner cuts the plugs off). Foam pads fill the space around and under smaller cells; put Kapton or foam on the back first. The JST plug in J2 needs about 8 mm towards the cell, so it can only be used with a cell up to 41 mm long and `bat_y` set to 28. | Owner, 21 December 2026: flexible battery choice, solder rather than plug. The back holds no parts at y 20.2 to 69.8. A 48 mm cell cannot sit further down because the case's rounded corners start at y 72. |
-| Openings | USB-C (9.6 × 3.8 mm), dial window, mode-switch slot, two 1.6 mm light holes over the LEDs, a 1.6 mm pin hole in the deck over the reset button at (15, 57) for the double-tap bootloader reset, and a 2.5 × 12.5 mm slot in the floor under the SWD pads for pogo pins. | The reset button moved to the front; SWD is now flat test pads. |
+| Board reference | `remote-v1.kicad_pcb` exported by `kicad-cli pcb export step --user-origin 133.5x144mm` to `case/board/remote-v2.step` (origin at the board's bottom-left corner). The SuperMini, dial, A/B buttons and JST socket have no 3D models, so the case uses stand-in blocks for them. | The case is checked against the real parts. |
+| Size | 34.2 × 82.2 × 17.7 mm. Outer corners 4 mm radius. | Board 30 × 78 mm, 0.3 mm gap, 1.8 mm walls. The 6.7 mm battery pocket and the 4.9 mm deck height set the depth. The corners are tighter than the board's 6 mm so a square 30 mm cell fits at the antenna end. |
+| Split | Two shells meeting at the board's top surface. The bottom shell has a 1.6 mm lip with snap bumps; the top shell has a matching rebate. No screws. | The board has no mounting holes. It is clamped between eight posts in the top shell and ledges in the bottom shell. |
+| Deck | Underside 4.9 mm above the carrier, 1.6 mm thick. | Clears the SuperMini (4.5 mm with its USB-C) and the dial (about 4.0 mm, to confirm). |
+| SuperMini | USB-C opening (9.6 × 3.8 mm) in the bottom end wall at x 15, centred 2.85 mm above the carrier. A thin window (0.6 mm of plastic, 12 × 14 mm, board y 58 to 72) in the top over the module, so its own charge and user LEDs glow through. | The module's USB-C is flush with the board's bottom edge. The LED positions on the module are not known, so the window is large and adjustable (`win_y0`, `win_y1`). |
+| Dial | Window in the right wall around the SIQ-02FVS3 knob (14.4 mm, centre (26, 13)), 1.0 to 4.4 mm above the board, in a 1.5 mm thumb recess. The knob stands 1.1 mm proud of the side wall, 2.6 mm proud of the recess. | Level with the deck. The window is tall because the knob's thickness is not known yet. |
+| Touch strip | Lowered shelf at the left edge, board y 4 to 26.2, with 0.8 mm of plastic over the pads and touching the board. | Any air gap weakens the touch signal. The shelf doubles as a thumb guide. |
+| Buttons | Seven printed caps with flanges under the deck: the D-pad around (15, 29), A at (8, 39) and B at (22, 39). They stand 1.2 mm above the deck. | The B3U and TS-1187A switches sit too low to reach through the deck. |
+| Reset | 1.6 mm pin hole in the deck over the reset button at (15, 39.6), for the double-tap bootloader reset. | A hole avoids accidental resets; a nub between A and B would be pressed by mistake. |
+| Status LEDs | 1.6 mm light holes over red D1 (11.5, 3.6) and blue D2 (14.6, 3.6). | |
+| Mode switch | 10 mm slot at board y 24 to 34 in the right wall, in a 1.2 mm recess. The lever ends about 0.3 mm inside the recess, so it is moved with a fingernail. | MSK13C02 lever at about y 29. |
+| Battery | Pocket 30 × 48 × 6.7 mm (plus 0.3 mm swell), board y 2 to 50, 1.0 mm under the flat back. It takes any cell up to 30 × 48 × 6.7 mm: the 403048, the 503035, the spare 402030 and the Core Electronics PiJuice 500 mAh (25 × 40 × 6.7). Cells are soldered to J4 (y 64.5) and their leads run past J2. Foam pads fill the space around and under smaller cells; put Kapton or foam on the back first. | Owner, 21 December 2026: flexible battery choice, solder rather than plug. The rev 3 back is clear from y 1 to 50.5; J2 (5.5 mm) starts at y 50.9. |
 | Printing | Top shell upright on its open face (the deck bridges); bottom shell on its floor; caps upside down. PETG, 0.2 mm layers, 3 walls. | No supports needed. |
 
 Live editing: The owner keeps one FreeCAD window open (owner, 21 December 2026: no closing and reopening).
@@ -349,12 +351,8 @@ Files: `case/swiper_case.py` (the model), `case/swiper-case.FCStd` (open in Free
 `case/render_views.py` (saves the renders from the open FreeCAD window). The script reports any
 board part that touches the case; rev 2 has none.
 
-Things the case check found:
-
-- J2 (5.5 mm, no 3D model) now sits at y 9.6 to 19.8, beside the cell, and sets the floor depth
-  together with the cell. Nothing on the board touches the case.
-- KiCad has no 3D models for the USB-C socket, the A/B buttons, the dial, the E73 or the battery
-  socket, so the case uses stand-in blocks for them. Check those sizes with calipers.
+Things the case check found: nothing on the rev 3 board touches the case. Check the stand-in
+sizes (SuperMini, dial, A/B buttons, JST socket) with calipers before printing.
 
 ## Firmware notes
 

@@ -38,7 +38,8 @@ DEFAULTS = [
     ('pcb_r', 6.0, 'Board corner radius'),
     ('clr', 0.3, 'Gap from the board edge to the inner wall'),
     ('wall', 1.8, 'Side wall thickness'),
-    ('deck_gap', 4.6, 'Board top to the underside of the top deck (dial about 4.0, USB-C 3.26)'),
+    ('deck_gap', 4.9, 'Board top to the underside of the top deck (SuperMini 4.5, dial about 4.0)'),
+    ('case_r', 4.0, 'Outer corner radius. Small enough that a square 30 mm cell fits in the corners'),
     ('deck_t', 1.6, 'Top deck thickness'),
     ('floor_t', 1.6, 'Floor thickness'),
     ('top_fillet', 2.0, 'Rounding of the top edges'),
@@ -48,15 +49,15 @@ DEFAULTS = [
     ('fit', 0.15, 'Clearance between lip and rebate'),
     ('snap', 0.3, 'Height of the snap bumps on the lip (0 for none)'),
     ('dial_x', 26.0, 'Thumb dial centre x (KiCad board mm)'),
-    ('dial_y', 31.0, 'Thumb dial centre y (KiCad board mm)'),
+    ('dial_y', 13.0, 'Thumb dial centre y (KiCad board mm)'),
     ('dial_d', 14.4, 'Thumb dial knob diameter'),
     ('dial_h', 4.0, 'Top of the dial knob above the board (Mitsumi: about 4 mm, to be confirmed)'),
     ('dial_knob_t', 2.0, 'Knob rim thickness (unknown, so the window allows for it)'),
     ('dial_gap', 0.4, 'Air gap around the dial knob'),
     ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
     ('strip_x1', 6.2, 'Right edge of the touch-strip shelf (KiCad x)'),
-    ('strip_y0', 22.0, 'Top end of the touch-strip shelf (KiCad y)'),
-    ('strip_y1', 44.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
+    ('strip_y0', 4.0, 'Top end of the touch-strip shelf (KiCad y)'),
+    ('strip_y1', 26.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
     ('strip_skin', 0.8, 'Plastic over the touch pads'),
     ('strip_slope', 30.0, 'Slope of the shelf side wall, degrees from vertical'),
     ('cap_clr', 0.2, 'Gap around each button cap in its hole'),
@@ -65,8 +66,8 @@ DEFAULTS = [
     ('flange_t', 0.8, 'Flange thickness'),
     ('usb_w', 9.6, 'USB-C opening width'),
     ('usb_h', 3.8, 'USB-C opening height'),
-    ('usb_z', 1.63, 'USB-C centre above the board top'),
-    ('sw_y', 47.0, 'Mode switch slot centre (KiCad y), MSK13C02 body y 42 to 52'),
+    ('usb_z', 2.85, 'USB-C centre above the carrier top (SuperMini PCB 1.2 + half the 3.3 shell)'),
+    ('sw_y', 29.0, 'Mode switch slot centre (KiCad y), MSK13C02 body y 24 to 34'),
     ('sw_len', 10.0, 'Mode switch slot length (lever travel plus margin)'),
     ('sw_recess', 1.2, 'Depth of the recess around the switch slot, so a nail reaches the lever'),
     ('sw_h', 2.4, 'Mode switch slot height'),
@@ -75,17 +76,27 @@ DEFAULTS = [
     ('bat_w', 30.0, 'Battery pocket across the board: any cell up to 30 x 48 x 6.7 (403048, 503035, 402030, PiJuice 25x40x6.7)'),
     ('bat_l', 48.0, 'Battery pocket along the board'),
     ('bat_t', 6.7, 'Battery pocket depth (thickest candidate 6.7 mm; foam under and beside smaller cells)'),
-    ('bat_y', 21.0, 'Battery pocket top end (KiCad y). Cells are soldered to J4 by default. A 48 mm cell must end before y 72 (rounded corners); for the JST plug (needs to y 28) use a cell up to 41 mm and set 28'),
+    ('bat_y', 2.0, 'Battery pocket top end (KiCad y). Back zone is y 1 to 50.5; J2 starts at 50.9. Cells are soldered to J4'),
     ('bat_gap', 1.0, 'Gap between the tallest back-side part over the cell and the cell (add Kapton or foam)'),
     ('bat_swell', 0.3, 'Allowance for cell swelling'),
     ('j2_h', 5.5, 'JST-PH side-entry socket height under the board (no 3D model; JLCPCB lists 5.5)'),
     ('j2_x0', 10.4, 'JST-PH socket left edge (KiCad x)'),
     ('j2_x1', 19.6, 'JST-PH socket right edge (KiCad x)'),
-    ('j2_y0', 9.6, 'JST-PH socket top edge (KiCad y)'),
-    ('j2_y1', 19.8, 'JST-PH socket opening, facing the cell (KiCad y)'),
+    ('j2_y0', 50.9, 'JST-PH socket top edge, opening towards the cell (KiCad y)'),
+    ('j2_y1', 61.1, 'JST-PH socket bottom edge (KiCad y)'),
     ('reset_x', 15.0, 'Reset button (front, double-tap for the bootloader) x'),
-    ('reset_y', 57.0, 'Reset button y'),
-    ('swd_hole', 1.0, '1 = slot in the floor under the SWD pads for pogo pins, 0 = none'),
+    ('reset_y', 39.6, 'Reset button y'),
+    ('dpad_x', 15.0, 'D-pad centre x'),
+    ('dpad_y', 29.0, 'D-pad centre y'),
+    ('ab_y', 39.0, 'A and B button centre y (A at x 8, B at x 22)'),
+    ('led_y', 3.6, 'Status LEDs y (red D1 at x 11.5, blue D2 at x 14.6)'),
+    ('sm_x0', 6.0, 'SuperMini left edge'),
+    ('sm_x1', 24.0, 'SuperMini right edge'),
+    ('sm_y0', 45.0, 'SuperMini antenna end'),
+    ('sm_h', 4.5, 'SuperMini height above the carrier (1.2 PCB + 3.3 USB-C)'),
+    ('win_y0', 58.0, 'Thin window over the SuperMini LEDs: top end (KiCad y)'),
+    ('win_y1', 72.0, 'Thin window: bottom end'),
+    ('win_skin', 0.6, 'Plastic left in the thin window (lets the LEDs glow through)'),
 ]
 
 P = {}  # current parameter values
@@ -126,15 +137,21 @@ def fuse_all(shapes):
 
 
 # Button caps: name, cap centre (KiCad), shape, switch centre, switch top above board, nub diameter
-CAPS = [
-    ('OK', (15.0, 47.0), ('circ', 3.2), (15.0, 47.0), 1.6, 1.2),
-    ('Up', (15.0, 42.7), ('rect', 3.2, 2.8), (15.0, 43.0), 1.6, 1.2),
-    ('Down', (15.0, 51.3), ('rect', 3.2, 2.8), (15.0, 51.0), 1.6, 1.2),
-    ('Left', (10.1, 47.0), ('rect', 2.8, 3.2), (10.4, 47.0), 1.6, 1.2),
-    ('Right', (19.9, 47.0), ('rect', 2.8, 3.2), (19.6, 47.0), 1.6, 1.2),
-    ('A', (8.0, 57.0), ('circ', 6.0), (8.0, 57.0), 1.5, 2.5),
-    ('B', (22.0, 57.0), ('circ', 6.0), (22.0, 57.0), 1.5, 2.5),
-]
+CAPS = []  # filled by make_caps() from the Params
+
+
+def make_caps():
+    """Button caps: name, cap centre (KiCad), shape, switch centre, switch top above board, nub diameter."""
+    dx, dy, ay = P['dpad_x'], P['dpad_y'], P['ab_y']
+    CAPS[:] = [
+        ('OK', (dx, dy), ('circ', 3.2), (dx, dy), 1.6, 1.2),
+        ('Up', (dx, dy - 4.3), ('rect', 3.2, 2.8), (dx, dy - 4.0), 1.6, 1.2),
+        ('Down', (dx, dy + 4.3), ('rect', 3.2, 2.8), (dx, dy + 4.0), 1.6, 1.2),
+        ('Left', (dx - 4.9, dy), ('rect', 2.8, 3.2), (dx - 4.6, dy), 1.6, 1.2),
+        ('Right', (dx + 4.9, dy), ('rect', 2.8, 3.2), (dx + 4.6, dy), 1.6, 1.2),
+        ('A', (8.0, ay), ('circ', 6.0), (8.0, ay), 1.5, 2.5),
+        ('B', (22.0, ay), ('circ', 6.0), (22.0, ay), 1.5, 2.5),
+    ]
 
 
 def cap_outline(cap, grow, z0, z1):
@@ -199,6 +216,7 @@ def back_depth():
 
 
 def build():
+    make_caps()
     T = P['pcb_t']
     W, L = P['pcb_w'], P['pcb_l']
     o = P['clr'] + P['wall']
@@ -216,7 +234,7 @@ def build():
     z_top = zt
 
     # ---- outside -------------------------------------------------------------------
-    body = outline(o, zb, zt)
+    body = rbox(-o, -o, W + 2 * o, L + 2 * o, P['case_r'], zb, zt - zb)
     body = body.makeFillet(P['top_fillet'], edges_at(body, zt))
     body = body.makeChamfer(P['bottom_chamfer'], edges_at(body, zb))
     step('3. Outer body: board outline plus walls, rounded top, chamfered bottom', body)
@@ -249,13 +267,17 @@ def build():
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
-             for x, y in [(1.2, 5), (28.8, 5), (1.2, 52), (28.8, 58), (1.5, 75.5), (28.5, 75.5)]]
+             for x, y in [(2.5, 2.5), (27.5, 2.5), (1.2, 40), (28.8, 40), (1.2, 60), (28.8, 60), (2.5, 75.5), (27.5, 75.5)]]
     shell = shell.fuse(fuse_all(posts))
-    step('6. Six posts that clamp the board from above', shell)
+    step('6. Eight posts that clamp the board from above', shell)
 
     # button holes, LED holes
     holes = [cap_outline(c, P['cap_clr'], zu - 0.5, zt + 1) for c in CAPS]
-    holes += [cyl(P['led_d'] / 2, zu - 0.5, zt + 1, kp(x, 62.5)) for x in (5.0, 25.0)]
+    holes += [cyl(P['led_d'] / 2, zu - 0.5, zt + 1, kp(x, P['led_y'])) for x in (11.5, 14.6)]
+    # thin window in the top over the SuperMini's own LEDs
+    wy0, wy1 = L - P['win_y1'], L - P['win_y0']
+    holes.append(rbox(P['sm_x0'] + 3, wy0, P['sm_x1'] - P['sm_x0'] - 6, wy1 - wy0, 2.0,
+                      zu + P['win_skin'], zt + 1 - zu - P['win_skin']))
     # USB-C opening in the end wall
     uz = T + P['usb_z']
     usb = Part.makeBox(P['usb_w'], o + 1.5, P['usb_h'], V(15.0 - P['usb_w'] / 2, -o - 1, uz - P['usb_h'] / 2))
@@ -274,11 +296,9 @@ def build():
     holes.append(rbox(xo - P['thumb_recess'], dc.y - half, 5, 2 * half, 1.5, zd0 - 1.2, zd1 - zd0 + 2.4))
     # reset pin hole in the deck, over the front reset button
     holes.append(cyl(P['reset_d'] / 2, zu - 0.5, zt + 1, kp(P['reset_x'], P['reset_y'])))
-    # pogo-pin slot in the floor under the SWD pads
-    if P['swd_hole'] > 0:
-        holes.append(rbox(1.0, L - 18.9, 2.5, 12.5, 1.0, zb - 1, -fg + 0.1 - (zb - 1)))
+
     shell = shell.cut(fuse_all(holes))
-    step('7. Openings: buttons, LEDs, USB-C, dial window, mode switch, reset pin, SWD slot', shell)
+    step('7. Openings: buttons, LEDs, LED window, USB-C, dial window, mode switch, reset pin', shell)
 
     # ---- split into two shells -------------------------------------------------------
     big = 400
@@ -314,9 +334,9 @@ def build():
     lip = lip.cut(fuse_all(cut_back))
     reb = reb.cut(strip_zone)
     if bumps:
-        b = fuse_all(bumps)
-        lip = lip.fuse(b.cut(outline(P['clr'] + P['lip_t'] - 0.01, T - 1, T + 5)))
-        reb = reb.fuse(fuse_all([s.scale(1.0) for s in bumps]).cut(outline(P['clr'] + P['lip_t'] - 0.01, T - 1, T + 5)))
+        b = fuse_all(bumps).cut(strip_zone).cut(outline(P['clr'] + P['lip_t'] - 0.01, T - 1, T + 5))
+        lip = lip.fuse(b)
+        reb = reb.fuse(b)
     bot = bot.fuse(lip).removeSplitter()
     top = top.cut(reb).removeSplitter()
     step('9. Joining lip with snap bumps on the bottom, rebate in the top', top, bot)
@@ -349,14 +369,12 @@ def ghosts():
     knob_t = min(P['dial_knob_t'], P['dial_h'] - 0.5)
     dial = Part.makeBox(26.0 - 17.4, 10.4, P['dial_h'] - knob_t, kp(17.4, P['dial_y'] + 5.2, T))
     g['Dial_SIQ02FVS3'] = dial.fuse(cyl(P['dial_d'] / 2, T + P['dial_h'] - knob_t, T + P['dial_h'], dc))
-    g['USB_C'] = Part.makeBox(8.94, 7.35, 3.26, kp(15.0 - 4.47, 78.6, T) + V(0, 0, 0))
+    sm = Part.makeBox(P['sm_x1'] - P['sm_x0'], P['pcb_l'] - P['sm_y0'], 1.2, kp(P['sm_x0'], P['pcb_l'], T))
+    g['SuperMini'] = sm.fuse(Part.makeBox(8.94, 7.35, P['sm_h'] - 1.2, kp(15.0 - 4.47, P['pcb_l'], T + 1.2)))
     for x in (8.0, 22.0):
-        g['TS1187A_%d' % x] = Part.makeBox(5.1, 5.1, 1.5, kp(x - 2.55, 57.0 + 2.55, T))
+        g['TS1187A_%d' % x] = Part.makeBox(5.1, 5.1, 1.5, kp(x - 2.55, P['ab_y'] + 2.55, T))
     g['JST_PH'] = Part.makeBox(P['j2_x1'] - P['j2_x0'], P['j2_y1'] - P['j2_y0'], P['j2_h'],
                                kp(P['j2_x0'], P['j2_y1'], -P['j2_h']))
-    # the plug in its socket, with its wires bending down to the cell
-    if P['bat_y'] >= P['j2_y1'] + 7.0:
-        g['JST_plug'] = Part.makeBox(6.0, 6.0, 4.5, kp(15.0 - 3.0, P['j2_y1'] + 6.0, -5.0))
     ztop = -(back_depth() + P['bat_gap'])
     cells = {'Cell_403048': (30, 48, 4), 'Cell_503035': (30, 35, 5), 'Cell_402030': (20, 30, 4)}
     pick = os.environ.get('SWIPER_CELL', 'Cell_403048')
@@ -546,9 +564,9 @@ def main():
     print('CASE size: %.1f x %.1f x %.1f mm' % (P['pcb_w'] + 2 * (P['clr'] + P['wall']),
                                                P['pcb_l'] + 2 * (P['clr'] + P['wall']), i['zt'] - i['zb']))
     end = P['bat_y'] + P['bat_l']
-    if end > P['pcb_l'] - P['pcb_r']:
-        print('WARNING battery ends at y %.1f, into the rounded corners (limit %.1f)' % (end, P['pcb_l'] - P['pcb_r']))
-    print('BATTERY y %.1f to %.1f; JST plug %s' % (P['bat_y'], end, 'fits' if P['bat_y'] >= P['j2_y1'] + 7.0 else 'not used: the cell is soldered to J4'))
+    if end > P['j2_y0'] - 0.3:
+        print('WARNING battery ends at y %.1f, into the JST socket at %.1f' % (end, P['j2_y0']))
+    print('BATTERY y %.1f to %.1f, cell soldered to J4' % (P['bat_y'], end))
     print('BATTERY pocket top %.1f mm below the board (deepest part over it %.1f mm), floor at %.1f mm'
           % (-i['zbt'], back_depth(), -i['fg']))
     stick = i['dc'][0] + P['dial_d'] / 2 - (P['pcb_w'] + P['clr'] + P['wall'])
