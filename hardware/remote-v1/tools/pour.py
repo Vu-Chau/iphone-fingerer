@@ -41,6 +41,13 @@ k.SetDoNotAllowZoneFills(True); k.SetDoNotAllowTracks(False); k.SetDoNotAllowVia
 k.SetDoNotAllowPads(False); k.SetDoNotAllowFootprints(False)
 set_outline(k, ((0, 21.5), (6.8, 21.5), (6.8, 45), (0, 45)))
 
+# no tracks or vias under the module's antenna (board y < 4.4); the pour already starts at y 5
+a = zone('Antenna keep-out')
+a.SetLayerSet(ls); a.SetIsRuleArea(True)
+a.SetDoNotAllowZoneFills(False); a.SetDoNotAllowTracks(True); a.SetDoNotAllowVias(True)
+a.SetDoNotAllowPads(False); a.SetDoNotAllowFootprints(False)
+set_outline(a, ((0, 0), (30, 0), (30, 4.4), (0, 4.4)))
+
 # filled by kicad-cli pcb drc --refill-zones --save-board (ZONE_FILLER crashes here in KiCad 10)
 pcbnew.SaveBoard(sys.argv[1], b)
 print('poured')

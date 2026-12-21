@@ -100,21 +100,17 @@ def tri(x, y, d, s=0.8):
 g = ''
 # touch strip (left edge): frame and label
 g += rect(0.6, 22.2, 5.9, 44.0) + text('SWIPE', 3.25, 21.2, 1.0, bold=True)
-# side wheel (right edge): outline of the half of the wheel over the board, SCROLL and arrows
-WX, WY, WR = 22, 30.5, 10
-g += (f'\t(gr_arc (start {WX - WR / 2 + OX:g} {WY - WR * 0.866 + OY:g}) (mid {WX - WR + OX:g} {WY + OY:g}) '
-      f'(end {WX - WR / 2 + OX:g} {WY + WR * 0.866 + OY:g}) (stroke (width 0.15) (type default)) '
-      f'(layer "F.SilkS"){O()})\n')
-g += text('SCROLL', 10.4, WY, 1.0, rot=90, bold=True) + tri(10.4, WY - 4.6, 'up', 0.6) + tri(10.4, WY + 4.6, 'down', 0.6)
+# side dial (right edge): SCROLL with arrows, beside the dial body
+WY = 31
+g += text('SCROLL', 14, WY, 1.0, rot=90, bold=True) + tri(14, WY - 4.6, 'up', 0.6) + tri(14, WY + 4.6, 'down', 0.6)
 # D-pad: ring and direction arrows around the five buttons
 CX, CY = 15, 47
 g += circle(CX, CY, 7.4)
 g += tri(CX, CY - 6.8, 'up', 0.6) + tri(CX, CY + 6.8, 'down', 0.6)
 g += tri(CX - 6.9, CY, 'left', 0.6) + tri(CX + 6.9, CY, 'right', 0.6)
-# mode switch, right edge under the wheel
-for t, y in (('PAD', 41.8), ('ALL', 45.3), ('WHL', 48.8)):
-    g += text(t, 25.5, y, 1.0, just='right')
-g += text('MODE', 27, 51.9, 1.0, bold=True)
+# mode switch, right edge under the dial: positions along the slide, then the name
+g += text('PAD  ALL  WHL', 23.9, 47, 1.0, rot=90)
+g += text('MODE', 27, 53.6, 1.0, bold=True)
 # LEDs
 g += text('CHG', 5, 61, 1.0) + text('BLE', 25, 61, 1.0)
 # custom buttons
@@ -122,10 +118,12 @@ g += text('A', 8, 53.35, 1.0, bold=True) + text('B', 22, 53.35, 1.0, bold=True)
 # wordmark under the D-pad
 g += text('SWIPER', 15, 62.6, 1.4, bold=True)
 # back: reset and debug labels, logo, a chevron mark and the build line
-g += text('RST', 25, 69.85, 1.0, layer='B.SilkS') + text('SWD', 15, 26.8, 1.0, layer='B.SilkS')
+g += text('RST', 25, 69.85, 1.0, layer='B.SilkS')
+# battery polarity at J2 (pin 1 = VBAT): generic cells do not agree on plug polarity
+g += text('+  BAT  -', 15, 46.6, 1.0, layer='B.SilkS', bold=True)  # mirrored on the back: '+' lands over pin 1 + text('SWD', 15, 26.8, 1.0, layer='B.SilkS')
 g += text('SWIPER', 15, 11, 3.0, layer='B.SilkS', bold=True)
 g += text('wireless scroll remote', 15, 14.6, 1.0, layer='B.SilkS')
-g += text('rev 1  ·  2026-12  ·  nRF52840', 15, 16.6, 1.0, layer='B.SilkS')
+g += text('rev 2  ·  2026-12  ·  nRF52840', 15, 16.6, 1.0, layer='B.SilkS')
 for k in range(3):
     y = 3.4 + k * 1.3
     g += poly([(12.5, y + 1.2), (15, y), (17.5, y + 1.2), (17.5, y + 1.7), (15, y + 0.5), (12.5, y + 1.7)],

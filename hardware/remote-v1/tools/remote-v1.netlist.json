@@ -108,9 +108,10 @@
   },
   {
    "ref": "U1",
-   "symbol": "RF_Module:MDBT50Q-1MV2",
-   "comment": "MDBT50Q-1MV2 (nRF52840)",
-   "block": "mcu"
+   "symbol": "remote-v1:E73-2G4M08S1C",
+   "comment": "E73-2G4M08S1C (nRF52840)",
+   "block": "mcu",
+   "footprint": "remote-v1:Ebyte_E73-2G4M08S1C"
   },
   {
    "ref": "L1",
@@ -219,10 +220,10 @@
   },
   {
    "ref": "ENC1",
-   "symbol": "Device:RotaryEncoder",
-   "comment": "PEC11R-4015F-N0024 smooth side wheel",
+   "symbol": "remote-v1:SIQ-02FVS3",
+   "comment": "SIQ-02FVS3 thumb dial",
    "block": "ui",
-   "footprint": "Rotary_Encoder:RotaryEncoder_Alps_EC11E_Vertical_H20mm"
+   "footprint": "remote-v1:Dial_SIQ-02FVS3"
   },
   {
    "ref": "R12",
@@ -268,24 +269,10 @@
   },
   {
    "ref": "SW5",
-   "symbol": "Switch:SW_SP3T",
-   "comment": "MODE strip/both/wheel",
+   "symbol": "remote-v1:MSK13C02",
+   "comment": "MSK13C02 mode PAD/ALL/WHL",
    "block": "touch",
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-  },
-  {
-   "ref": "R14",
-   "symbol": "Device:R",
-   "comment": "1M",
-   "block": "touch",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
-  },
-  {
-   "ref": "R15",
-   "symbol": "Device:R",
-   "comment": "1M",
-   "block": "touch",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
+   "footprint": "remote-v1:Switch_Slide_MSK13C02"
   }
  ],
  "nets": {
@@ -301,8 +288,8 @@
    "Q1.1",
    "R4.1",
    "R5.1",
-   "U1.32",
-   "C6.1"
+   "C6.1",
+   "U1.27"
   ],
   "GND": [
    "J1.A1",
@@ -312,11 +299,6 @@
    "J1.SH",
    "U4.2",
    "U2.2",
-   "U1.1",
-   "U1.2",
-   "U1.15",
-   "U1.33",
-   "U1.55",
    "J2.2",
    "C1.2",
    "C2.2",
@@ -334,12 +316,15 @@
    "ENC1.C",
    "D1.1",
    "J3.5",
-   "SW5.3",
    "SW6.2",
    "SW7.2",
    "SW8.2",
    "SW9.2",
-   "SW10.2"
+   "SW10.2",
+   "U1.5",
+   "U1.21",
+   "U1.24",
+   "SW5.1"
   ],
   "CC1": [
    "J1.A5",
@@ -354,14 +339,14 @@
    "J1.B6",
    "U4.1",
    "U4.6",
-   "U1.35"
+   "U1.31"
   ],
   "USB_DN": [
    "J1.A7",
    "J1.B7",
    "U4.3",
    "U4.4",
-   "U1.34"
+   "U1.29"
   ],
   "VBAT": [
    "U2.3",
@@ -372,23 +357,22 @@
   "VSYS": [
    "D3.1",
    "Q1.2",
-   "U1.30",
-   "C3.1"
+   "C3.1",
+   "U1.23"
   ],
   "VDD": [
-   "U1.28",
    "L1.2",
    "C4.1",
    "C5.1",
    "R12.1",
    "R13.1",
    "J3.1",
-   "R14.1",
-   "R15.1"
+   "U1.19",
+   "SW5.4"
   ],
   "DCCH": [
-   "U1.31",
-   "L1.1"
+   "L1.1",
+   "U1.25"
   ],
   "CHG_PROG": [
    "U2.5",
@@ -403,89 +387,84 @@
    "D2.2"
   ],
   "SWDIO": [
-   "U1.51",
-   "J3.2"
+   "J3.2",
+   "U1.37"
   ],
   "SWDCLK": [
-   "U1.53",
-   "J3.3"
+   "J3.3",
+   "U1.39"
   ],
   "NRESET": [
-   "U1.40",
    "SW4.1",
-   "J3.4"
+   "J3.4",
+   "U1.26"
   ],
   "ENC_A": [
-   "U1.13",
    "ENC1.A",
-   "R12.2"
+   "R12.2",
+   "U1.35"
   ],
   "ENC_B": [
-   "U1.14",
    "ENC1.B",
-   "R13.2"
+   "R13.2",
+   "U1.33"
   ],
   "LED_STATUS": [
-   "U1.3",
-   "R9.1"
+   "R9.1",
+   "U1.1"
   ],
   "LED_STATUS_A": [
    "R9.2",
    "D1.2"
   ],
   "TOUCH1": [
-   "U1.11",
-   "TS1.1"
+   "TS1.1",
+   "U1.3"
   ],
   "TOUCH2": [
-   "U1.9",
-   "TS2.1"
+   "TS2.1",
+   "U1.4"
   ],
   "TOUCH3": [
-   "U1.20",
-   "TS3.1"
+   "TS3.1",
+   "U1.7"
   ],
   "TOUCH4": [
-   "U1.21",
-   "TS4.1"
-  ],
-  "MODE_STRIP": [
-   "U1.6",
-   "SW5.1",
-   "R14.2"
-  ],
-  "MODE_WHEEL": [
-   "U1.4",
-   "SW5.4",
-   "R15.2"
+   "TS4.1",
+   "U1.8"
   ],
   "BTN_OK": [
+   "SW1.1",
    "U1.10",
-   "SW1.1"
+   "ENC1.S"
   ],
   "BTN_UP": [
-   "U1.8",
-   "SW2.1"
+   "SW2.1",
+   "U1.15"
   ],
   "BTN_DOWN": [
-   "U1.22",
-   "SW6.1"
+   "SW6.1",
+   "U1.6"
   ],
   "BTN_LEFT": [
-   "U1.24",
-   "SW7.1"
+   "SW7.1",
+   "U1.9"
   ],
   "BTN_RIGHT": [
-   "U1.23",
-   "SW8.1"
+   "SW8.1",
+   "U1.17"
   ],
   "BTN_A": [
-   "U1.29",
-   "SW9.1"
+   "SW9.1",
+   "U1.2"
   ],
   "BTN_B": [
-   "U1.38",
-   "SW10.1"
+   "SW10.1",
+   "U1.43"
+  ],
+  "MODE": [
+   "U1.41",
+   "SW5.3"
   ]
  },
  "overwrite": true,

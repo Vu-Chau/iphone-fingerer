@@ -4,7 +4,7 @@ C5,100nF 50V X7R,0603,1,C14663,CC0603KRX7R9BB104,Basic,29849632,
 D1,Blue LED,0603,1,C965807,XL-1608UBC-04,Extended,2353971,Everlight C72041 is out of stock
 D2,Red LED,0603,1,C2286,KT-0603R,Basic,9429163,
 D3,B5819W,SOD-123,1,C8598,B5819W SL,Basic,1488919,
-ENC1,Smooth side wheel encoder,EC11E vertical,1,C22402500,PEC11R-4015F-N0024,Extended,42,Through-hole; low stock
+ENC1,Thumb dial encoder with push,SIQ-02FVS3 SMD,1,C41430892,SIQ-02FVS3 (HanElectricity),Extended,417,LCSC stock; 15 detents; Mitsumi original C2925423 at US$4.38
 J1,USB-C receptacle,HRO TYPE-C-31-M-12,1,C165948,TYPE-C-31-M-12,Extended,230787,
 J2,LiPo connector,JST PH 2-pin SMD,1,C54582899,XY-S2B-PH-SM4-TB,Extended,2740,JST original C295747 is out of stock
 J3,SWD header,1.27mm 1x5 SMD,1,C55213903,PZ1.27-1x5PLT-L7.2-R,Extended,1439,Optional: debug only; can be left unfitted
@@ -14,11 +14,11 @@ Q1,AO3401A,SOT-23,1,C15127,AO3401A,Basic,1689167,
 R3,6.8k 1%,0603,1,C23212,0603WAF6801T5E,Basic,1396543,
 "R4,R9",1k 1%,0603,2,C21190,0603WAF1001T5E,Basic,33048603,
 R5,100k 1%,0603,1,C25803,0603WAF1003T5E,Basic,17439289,
-"R12,R13,R14,R15",1M 1%,0603,4,C22935,0603WAF1004T5E,Basic,5090244,
+"R12,R13",1M 1%,0603,2,C22935,0603WAF1004T5E,Basic,5090244,
 "SW1,SW2,SW4,SW6,SW7,SW8",D-pad and reset buttons,Omron B3U,6,C231329,B3U-1000P,Extended,78825,
 "SW9,SW10",A and B buttons,5.1 mm tact,2,C318884,TS-1187A-B-A-B,Basic,668543,
-SW5,Mode switch strip/both/wheel,needs new footprint,1,C2681567,MSK13C02,Extended,26266,SP3T side slide switch; replaces the placeholder header
-U1,nRF52840 module,Raytac MDBT50Q,1,C5118826,MDBT50Q-1MV2,Extended,0,OUT OF STOCK at JLCPCB and LCSC; LCSC other suppliers 360 pcs 3-5 days; JLC pre-order about 8 days
+SW5,Mode switch PAD/ALL/WHL,MSK13C02 side slide,1,C2681567,MSK13C02,Extended,26266,SP3T; pin 3 common to MODE; read as a three-state input
+U1,nRF52840 module,Ebyte 13x18 castellated,1,C356849,E73-2G4M08S1C,Extended,258,US$7.75; only castellated edge pads used except GND pad 24
 U2,Li-ion charger,SOT-23-5,1,C424093,MCP73831T-2ACI/OT,Extended,16059,
 U4,USB ESD protection,SOT-23-6,1,C7519,USBLC6-2SC6,Extended,36280,
 "TS1,TS2,TS3,TS4",Touch strip pads,PCB copper,4,,,,,No part

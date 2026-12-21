@@ -39,15 +39,15 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 
 | Area | Decision | Why |
 |---|---|---|
-| Chip | nRF52840 module, Raytac MDBT50Q-1MV2, powered straight from the battery through VDDH | Lowest power for BLE HID. ESP32-C3 was rejected because it would last weeks, not months, on the same cell. |
+| Chip | nRF52840 module, Ebyte E73-2G4M08S1C (rev 2; was the Raytac MDBT50Q-1MV2), powered straight from the battery through VDDH | Lowest power for BLE HID. ESP32-C3 was rejected because it would last weeks, not months, on the same cell. |
 | Battery life | About 3 to 4 months on the 160 mAh cell. A 400 to 500 mAh cell (for example a 502535) gives about a year. | Estimate, to be measured on the dev board. |
-| Charger | MCP73831, R3 = 6.8 kΩ for about 150 mA. Change R3 to 2.2 kΩ for a 400 to 500 mAh cell. | Cheap, simple, one cell. |
+| Charger | MCP73831, R3 = 6.8 kΩ for about 150 mA, kept for the 500 mAh cell (0.3C, about 3.5 h). | Cheap, simple, one cell. A low current keeps the charger cool (see Rev 2 review). |
 | Power path | AO3401A P-FET, B5819W Schottky and a 100 kΩ gate pull-down share the load between USB and the battery. | The remote keeps working while charging. |
 | USB | USB-C (HRO TYPE-C-31-M-12), 5.1 kΩ CC resistors, USBLC6-2SC6 protection, wired to the nRF's native USB. | Charging and firmware updates. |
 | Battery level | Read inside the nRF (VDDHDIV5). No divider resistors. | Saves parts and leakage. |
-| Wheel | Bourns PEC11R-4015F-N0024: upright, no detents, no push switch, 24 pulses. A 20 mm knurled wheel on its shaft overhangs the right edge by about 2 mm, so the thumb rolls it along the side. Shaft centre at (22, 30.5) mm. | Meets U4 and U9. A side wheel keeps the board whole (no slot), leaves the middle free and suits a remote grip. The footprint is the Alps EC11E one, which is pin-compatible. Check against the PEC11R drawing before ordering. |
-| Touch strip | Four nested chevron pads at 5 mm pitch on AIN0 to AIN3 (P0.02 to P0.05), sensed by the nRF with no touch IC, covered by solder mask. | Cheap. Reads as a "swipe up" arrow. |
-| Mode switch | SP3T slide switch (strip / both / wheel) with 1 MΩ pull-ups. Footprint is still a 1x04 header placeholder. | U7. Pick the real switch before ordering. |
+| Wheel | SIQ-02FVS3 flat thumb dial (HanElectricity C41430892): 15 clicks a turn, press to click. Knob about 14.4 mm, centre at board (26.0, 31.0), so it overhangs the right edge by about 3.2 mm. The press is wired in parallel with D-pad OK. | The owner chose it 21 December 2026: no printed wheel or axle, low, LCSC stock, US$1.81. |
+| Touch strip | Four nested chevron pads at 5 mm pitch on analog pins P0.03, P0.28, P0.02 and P0.29, sensed by the nRF with no touch IC, covered by solder mask. | Cheap. Reads as a "swipe up" arrow. |
+| Mode switch | MSK13C02 SP3T side slide (PAD / ALL / WHL) on one pin: one end position ties it to ground, the other to VDD, the middle leaves it open. Firmware reads it with the pull-up and then the pull-down. | One pin instead of two, no pull-up resistors and no standing current. |
 | D-pad | Five Omron B3U-1000P-size buttons (up, down, left, right, OK) in a ring. | U10. Small so the cross fits. Full-size buttons would add about 8 mm of length. |
 | A and B | Two full-size TS-1187A buttons below the D-pad, free for custom actions. | U11. |
 | LEDs | Red charge LED (CHG) and blue status LED (BLE). | |
@@ -58,15 +58,15 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 
 - 30 × 78 mm, 2 layers, 6 mm corner radius, centred on the A4 drawing page.
 - Front, top to bottom: module with the antenna at the top edge, the strip on the left edge,
-  the side wheel on the right edge, the D-pad, the mode switch on the right edge, A and B,
+  the thumb dial on the right edge, the D-pad, the mode switch on the right edge, A and B,
   the LEDs and the SWIPER wordmark, then USB-C at the bottom edge.
 - Back: charger and power path, the battery connector (JST PH, SMD), reset, SWD and the
   SWIPER logo.
-- Silkscreen: part numbers are hidden. The front has a SWIPE frame, a wheel outline with
-  SCROLL and arrows, the D-pad ring with arrows, MODE with PAD / ALL / WHL, A, B, CHG and
-  BLE. The Fab layer keeps the reference designators.
+- Silkscreen: part numbers are hidden. The front has a SWIPE frame, SCROLL with arrows
+  beside the dial, the D-pad ring with arrows, MODE with PAD / ALL / WHL, A, B, CHG and
+  BLE. The back marks the battery plug's + and - and says rev 2. The Fab layer keeps the reference designators.
 
-## Routing
+## Routing (rev 1)
 
 The owner asked for the board to be routed two ways so they can be compared (21 December 2026):
 
@@ -80,7 +80,7 @@ The owner asked for the board to be routed two ways so they can be compared (21 
   130 of them for ground.
 - **Recommendation: copy A.** It is complete and DRC-clean with 69 vias. Copy B would need
   signal traces moved near the module before its ground is whole.
-- `remote-v1.kicad_pcb` stays unrouted until one copy is chosen.
+- Rev 2 (below) started from copy A's outline, zones and silkscreen and replaced both copies.
 
 Rules used for both:
 
@@ -106,7 +106,33 @@ dangling stitching vias, and `tools/islands.py` to find unjoined ground.
 Copy A's steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
 `tools/pour.py`, then `kicad-cli pcb drc --refill-zones`.
 
-## Wheel height and button clearance (open, 21 December 2026)
+## Rev 2: E73 module and thumb dial (21 December 2026)
+
+The owner approved switching to the Ebyte E73-2G4M08S1C and the SIQ-02FVS3 dial. `remote-v1.kicad_pcb`
+is now the rev 2 board; the rev 1 copies (`-fr`, `-hand`) are in git history.
+
+- **Module:** 13 × 18 mm, board (8.5 to 21.5, 1 to 19), antenna at the top edge. Only its
+  castellated edge pads are used, plus inner ground pad 24, so it can be hand-soldered (pad 24
+  is optional). XL1/XL2 (P0.00, P0.01) are left free for a 32 kHz crystal later.
+- **Routing:** `tools/route.sh` rebuilds the board from copy A's outline and zones
+  (`tools/rebuild.py`), dresses it, hands ground to Freerouting as a normal net (`tools/nopour.py`)
+  so every ground pad gets a real trace, then pours and joins ground islands. Result: every net
+  connected, 0 unconnected, DRC clean apart from the two USB-C silkscreen-at-edge notes.
+- **Antenna keep-out:** no tracks or vias above board y 4.4; the pour starts at y 5.
+- **Footprints:** `tools/fpgen.py` draws the E73, the dial and the MSK13C02 from the
+  JLCEDA/EasyEDA library pad data. `tools/symgen.py` writes their symbols to `remote-v1.kicad_sym`.
+
+### Rev 2 design review (the owner asked, 21 December 2026)
+
+| Check | Finding | Action |
+|---|---|---|
+| Module decoupling | VDDH 4.7 µF (C3), VBUS 4.7 µF (C6), DCCH → 10 µH (L1) → VDD with 4.7 µF (C4) and 100 nF (C5): the nRF52840 high-voltage reference values. Rev 2 turns C3 to C6 so their ground ends face the main pour. | Done. Confirm in the E73 datasheet that it has no inductor of its own on DCCH; if it does, fit 0 Ω for L1. |
+| Charger | MCP73831 input 4.7 µF (C1) and output 4.7 µF (C2), as its datasheet asks. | None. |
+| USB D+/D- | Full-speed USB (12 Mb/s). D+ 74.9 mm, D- 83.2 mm (8 mm apart, about 0.05 ns: under 0.1% of a bit). 90 Ω pairs are needed for high-speed USB; on a 1.6 mm two-layer board they would need about 1 mm wide traces. ESD array U4 sits at the connector. | None for this speed. A 4-layer board would be needed for true 90 Ω. |
+| Charger heat | At 150 mA the MCP73831 drops at most 5 V − 3.0 V = 2 V, so 0.3 W, falling to about 0.2 W for most of the charge. That warms a SOT-23-5 by roughly 45 to 70 °C, and the chip throttles its own current if it gets hot. Its ground pin joins the pour solid. | Keep R3 at 6.8 kΩ (do not raise the current). |
+| Battery safety | Use a cell with its own protection board (over-charge, over-discharge, short). The charger stops at 4.2 V. Generic JST-PH cells disagree on polarity, and a reversed plug would damage the charger. | Back silkscreen marks + and - at J2; check the cell's red wire goes to +. The case should keep about 1 mm and a Kapton or foam layer between the back-side parts and the pouch cell, so parts cannot press into it and the charger's warmth does not sit on it. |
+
+## Wheel height and button clearance (21 December 2026, settled by rev 2)
 
 The owner found the side wheel too tall and too close to the buttons. With the PEC11R upright
 encoder (15 mm shaft), the 20 mm wheel sits about 15 to 20 mm above the board. Seen from above,
@@ -294,27 +320,29 @@ Things the case check found:
 ## Firmware notes
 
 - Buttons use the nRF's internal pull-ups and pull to ground.
-- Module pins: BTN_OK U1.10, BTN_UP U1.8, BTN_DOWN U1.22 (P0.06), BTN_LEFT U1.24 (P0.08),
-  BTN_RIGHT U1.23 (P0.07), BTN_A U1.29 (P0.12), BTN_B U1.38 (P0.16). See `remote-v1/tools/remote-v1.netlist.json`
-  for every connection.
+- Module pins (rev 2, E73 pad → nRF pin): BTN_OK 10 → P0.30 (the dial's press is wired to it too),
+  BTN_UP 15 → P0.05, BTN_DOWN 6 → P1.13, BTN_LEFT 9 → P0.31, BTN_RIGHT 17 → P1.09,
+  BTN_A 2 → P1.10, BTN_B 43 → P0.10, MODE 41 → P0.09, dial A 35 → P0.24, dial B 33 → P0.13,
+  status LED 1 → P1.11, TOUCH1 to 4: 3 → P0.03, 4 → P0.28, 7 → P0.02, 8 → P0.29, reset 26 → P0.18.
+  P0.09 and P0.10 are the NFC pins: set UICR NFCPINS so they work as GPIO.
+- Mode switch: read MODE with the pull-up on, then the pull-down on. Low both times = one end,
+  high both times = the other end, following the pull = middle (ALL). Map which end is PAD on
+  the first board.
 - Send the wheel and strip as pointer drags, not wheel counts, as the prototype found.
 
 ## Open items
 
-- Draw the MSK13C02 footprint for the mode switch and replace the placeholder header.
-- The owner to choose: pre-order the MDBT50Q module, or switch to the in-stock E73-2G4M08S1C and re-lay the board.
-- The owner to choose the wheel option (see Wheel height and button clearance), then redraw it with at least 5 mm clearance to the buttons.
+- Check the E73-2G4M08S1C datasheet: DCCH inductor (see review), and whether XL1/XL2 carry a crystal.
+- Confirm the dial's height above the board and the copy's footprint against the Mitsumi one.
 - Check that the battery fits behind the board, away from the antenna. (The case puts it across board y 26 to 46.)
-- Case: print a test, check the fit of the lip, caps and wheel, and adjust the Params sheet.
-- Case: decide whether to move the encoder 2 to 3 mm up so a larger wheel fits clear of the D-pad.
-- The owner to confirm copy A (Freerouting) as the board to take forward, then copy it over `remote-v1.kicad_pcb`.
-- Check the 10 µH DCCH inductor against the MDBT50Q datasheet.
+- Case: update for the rev 2 dial and mode switch, print a test and check the fit.
+- Check the cell's plug polarity against the + mark before plugging it in.
 
 ## How the design files are made
 
 - `remote-v1/tools/remote-v1.netlist.json` is the source of the schematic. `schgen.py`
   turns it into `remote-v1.kicad_sch`, and `check.py` compares kicad-cli's netlist with it.
-- `remote-v1/tools/board.py` holds the placement and board size. Adom's bridge
-  (`kicad_build_board`) builds the board from it, with the board closed in KiCad.
+- `remote-v1/tools/board.py` holds the placement and board size. Rev 1 was built by Adom's
+  bridge (`kicad_build_board`); rev 2 is rebuilt without it by `tools/route.sh` (see Rev 2).
 - `remote-v1/tools/dress.py` adds the chevron pads, labels, frames and logo. It is safe to
   run more than once.

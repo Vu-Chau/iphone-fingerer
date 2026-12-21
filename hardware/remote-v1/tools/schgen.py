@@ -5,7 +5,9 @@ LIB=os.environ['LOCALAPPDATA'].replace('\\', '/') + '/Programs/KiCad/10.0/share/
 spec=json.load(open(sys.argv[1])); out=sys.argv[2]
 cache={}
 def libfile(lib):
-    if lib not in cache: cache[lib]=parse(open(f'{LIB}/{lib}.kicad_sym',encoding='utf-8').read())
+    if lib not in cache:
+        path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',lib+'.kicad_sym') if lib=='remote-v1' else f'{LIB}/{lib}.kicad_sym'
+        cache[lib]=parse(open(path,encoding='utf-8').read())
     return cache[lib]
 def getsym(lib,name):
     t=libfile(lib)
