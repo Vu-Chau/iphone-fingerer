@@ -105,6 +105,26 @@ dangling stitching vias, and `tools/islands.py` to find unjoined ground.
 Copy A's steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
 `tools/pour.py`, then `kicad-cli pcb drc --refill-zones`.
 
+## Wheel height and button clearance (open, 21 December 2026)
+
+The owner found the side wheel too tall and too close to the buttons. With the PEC11R upright
+encoder (15 mm shaft), the 20 mm wheel sits about 15 to 20 mm above the board. Seen from above,
+the wheel covers board x 12 to 30 and y 20.5 to 40.5. That leaves it about 1 mm from the D-pad
+UP button (y 41.75) and over the mode switch (y 41.5), so a thumb on UP or the switch meets the
+wheel's rim.
+
+Options:
+
+| Option | Height | Feel | Stock | Cost to the design |
+|---|---|---|---|---|
+| A. Flat edge thumbwheel: Alps EC05E1220401 (C116648), a 5 mm SMD hollow-shaft encoder with a thin 12 to 14 mm wheel lying flat, its rim 2 to 3 mm past the right edge | a few mm (drawing to confirm) | 12 light detents (1.6 mN·m), not fully smooth | 7337 at JLCPCB, about US$1 | New footprint, small wheel part |
+| B. Smooth magnetic wheel: a free-spinning flat wheel with a magnet on a pin, read by a magnetic sensor under it | about 3 mm | Fully smooth, no wear | Sensors in stock | Custom wheel and pin; most sensors draw milliamps, so battery life needs duty cycling |
+| C. Mouse-style upright wheel half sunk in an edge notch, on a right-angle encoder | about 5 to 6 mm | Smooth right-angle encoders (PEC09 "F-N") are not in stock; in-stock ones click | Low | Notch and new footprint |
+| D. Keep PEC11R with a short knob | 10 mm or more | Smooth | 42 in stock | Still tall and over the buttons |
+
+Recommended: A, moved so the wheel's edge is at least 5 mm from every button, unless the light
+detents are a deal-breaker, in which case B.
+
 ## Manufacturing at JLCPCB
 
 The board is checked against JLCPCB's limits for a 2-layer, 1 oz board at standard price
@@ -199,7 +219,7 @@ Things the case check found:
 
 - Draw the MSK13C02 footprint for the mode switch and replace the placeholder header.
 - The owner to choose: pre-order the MDBT50Q module, or switch to the in-stock E73-2G4M08S1C and re-lay the board.
-- Confirm the PEC11R pinout and mounting lugs against the EC11E footprint, and choose the wheel.
+- The owner to choose the wheel option (see Wheel height and button clearance), then redraw it with at least 5 mm clearance to the buttons.
 - Check that the battery fits behind the board, away from the antenna. (The case puts it across board y 26 to 46.)
 - Case: print a test, check the fit of the lip, caps and wheel, and adjust the Params sheet.
 - Case: decide whether to move the encoder 2 to 3 mm up so a larger wheel fits clear of the D-pad.
