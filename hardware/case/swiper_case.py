@@ -61,6 +61,7 @@ DEFAULTS = [
     ('strip_skin', 0.8, 'Plastic over the touch pads'),
     ('strip_slope', 45.0, 'Slope of the shelf side wall, degrees from vertical'),
     ('ramp_t', 0.8, 'Inner wall under the groove ramp: thickness at its foot on the board'),
+    ('strip_end_t', 1.0, 'Walls closing the two ends of the touch-strip groove'),
     ('cap_clr', 0.25, 'Gap around each button cap in its hole (FDM: 0.25 so caps slide freely)'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
     ('flange', 0.5, 'Retaining flange around each cap, under the deck'),
@@ -271,8 +272,15 @@ def build():
     wpts = [V(sx, sy0, T), V(sx + P['ramp_t'], sy0, T), V(xr + P['ramp_t'] + 0.4, sy0, zu + 0.01),
             V(xr, sy0, zu + 0.01), V(sx, sy0, zs), V(sx, sy0, T)]
     ramp_wall = Part.Face(Part.makePolygon(wpts)).extrude(V(0, sy1 - sy0, 0))
-    shell = shell.fuse(ramp_wall).removeSplitter()
-    step('5. Touch-strip groove: 0.8 mm over the pads, open edge, walled ramp up to the deck', shell)
+    # end walls: close both ends of the groove, which would otherwise open into the case
+    # under the deck
+    epts = [V(-P['clr'], 0, T), V(sx + P['ramp_t'], 0, T), V(xr + P['ramp_t'] + 0.4, 0, zu + 0.01),
+            V(-P['clr'], 0, zu + 0.01), V(-P['clr'], 0, T)]
+    eface = Part.Face(Part.makePolygon(epts))
+    ends = [eface.extrude(V(0, P['strip_end_t'], 0)).translated(V(0, sy1, 0)),
+            eface.extrude(V(0, P['strip_end_t'], 0)).translated(V(0, sy0 - P['strip_end_t'], 0))]
+    shell = shell.fuse([ramp_wall] + ends).removeSplitter()
+    step('5. Touch-strip groove: 0.8 mm over the pads, open edge, walled ramp and ends', shell)
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
