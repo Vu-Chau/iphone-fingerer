@@ -16,6 +16,7 @@ rm -f "$OUT/remote-v1-jlcpcb.zip"
 python -c "import zipfile,os,sys; g=sys.argv[1]; z=zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(g,f),f) for f in sorted(os.listdir(g))]; z.close()" "$G" "$OUT/remote-v1-jlcpcb.zip"
 python tools/bom.py >/dev/null
 cp bom.csv lcsc-cart.csv "$OUT/"
+"$(dirname "$K")/python.exe" tools/jlc.py >/dev/null 2>&1   # JLCPCB assembly BOM and CPL
 "$K" pcb render --side top --quality high --width 1200 --height 1600 -o "$OUT/board-top.png" remote-v1.kicad_pcb >/dev/null
 "$K" pcb render --side bottom --quality high --width 1200 --height 1600 -o "$OUT/board-bottom.png" remote-v1.kicad_pcb >/dev/null
 ls "$G" "$OUT"

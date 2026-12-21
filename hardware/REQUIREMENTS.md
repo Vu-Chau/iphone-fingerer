@@ -120,7 +120,15 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
   that come with the module) up through the carrier and the module, slide the plastic spacer off so the
   module sits flat on the carrier, solder both sides, and trim the stubs flush on the back and on top of the
   module. The pins sit at y 46 to 74, below the cell, which ends by y 42. The module stays flat, so its height
-  and the case are unchanged. Q1 moved to (11.5, 71) on the back to clear the pin column.
+  and the case are unchanged.
+- **JLCPCB assembly (22 December 2026):** The owner has JLCPCB assembly free, so JLCPCB solders the small top-side
+  parts: R12, R13, R20 to R23, R30, R31, D1, D2, Q1, SW1, SW2, SW4, SW6 to SW10 (19 parts, 8 types, all in
+  stock). Q1 moved from the back to the top at (3, 48.5), rotated 90, beside the power switch, so every
+  assembled part is on one side. The owner hand-solders the SuperMini, the dial ENC1, the slide switches SW5 and
+  SW11 (they hang over the edge), J2 on the back and the cell. `tools/jlc.py` writes `jlc-bom.csv` and
+  `jlc-cpl.csv`. It fits each part's rotation and centre to JLCPCB's own (LCSC/EasyEDA) footprint from
+  saved copies in `tools/easyeda/`, with the red LED's pad numbers swapped (its library numbers the anode 1).
+  Order with Economic PCBA, top side, tooling holes added by JLCPCB, and placement confirmation on.
   Pinout from nicekeyboards.com (nice!nano v2). The 18 × 33 mm outline and the pin rows' offset from the
   USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**
 - **Placement (board mm, top-left origin):** module centre (15, 60.2), USB end at the bottom edge,
@@ -159,7 +167,7 @@ mechanics and case fit. Fixed on the board:
   from C41430892: four signal pads, two mounting tabs at the knob end (grounded), two 1.6 mm holes.
 - **Slide switch pegs were mirrored** and 0.25 mm off. Moved to the maker's positions; the lever now
   stands the full 4 mm proud.
-- **Reverse-battery guard added:** Q1 AO3401A P-MOSFET (LCSC C15127) on the back between the cell
+- **Reverse-battery guard added:** Q1 AO3401A P-MOSFET (LCSC C15127; on top since 22 December) between the cell
   (VCELL) and the power switch (VSW), gate to ground. A backwards cell does nothing while USB is unplugged;
   charging still works. With USB in and the switch on, the charger could still drive a reversed cell, so
   meter the cell before the first USB connection.

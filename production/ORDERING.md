@@ -31,10 +31,35 @@ from the files; check them:
 | Thickness | 1.6 mm |
 | Surface finish | HASL (with lead) is cheapest; lead-free HASL is fine too |
 | Colour | any (green is cheapest and fastest) |
-| PCB Assembly | **off** (hand-soldered) |
+| PCB Assembly | **on** (see below), or off to hand-solder everything |
 | Everything else | default |
 
 Cost: about US$2 for 5 boards, plus about A$3 to 5 for Global Standard Direct shipping (est.).
+
+### PCB Assembly (JLCPCB solders the small parts)
+
+Turn on "PCB Assembly" and choose:
+
+| Setting | Choice |
+|---|---|
+| PCBA Type | Economic |
+| Assembly Side | Top Side (every assembled part is on top) |
+| PCBA Qty | 2 (or 5; each extra board only adds part cost) |
+| Tooling holes | Added by JLCPCB |
+| Confirm Parts Placement | Yes (an engineer checks the rotations before soldering) |
+
+Then upload `pcb/jlc-bom.csv` as the BOM and `pcb/jlc-cpl.csv` as the CPL ("Pick and place").
+
+- **JLCPCB solders (19 parts, 8 part types, all in stock on 22 December 2026):** the resistors, both LEDs,
+  Q1, the six small buttons (D-pad and reset) and the A and B buttons. Six are Basic parts. The B3U-1000P
+  button (C231329) and the blue LED (C965807) are Extended parts, which usually carry a small loading fee each.
+- **You solder by hand:** the SuperMini (through-hole), the thumb dial ENC1, both slide switches SW5 and
+  SW11, the battery plug J2 on the back (or the J4 pads) and the battery. The dial and the slide switches
+  hang over the board edge, and J2 is the only part on the back, so leaving them off keeps the order
+  one-sided with no edge rails. With assembly on, order only those parts from LCSC (the ENC1, SW5/SW11 and
+  J2 rows below).
+- In the placement preview, check that the LEDs' cathode marks and Q1's pin 1 match the board silk.
+  `hardware/remote-v1/tools/jlc.py` fitted each rotation to JLCPCB's own footprints.
 
 ## 2. Parts: LCSC
 
@@ -93,6 +118,7 @@ a pocket for the USB-C plug, and a 30 × 40 mm battery pocket that stops short o
 
 The full list is under "Open items" in `hardware/REQUIREMENTS.md`.
 
+1. With assembly on, the boards arrive with the small parts fitted. Fit the slide switches and the dial first, then the SuperMini.
 1. The SuperMini mounts through-hole. Push its 2.54 mm header pins up through the carrier and the module, slide the black plastic spacer off so the module lies flat, then solder both sides and trim the stubs flush. Use the strips that come with it, or any 2.54 mm male header.
 2. Before connecting the cell, and before the first USB connection, meter its polarity: JST-PH packs vary. The back silk marks + beside J2 pin 1 and beside the + pad of J4.
 3. Make sure the SuperMini has no charge-boost jumper bridged, and that the cell has its own protection board.
