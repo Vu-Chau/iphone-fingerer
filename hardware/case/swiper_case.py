@@ -54,7 +54,7 @@ DEFAULTS = [
     ('dial_h', 4.0, 'Top of the dial knob above the board (LCSC model: knob 1.7 to 4.0)'),
     ('dial_knob_t', 2.3, 'Knob rim thickness (LCSC model)'),
     ('dial_gap', 0.4, 'Air gap around the dial knob'),
-    ('dial_tyre', 1.0, 'Rubber tyre on the dial rim, radial thickness (1 mm O-ring or TPU band; 0 for none)'),
+    ('dial_tyre', 1.5, 'Rubber tyre on the dial rim, radial thickness (1.5 mm O-ring or TPU band; 0 for none)'),
     ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
     ('strip_x1', 6.2, 'Right edge of the touch-strip shelf (KiCad x)'),
     ('strip_y0', 4.0, 'Top end of the touch-strip shelf (KiCad y)'),
