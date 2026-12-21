@@ -72,10 +72,10 @@ DEFAULTS = [
     ('sw_h', 2.4, 'Mode switch slot height'),
     ('led_d', 1.6, 'Light hole over each LED'),
     ('reset_d', 1.6, 'Pin hole under the reset button'),
-    ('bat_w', 30.0, 'Battery pocket across the board (403048, 503035 and 402030 all fit)'),
+    ('bat_w', 30.0, 'Battery pocket across the board: any cell up to 30 x 48 x 6.7 (403048, 503035, 402030, PiJuice 25x40x6.7)'),
     ('bat_l', 48.0, 'Battery pocket along the board'),
-    ('bat_t', 5.0, 'Battery pocket depth (5 mm cell; foam under thinner ones)'),
-    ('bat_y', 21.0, 'Battery pocket top end (KiCad y). A 48 mm cell must end before y 72 (rounded corners), so with the JST plug (needs to y 28) only a 35 mm cell fits; a 48 mm cell is soldered to J4'),
+    ('bat_t', 6.7, 'Battery pocket depth (thickest candidate 6.7 mm; foam under and beside smaller cells)'),
+    ('bat_y', 21.0, 'Battery pocket top end (KiCad y). Cells are soldered to J4 by default. A 48 mm cell must end before y 72 (rounded corners); for the JST plug (needs to y 28) use a cell up to 41 mm and set 28'),
     ('bat_gap', 1.0, 'Gap between the tallest back-side part over the cell and the cell (add Kapton or foam)'),
     ('bat_swell', 0.3, 'Allowance for cell swelling'),
     ('j2_h', 5.5, 'JST-PH side-entry socket height under the board (no 3D model; JLCPCB lists 5.5)'),
@@ -548,7 +548,7 @@ def main():
     end = P['bat_y'] + P['bat_l']
     if end > P['pcb_l'] - P['pcb_r']:
         print('WARNING battery ends at y %.1f, into the rounded corners (limit %.1f)' % (end, P['pcb_l'] - P['pcb_r']))
-    print('BATTERY y %.1f to %.1f; JST plug %s' % (P['bat_y'], end, 'fits' if P['bat_y'] >= P['j2_y1'] + 7.0 else 'does not fit, solder the cell to J4'))
+    print('BATTERY y %.1f to %.1f; JST plug %s' % (P['bat_y'], end, 'fits' if P['bat_y'] >= P['j2_y1'] + 7.0 else 'not used: the cell is soldered to J4'))
     print('BATTERY pocket top %.1f mm below the board (deepest part over it %.1f mm), floor at %.1f mm'
           % (-i['zbt'], back_depth(), -i['fg']))
     stick = i['dc'][0] + P['dial_d'] / 2 - (P['pcb_w'] + P['clr'] + P['wall'])
