@@ -125,6 +125,33 @@ Options:
 Recommended: A, moved so the wheel's edge is at least 5 mm from every button, unless the light
 detents are a deal-breaker, in which case B.
 
+### Smooth wheel and 500 mAh battery (21 December 2026)
+
+The owner wants a smooth, rubber-tyred wheel and asked about option B and a 500 mAh cell.
+
+- **Short-shaft smooth encoders are not in stock.** Bourns PEC11L (short shaft, C143799, 1445 in
+  stock) only comes with detents in stock; the smooth PEC11R has a 15 mm minimum shaft. A rubber
+  tyre softens the grip but does not remove detents. A mechanical encoder can also rest with a
+  contact closed, which drains current through its pull-up unless the firmware works around it.
+- **Option B sensor: TI TMAG5273A1QDBVR** (C3716049, 19,615 at JLCPCB, about US$3.34, SOT-23-6,
+  I2C, 1.7 to 3.6 V). From its datasheet (SLYS045B): 5 nA asleep, 2.3 mA while measuring, and a
+  wake-up-and-sleep mode that checks the field on its own at 1 ms to 20 s intervals (about 1.2 µA
+  at 5 s, roughly 156 to 240 µA at 1 ms) and raises an interrupt when the field crosses a threshold.
+- **Plan for B:** a flat 3D-printed wheel with a silicone O-ring tyre and a small diametric
+  magnet (about 6 × 2 mm) in its hub, spinning on a 2 mm pin through the board. The sensor sits
+  under the hub. The rim sticks 2 to 3 mm past the right edge, about 3 to 4 mm above the board.
+- **Power with B (estimate):** sensor checks the wheel about 10 to 20 times a second while idle
+  (about 2 to 5 µA) and wakes the nRF on movement; while scrolling it reads about 200 times a
+  second (about 50 µA). That adds roughly 0.1 mAh a day against the existing budget of about
+  1.5 mAh a day, so under 10% off battery life. The first few degrees of a flick from rest may
+  be missed until the interrupt fires.
+- **Battery:** a 500 mAh cell gives about 9 to 11 months with B (3 to 4 months on 160 mAh,
+  scaled). In stock: Core Electronics CE06793, 500 mAh LiPo with protection, 6.7 × 25 × 40 mm,
+  3-pin JST-PH (the third pin is a thermistor), AU$6.70. It needs a 3-pin PH connector for J2
+  (polarity checked against the cell before plugging in) and R3 changed to 2.2 kΩ. It is 2.7 mm
+  thicker than the 160 mAh cell, so the case grows by that much.
+- **Recommendation:** B with the 500 mAh cell, pending the owner's confirmation.
+
 ## Manufacturing at JLCPCB
 
 The board is checked against JLCPCB's limits for a 2-layer, 1 oz board at standard price
