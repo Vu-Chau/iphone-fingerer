@@ -21,4 +21,5 @@ for i in 1 2 3; do
   "$K" pcb drc --severity-all --refill-zones --save-board --format json -o "$WORK/drc.json" remote-v1.kicad_pcb | grep unconnected
   "$KP" tools/islands.py remote-v1.kicad_pcb 2>&1 | q | tail -1
 done
+"$KP" tools/stitch.py remote-v1.kicad_pcb 2>&1 | q
 "$K" pcb drc --severity-all --refill-zones --save-board --format json -o "$WORK/drc.json" remote-v1.kicad_pcb | grep -i "violations\|unconnected"

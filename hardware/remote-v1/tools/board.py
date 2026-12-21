@@ -27,6 +27,8 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  # back: battery plug (opening toward the cell) and bare-lead pads behind the module; the cell is
  # glued flat across y 1 to 50.5 (keep-out rule area in pour.py)
  'J2': (15, 56, 0, 'bottom'), 'J4': (15, 64.5, 0, 'bottom'),
+ # reverse-battery guard: P-FET between the cell and the power switch (gate to ground), on the back
+ 'Q1': (8.5, 70, 0, 'bottom'),
 }
 
 def main():

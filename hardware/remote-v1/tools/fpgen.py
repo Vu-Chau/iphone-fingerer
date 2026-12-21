@@ -99,24 +99,20 @@ write('Ebyte_E73-2G4M08S1C', 'Ebyte E73-2G4M08S1C nRF52840 module, 13x18 mm, PCB
 
 # ---- SIQ-02FVS3 flat thumb dial, about 14.4 mm knob. Origin at the knob centre, body towards -x,
 # the knob rim reaching 7.2 mm towards +x so it can overhang the board edge.
-SIQ = {'A': (3977, 2983.5, 5.1181, 5.5118, 0), 'S': (3986.941, 2983.5, 5.1181, 5.5118, 0),
-       'C': (3998.555, 2983.5, 5.1181, 5.5118, 0), 'B': (4008.496, 2983.5, 5.1181, 5.5118, 0),
-       '1': (4014.008, 2974.445, 4.7244, 5.1181, 0), '2': (4014.008, 2958.303, 4.7244, 5.1181, 0),
-       '5': (3971.488, 2958.303, 4.7244, 5.1181, 0), '6': (3971.488, 2974.445, 4.7244, 5.1181, 0),
-       '3': (4003.883, 2942.05, 3.3465, 4.7244, 135), '4': (3981.613, 2942.05, 3.3465, 4.7244, 45)}
-KX, KY = 3992.748, 2952.97
+# Pads from the library entry of the part we order, C41430892 (HanElectricity): four signal pads, two rear
+# mounting tabs and two 1.6 mm locating holes (HOLE radius 3.1496 x 10 mil). The knob centre is 4.5 mm
+# from the hole line (maker's drawing). Rev 3 had used the C2925423 (Mitsumi) entry, which has four more
+# tabs and smaller holes; the footprint review caught it on 21 December 2026.
+SIQ = {'A': (3990.984, 3041.962, 5.1181, 5.5118), 'S': (4000.925, 3041.962, 5.1181, 5.5118),
+       'C': (4012.539, 3041.962, 5.1181, 5.5118), 'B': (4022.48, 3041.962, 5.1181, 5.5118),
+       '1': (3985.472, 3017.158, 4.7244, 5.1181), '2': (4027.992, 3017.158, 4.7244, 5.1181)}
+HY = 3029.757
+KX, KY = (3994.921 + 4018.543) / 2, HY - 4.5 / U
 body = ''
-for n, (X, Y, w, h, r) in SIQ.items():
-    x, y = -(Y - KY) * U, (X - KX) * U
-    if r:   # rim-side tabs: the dial sits 0.5 mm further out than the library footprint allows
-        # (owner, 21 December 2026), so the diagonal pad is replaced by an upright pad over the tab's
-        # inner part, 0.95 x 1.45 mm, which keeps 0.5 mm copper-to-edge at board x 26.5
-        half = (w + h) * U / 2 ** 0.5 / 2
-        body += pad(n, x - half + 0.475, y, 0.95, 1.45)
-    else:
-        body += pad(n, x, y, h * U, w * U)
-for X, Y in ((3980.937, 2970.902), (4004.559, 2970.902)):
-    body += hole(-(Y - KY) * U, (X - KX) * U, 0.8)
+for n, (X, Y, w, h) in SIQ.items():
+    body += pad(n, -(Y - KY) * U, (X - KX) * U, h * U, w * U)
+for X in (3994.921, 4018.543):
+    body += hole(-(HY - KY) * U, (X - KX) * U, 1.6)
 body += circ(0, 0, 7.2, 'F.Fab') + box(-7.2, -5.2, 0, 5.2, 'F.Fab')
 import math
 a0 = math.asin(6.1 / 7.45)          # where the knob circle meets the body's long sides
@@ -149,14 +145,15 @@ print('body +x edge at', f(x1))
 # ---- K3-1346S-L1 SP3T side slide switch (Korean Hroparts, LCSC C223853), 13 x 3.5 x 3.5 mm body,
 # 1.5 x 1.5 mm lever reaching 4 mm out, 2 mm travel a step; pin 2 is common (it joins 1, 3 or 4).
 # Pads and pegs from the EasyEDA library part (pads 1.2 x 1.75 mm at 2-4-2 mm pitch, two 0.9 mm pegs 3 and
-# 5 mm either side of centre) and the maker's drawing (body front 2 mm from the peg line, pad ends 3.75 mm
-# behind it). Origin at the centre of the body's lever-side face, lever towards +x: put the origin on the
+# 5 mm either side of centre) and the maker's drawing (pegs at the body's mid-depth, 1.75 mm from the front,
+# pad ends 3.75 mm behind them). Footprint pad numbers are as wired here: pad 2 sits on the common leg;
+# the lever at -y joins pad 1, centre pad 3, +y pad 4 (footprint review, 21 December 2026). Origin at the centre of the body's lever-side face, lever towards +x: put the origin on the
 # board edge. The pads are cut 0.25 mm short at their outer end to stay clear of neighbours.
 body = ''
 for n, u in (('1', -4), ('2', -2), ('3', 2), ('4', 4)):
-    body += pad(n, -4.75, u, 1.5, 1.2)
-for u in (-3, 5):
-    body += hole(-2.0, u, 0.9)
+    body += pad(n, -4.5, u, 1.5, 1.2)
+for u in (3, -5):     # pegs 3 and 5 mm either side of centre, at the body's mid-depth (footprint review)
+    body += hole(-1.75, u, 0.9)
 body += box(-3.5, -6.5, 0, 6.5, 'F.Fab') + box(0, -0.75, 4.0, 0.75, 'F.Fab')
 body += box(-5.6, -6.6, 4.3, 6.6, 'F.CrtYd', 0.05)
 write('Switch_Slide_K3-1346S', 'K3-1346S-L1 SP3T side slide switch, 13 mm body, 4 mm lever towards +x, '

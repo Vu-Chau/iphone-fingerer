@@ -33,9 +33,12 @@ PARTS = {
           'https://www.lcsc.com/product-detail/C2286.html', 'Minimum order 100'),
  'LEDB': ('LED blue 0603 (status)', 'LCSC', 'C965807', 'XL-1608UBC-04', 100, 0.0043, 'USD', 2301100,
           'https://www.lcsc.com/product-detail/C965807.html', 'Minimum order 100'),
+ 'Q1':   ('P-MOSFET 30 V SOT-23, reverse-battery guard', 'LCSC', 'C15127', 'AO3401A', 5, 0.0795, 'USD', 1173085,
+          'https://www.lcsc.com/product-detail/C15127.html', 'Minimum order 5'),
  'PCB':  ('Bare PCB, 2-layer, 30 x 78 mm, 1.6 mm', 'JLCPCB', '', '', 5, 2 / 5, 'USD', '', 'https://jlcpcb.com', '5 boards for about US$2'),
- 'BAT':  ('LiPo 500 mAh 403048 (4 x 30 x 48 mm), JST-PH (optional, later)', 'eBay AU', '175316691272', '',
-          1, 12.55, 'AUD', '', 'https://www.ebay.com.au/itm/175316691272', 'Optional: start on the spare 160 mAh cell'),
+ 'BAT':  ('LiPo 500 mAh 503035 (5 x 30 x 35 mm), JST-PH (optional, later)', 'eBay AU', '237199137295', '',
+          1, 6.53, 'USD', '', 'https://www.ebay.com.au/itm/237199137295',
+          'Optional: start on the spare 160 mAh cell. Plus US$5.49 postage. A cell longer than 40 mm would cover the antenna'),
 }
 SHIPPING_AUD = {'LCSC': (10, 15), 'JLCPCB': (3, 5), 'AliExpress: ICBbuy Shop Store': (0, 0), 'eBay AU': (0, 0)}
 
@@ -84,7 +87,8 @@ with open(os.path.join(ROOT, 'bom.csv'), 'w', newline='', encoding='utf-8') as f
 with open(os.path.join(ROOT, 'lcsc-cart.csv'), 'w', newline='', encoding='utf-8') as f:
     w = csv.writer(f); w.writerow(['Quantity', 'Manufacture Part Number', 'LCSC Part Number', 'Description']); w.writerows(cart)
 parts = sum(lo.values())
+BATAUD = (6.53 + 5.49) * USD_TO_AUD   # cell plus postage
 ship = [sum(v[0] for v in SHIPPING_AUD.values()), sum(v[1] for v in SHIPPING_AUD.values())]
 print('parts and boards by seller (A$):', {k: round(v, 2) for k, v in lo.items()})
 print(f'parts and boards A${parts:.2f}; shipping A${ship[0]}-{ship[1]} (est.); total A${parts + ship[0]:.0f}-{parts + ship[1]:.0f}'
-      f' without the 500 mAh cell, A${parts + ship[0] + 12.55:.0f}-{parts + ship[1] + 12.55:.0f} with it')
+      f' without the 500 mAh cell, A${parts + ship[0] + BATAUD:.0f}-{parts + ship[1] + BATAUD:.0f} with it')

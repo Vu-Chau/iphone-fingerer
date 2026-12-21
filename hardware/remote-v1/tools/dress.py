@@ -119,7 +119,7 @@ g += text('A', 8, 35.35, 1.0, bold=True) + text('B', 22, 35.35, 1.0, bold=True) 
 # back: battery plug J2 and bare-lead pads J4 behind the module; logo and build line in the battery
 # zone above, where only flat silkscreen goes (the cell is glued over it)
 g += text('+', 12.2, 59.9, 1.0, layer='B.SilkS', bold=True)   # J2 pin 1 at x 14 (mirrored on the back)
-g += text('+', 19.9, 64.5, 1.0, layer='B.SilkS', bold=True) + text('-', 10.1, 64.5, 1.0, layer='B.SilkS', bold=True)
+g += text('+', 10.1, 64.5, 1.0, layer='B.SilkS', bold=True) + text('-', 19.9, 64.5, 1.0, layer='B.SilkS', bold=True)  # J4 pad 1 (+) at x 12.75
 g += text('BAT', 15, 67.4, 1.0, layer='B.SilkS')
 g += text('SWIPER', 15, 24, 3.0, layer='B.SilkS', bold=True)
 g += text('wireless scroll remote', 15, 27.6, 1.0, layer='B.SilkS')
@@ -132,5 +132,7 @@ for k in range(3):
 i = s.rfind('\n(embedded_fonts')
 i = s.rfind(')') if i < 0 else i
 s = s[:i].rstrip('\n') + '\n' + g + s[i:]
+# library footprints draw silk at 0.12 mm; JLCPCB prints 0.15 mm reliably
+s = re.sub(r'\(width 0\.1[0-4]?\d*\)(\s*\(type \w+\)\s*\)\s*(?:\(fill \w+\)\s*)?\(layer "[FB]\.SilkS"\))', r'(width 0.15)\1', s)
 open(PCB, 'w', encoding='utf-8', newline='\n').write(s)
 print('dressed', PCB)

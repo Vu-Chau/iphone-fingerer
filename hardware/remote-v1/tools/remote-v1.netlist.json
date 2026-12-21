@@ -199,6 +199,13 @@
    "comment": "K3-1346S power OFF/ON",
    "block": "mcu",
    "footprint": "remote-v1:Switch_Slide_K3-1346S"
+  },
+  {
+   "ref": "Q1",
+   "symbol": "Transistor_FET:AO3401A",
+   "comment": "AO3401A reverse-battery guard",
+   "block": "mcu",
+   "footprint": "Package_TO_SOT_SMD:SOT-23"
   }
  ],
  "nets": {
@@ -219,7 +226,10 @@
    "SW4.2",
    "D1.1",
    "D2.1",
-   "SW5.1"
+   "SW5.1",
+   "Q1.1",
+   "ENC1.1",
+   "ENC1.2"
   ],
   "VBAT": [
    "U1.24",
@@ -324,6 +334,10 @@
   "VCELL": [
    "J2.1",
    "J4.1",
+   "Q1.3"
+  ],
+  "VSW": [
+   "Q1.2",
    "SW11.3",
    "SW11.4"
   ]

@@ -367,6 +367,14 @@
       {
         "netclass": "USB",
         "pattern": "USB_DN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCELL"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VSW"
       }
     ]
   },

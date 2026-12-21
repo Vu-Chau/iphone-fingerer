@@ -120,10 +120,10 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
 - **Placement (board mm, top-left origin):** module centre (15, 60.2), USB end at the bottom edge,
   antenna end at y 45. Touch strip x 0.6 to 5.9, y 4.2 to 26; dial centre (26.5, 13), knob overhanging the right edge by 3.7 mm (moved 0.5 mm out on 21 December 2026 so it stands proud without an O-ring; its rim-side tab pads are trimmed to keep 0.5 mm copper-to-edge, and its base reaches 0.35 mm past the edge); D-pad centre
   (15, 29); mode switch SW5 (30, 29.3) and power switch SW11 (0, 62) (see "Switches" below); A (8, 39), B (22, 39), reset (15, 39.6); LEDs D1 (11.5, 3.6) and D2
-  (14.6, 3.6). Back: J2 (15, 56), opening toward the cell; J4 pads at (12.75 and 17.25, 64.5), + at x 17.25.
-- **Antenna:** no copper on either layer at x 9.6 to 20.4, y 44.3 to 51.5 (rule area). The glued cell
-  reaches y 50.5, so it sits behind the antenna end. Range should still be ample at arm's length; check
-  it on the first board.
+  (14.6, 3.6). Back: J2 (15, 56), opening toward the cell; J4 pads at (12.75 and 17.25, 64.5), + at x 12.75 (the silk was wrong until the 21 December review).
+- **Antenna:** no copper on either layer at x 9.6 to 20.4, y 41.8 to 51.5 (rule area). The glued cell
+  must end by y 42, so a cell **no longer than 40 mm**: the 403048 (48 mm) would sit behind the antenna and
+  detune it, so the 500 mAh choice is now the 503035 (5 × 30 × 35 mm). The owner's spare 402030 fits.
 - **Result:** every net routed, DRC 0 violations and 0 unconnected; schematic net check clean.
 
 | Net | SuperMini pin | nRF pin |
@@ -140,6 +140,30 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
 
 VCC is the SuperMini's switched 3.3 V (P0.13 turns it off): keep it on, because the dial pull-ups
 and the mode switch use it.
+
+### Pre-order review (21 December 2026)
+
+The owner asked for independent expert reviews before ordering. Four separate reviewers checked the power path
+and pinout, the layout and JLCPCB manufacturability, every footprint against its datasheet, and the
+mechanics and case fit. Fixed on the board:
+
+- **J4 battery + and − silk were swapped** (pad 1 = + is at x 12.75). Fixed.
+- **Dial footprint came from the wrong library entry** (C2925423 instead of the ordered C41430892): its
+  locating holes were 0.8 mm instead of 1.6 mm and it had four tabs the part doesn't have. Rebuilt
+  from C41430892: four signal pads, two rear tabs (grounded), two 1.6 mm holes.
+- **Slide switch pegs were mirrored** and 0.25 mm off. Moved to the maker's positions; the lever now
+  stands the full 4 mm proud.
+- **Reverse-battery guard added:** Q1 AO3401A P-MOSFET (LCSC C15127) on the back between the cell
+  (VCELL) and the power switch (VSW), gate to ground. A backwards cell does nothing; charging still works.
+- **Antenna keep-out** extended 2.5 mm toward the controls, and 32 ground stitching vias added
+  (`tools/stitch.py`, at least 5.5 mm apart) so the pour has no long unstitched fingers.
+- **Module pads 1 to 12** now reach 0.8 mm past the module edge, so an iron can reach them. Pads 13 to 24
+  stay under the edge because the power switch sits 0.7 mm away.
+- **Thermal spokes** on all ground pads (easier hand soldering); VCELL and VSW moved to the Power class;
+  library silk widened to 0.15 mm.
+
+Checked and fine: the pinout against the nice!nano v2, NFC pins, touch timing, encoder and LED values,
+JLCPCB limits (tracks, vias, holes, edge clearance), the flat back under the cell, and part clearances.
 
 ### Switches: bigger levers and a power switch (owner, 21 December 2026)
 
@@ -280,12 +304,12 @@ design change** (owner, 21 December 2026). Prices are from the sellers' pages on
 | Item | Seller | Cost (A$) |
 |---|---|---|
 | SuperMini nRF52840 | AliExpress, ICBbuy Shop Store | 6.93 listed (the owner has a cheaper deal), free shipping |
-| Dial (2, one spare), switch, buttons, plug, LEDs, resistors at minimum order quantities | LCSC | 12.06 |
+| Dial (2, one spare), 5 slide switches, buttons, plug, LEDs, resistors, P-FET at minimum order quantities | LCSC | 12.85 |
 | LCSC shipping | LCSC | about 10 to 15 (est.) |
 | 5 bare PCBs | JLCPCB | about 3, plus about 3 to 5 shipping (est.) |
-| **Total, on the spare 160 mAh cell** | | **about 35 to 42** |
-| 500 mAh 403048 cell, JST-PH (later) | eBay AU | 12.55, free delivery |
-| **Total with the 500 mAh cell** | | **about 48 to 55** |
+| **Total, on the spare 160 mAh cell** | | **about 36 to 43** |
+| 500 mAh 503035 cell, JST-PH (later; no longer than 40 mm, for the antenna) | eBay AU | about 18.50 with postage |
+| **Total with the 500 mAh cell** | | **about 54 to 61** |
 
 The first board is hand-soldered (JLCPCB assembly fees alone would pass A$50).
 
@@ -364,9 +388,24 @@ printing.
 - Mode switch: read MODE with the pull-up on, then the pull-down on. Low both times = one end,
   high both times = the other end, following the pull = middle (ALL). Map which end is PAD on
   the first board.
+- Mode switch: sample it briefly, then turn off both pulls and disconnect the input until the next poll.
+  Left on, the pull-up draws about 250 µA at one end.
+- Never turn the SuperMini's external power (P0.13 / VCC) off: the dial pull-ups and the mode switch use it.
 - Send the wheel and strip as pointer drags, not wheel counts, as the prototype found.
 
 ## Open items
+
+Before the first power-up:
+
+- Check the cell's polarity with a meter before plugging or soldering it (JST-PH packs vary). Q1
+  protects the board, but a reversed cell won't run it.
+- Solder SW11 before the module, then check for a bridge between SW11 and the module pads beside it.
+- Make sure no charge-boost jumper is bridged on the SuperMini (100 mA default suits the switch and cell),
+  and that the cell has its own protection board (the module has no low-voltage cut-off).
+- Check that the dial's and switches' plastic pegs don't stick out of the back; clip them flush before
+  gluing the cell.
+
+Still open:
 
 - Measure the SuperMini when it arrives (outline, pin rows' distance from the USB end, height) and
   adjust `remote-v1.pretty/nRF52840_SuperMini_SMD.kicad_mod` before ordering the PCB.
