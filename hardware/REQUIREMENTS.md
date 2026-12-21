@@ -105,6 +105,42 @@ dangling stitching vias, and `tools/islands.py` to find unjoined ground.
 Copy A's steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
 `tools/pour.py`, then `kicad-cli pcb drc --refill-zones`.
 
+## Manufacturing at JLCPCB
+
+The board is checked against JLCPCB's limits for a 2-layer, 1 oz board at standard price
+(jlcpcb.com/capabilities/pcb-capabilities, read 21 December 2026). The limits are in each
+board's setup (`.kicad_pro`) and in `remote-v1*.kicad_dru` for the rules the setup cannot hold.
+
+| Rule | JLCPCB limit | This board |
+|---|---|---|
+| Track width and gap | 0.10 mm | 0.2 mm signals, 0.3 mm power, 0.127 mm only at Freerouting neck-downs |
+| Via | 0.15 mm hole, 0.25 mm pad; 0.3 mm hole avoids the small-via surcharge | 0.3 mm hole, 0.6 mm pad |
+| Copper to board edge | 0.2 mm | 0.5 mm |
+| Plated hole to track | 0.28 mm | 0.28 mm rule |
+| Via hole to track, NPTH to track | 0.2 mm | 0.2 mm rule |
+| SMD pad to pad, other nets | 0.15 mm | 0.15 mm rule |
+| Plated annular ring | 0.18 mm minimum | 0.18 mm rule |
+| Silkscreen | text at least 1.0 mm high, lines 0.15 mm, 0.15 mm from pads | `tools/dress.py` labels at 1.0 mm |
+
+Copy A passes with these rules: 0 errors and 0 unconnected. The only notes left are the
+USB-C outline crossing the board edge, which is how that connector mounts. The mode switch's
+ground pad joins the pour solid to avoid a one-spoke thermal.
+
+Parts are in `remote-v1/bom-jlcpcb.csv` with LCSC numbers, Basic or Extended, and JLCPCB stock
+on 21 December 2026. Everything is in stock except:
+
+- **U1, MDBT50Q-1MV2 (C5118826): out of stock** at JLCPCB and LCSC. LCSC lists 360 from other
+  suppliers with 3 to 5 days' lead, and JLCPCB offers pre-order with about 8 days' lead,
+  at about US$17 to 21 each. The in-stock alternative is the Ebyte E73-2G4M08S1C
+  (C356849, nRF52840, 258 in stock, about US$7.75), but it has a different footprint and pinout,
+  so the board would need re-placing and re-routing.
+- The original JST battery connector and the Everlight blue LED are out of stock; the CSV uses
+  in-stock equivalents.
+- The encoder (PEC11R, C22402500) has only 42 in stock and is through-hole.
+
+The SP3T mode switch is now chosen: MSK13C02 (C2681567), a side-slide SMD switch. Its footprint
+still replaces the placeholder header.
+
 ## Firmware notes
 
 - Buttons use the nRF's internal pull-ups and pull to ground.
@@ -115,7 +151,8 @@ Copy A's steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py impo
 
 ## Open items
 
-- Pick the real SP3T slide switch and draw its footprint.
+- Draw the MSK13C02 footprint for the mode switch and replace the placeholder header.
+- The owner to choose: pre-order the MDBT50Q module, or switch to the in-stock E73-2G4M08S1C and re-lay the board.
 - Confirm the PEC11R pinout and mounting lugs against the EC11E footprint, and choose the wheel.
 - Check that the battery fits behind the board, away from the antenna.
 - The owner to confirm copy A (Freerouting) as the board to take forward, then copy it over `remote-v1.kicad_pcb`.

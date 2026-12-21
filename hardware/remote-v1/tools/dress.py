@@ -29,7 +29,26 @@ def blocks(src, head):
         yield i + 1, j + 1; i = j
 
 # 1. drop earlier dress graphics
-s = re.sub(r'\n\t\(gr_(text|poly|line|circle|rect|arc)[^\n]*' + TAG + r'[^\n]*', '', s)
+def drop_own(src):
+    """Remove every top-level gr_* item carrying TAG, whether KiCad wrote it on one line or many."""
+    out, i = [], 0
+    for m in re.finditer(r'\n\t\(gr_(?:text|poly|line|circle|rect|arc)\b', src):
+        if m.start() < i: continue
+        d, j = 0, m.start() + 2
+        while True:
+            c = src[j]
+            if c == '"':
+                j += 1
+                while src[j] != '"': j += 2 if src[j] == '\\' else 1
+            elif c == '(': d += 1
+            elif c == ')':
+                d -= 1
+                if d == 0: break
+            j += 1
+        if TAG in src[m.start():j + 1]:
+            out.append(src[i:m.start()]); i = j + 1
+    return ''.join(out) + src[i:]
+s = drop_own(s)
 
 # 2. footprints
 import board  # noqa: shares the page offset
@@ -58,8 +77,8 @@ for a, b in list(blocks(s, 'footprint')):
 s = ''.join(out) + s[last:]
 
 # 3. labels and logo (board coordinates; OX, OY move them onto the page)
-def text(t, x, y, size=0.8, rot=0, layer='F.SilkS', bold=False, just=''):
-    th = round(size * (0.2 if bold else 0.15), 3)
+def text(t, x, y, size=1.0, rot=0, layer='F.SilkS', bold=False, just=''):
+    th = max(0.15, round(size * (0.2 if bold else 0.15), 3))   # JLCPCB legend: >= 1.0 mm tall, >= 0.15 mm lines
     j = ' '.join(filter(None, [just, 'mirror' if layer.startswith('B.') else '']))
     jj = f' (justify {j})' if j else ''
     return (f'\t(gr_text "{t}" (at {x + OX:g} {y + OY:g} {rot:g}) (layer "{layer}"){O()} '
@@ -80,33 +99,33 @@ def tri(x, y, d, s=0.8):
     return poly(v, fill='yes', w=0.1)
 g = ''
 # touch strip (left edge): frame and label
-g += rect(0.6, 22.2, 5.9, 44.0) + text('SWIPE', 3.25, 21.2, 0.8, bold=True)
+g += rect(0.6, 22.2, 5.9, 44.0) + text('SWIPE', 3.25, 21.2, 1.0, bold=True)
 # side wheel (right edge): outline of the half of the wheel over the board, SCROLL and arrows
 WX, WY, WR = 22, 30.5, 10
 g += (f'\t(gr_arc (start {WX - WR / 2 + OX:g} {WY - WR * 0.866 + OY:g}) (mid {WX - WR + OX:g} {WY + OY:g}) '
       f'(end {WX - WR / 2 + OX:g} {WY + WR * 0.866 + OY:g}) (stroke (width 0.15) (type default)) '
       f'(layer "F.SilkS"){O()})\n')
-g += text('SCROLL', 10.4, WY, 0.8, rot=90, bold=True) + tri(10.4, WY - 4.6, 'up', 0.6) + tri(10.4, WY + 4.6, 'down', 0.6)
+g += text('SCROLL', 10.4, WY, 1.0, rot=90, bold=True) + tri(10.4, WY - 4.6, 'up', 0.6) + tri(10.4, WY + 4.6, 'down', 0.6)
 # D-pad: ring and direction arrows around the five buttons
 CX, CY = 15, 47
 g += circle(CX, CY, 7.4)
 g += tri(CX, CY - 6.8, 'up', 0.6) + tri(CX, CY + 6.8, 'down', 0.6)
-g += tri(CX - 6.8, CY, 'left', 0.6) + tri(CX + 6.8, CY, 'right', 0.6)
+g += tri(CX - 6.9, CY, 'left', 0.6) + tri(CX + 6.9, CY, 'right', 0.6)
 # mode switch, right edge under the wheel
 for t, y in (('PAD', 41.8), ('ALL', 45.3), ('WHL', 48.8)):
-    g += text(t, 25.1, y, 0.8, just='right')
-g += text('MODE', 27, 51.9, 0.8, bold=True)
+    g += text(t, 25.5, y, 1.0, just='right')
+g += text('MODE', 27, 51.9, 1.0, bold=True)
 # LEDs
-g += text('CHG', 5, 61, 0.8) + text('BLE', 25, 61, 0.8)
+g += text('CHG', 5, 61, 1.0) + text('BLE', 25, 61, 1.0)
 # custom buttons
-g += text('A', 8, 53.6, 1.0, bold=True) + text('B', 22, 53.6, 1.0, bold=True)
+g += text('A', 8, 53.35, 1.0, bold=True) + text('B', 22, 53.35, 1.0, bold=True)
 # wordmark under the D-pad
 g += text('SWIPER', 15, 62.6, 1.4, bold=True)
 # back: reset and debug labels, logo, a chevron mark and the build line
-g += text('RST', 25, 69.6, 0.8, layer='B.SilkS') + text('SWD', 15, 26.8, 0.8, layer='B.SilkS')
+g += text('RST', 25, 69.85, 1.0, layer='B.SilkS') + text('SWD', 15, 26.8, 1.0, layer='B.SilkS')
 g += text('SWIPER', 15, 11, 3.0, layer='B.SilkS', bold=True)
-g += text('wireless scroll remote', 15, 14.6, 0.9, layer='B.SilkS')
-g += text('rev 1  ·  2026-12  ·  nRF52840', 15, 16.6, 0.8, layer='B.SilkS')
+g += text('wireless scroll remote', 15, 14.6, 1.0, layer='B.SilkS')
+g += text('rev 1  ·  2026-12  ·  nRF52840', 15, 16.6, 1.0, layer='B.SilkS')
 for k in range(3):
     y = 3.4 + k * 1.3
     g += poly([(12.5, y + 1.2), (15, y), (17.5, y + 1.2), (17.5, y + 1.7), (15, y + 0.5), (12.5, y + 1.7)],
