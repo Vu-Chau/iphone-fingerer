@@ -20,7 +20,6 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 | U1 | Keep the cost down. | Owner, 21 Dec |
 | U2 | Rechargeable battery, charged over USB-C. | Owner, 21 Dec |
 | U3 | Low power: ideally about a year per charge. A bigger battery is acceptable. | Owner, 21 Dec |
-| U4 | Buy every part from LCSC where possible. Weigh performance against cost: pay more only when the performance gain clearly outweighs it; if the gain is small, take the cheaper part. | Owner, 21 Dec |
 | U4 | A smooth scroll wheel with no clicks, like a small mouse wheel. | Owner, 21 Dec |
 | U5 | Small and light enough to hold comfortably while lying in bed. | Owner, 21 Dec |
 | U6 | Both a touch strip and the wheel. | Owner, 21 Dec |
@@ -32,6 +31,7 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 | U12 | Silkscreen markings for the wheel and the strip, and an aesthetic touch overall. | Owner, 21 Dec |
 | U13 | The board sits neatly centred in the drawings. | Owner, 21 Dec |
 | U14 | Not tied to ESP32; any chip is fine. | Owner, 21 Dec |
+| U15 | Buy every part from LCSC where possible. Weigh performance against cost: pay more only when the performance gain clearly outweighs it; if the gain is small, take the cheaper part. | Owner, 21 Dec |
 
 The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 
@@ -173,7 +173,7 @@ Its datasheet must be checked during the redraw for the battery (high-voltage) i
 ### Wheel and battery sourcing
 
 - LCSC sells no LiPo cells (its rechargeable battery category holds only large lead-acid packs),
-  no magnets and no O-rings. These come from elsewhere, choosing on value as in U4.
+  no magnets and no O-rings. These come from elsewhere, choosing on value as in U15.
 - **Battery:** a generic 503035 cell (5 × 30 × 35 mm, about 500 mAh) with a protection board and
   a 2-pin JST-PH lead. It matches the 30 mm board width, keeps the 2-pin connector and is thinner
   than the 6.7 mm Core Electronics cell. Retail listings run from about €3.40 (Laskakit,
