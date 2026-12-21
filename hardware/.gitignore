@@ -10,3 +10,4 @@ _autosave-*
 fab/
 render_output/
 __pycache__/
+*.kicad-save-*
