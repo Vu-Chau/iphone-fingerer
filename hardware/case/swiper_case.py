@@ -27,7 +27,7 @@ except NameError:  # run from a macro without __file__
 
 DOC_NAME = 'SwiperCase'
 FCSTD = os.path.join(HERE, 'swiper-case.FCStd')
-BOARD_STEP = os.path.join(HERE, 'board', 'remote-v1-fr.step')
+BOARD_STEP = os.path.join(HERE, 'board', 'remote-v2.step')
 PARTS_JSON = os.path.join(HERE, 'board', 'board-parts.json')
 
 # name, value (mm), what it is. These become the Params sheet.
@@ -38,9 +38,8 @@ DEFAULTS = [
     ('pcb_r', 6.0, 'Board corner radius'),
     ('clr', 0.3, 'Gap from the board edge to the inner wall'),
     ('wall', 1.8, 'Side wall thickness'),
-    ('deck_gap', 3.6, 'Board top to the underside of the top deck (USB-C is 3.26 tall)'),
+    ('deck_gap', 4.6, 'Board top to the underside of the top deck (dial about 4.0, USB-C 3.26)'),
     ('deck_t', 1.6, 'Top deck thickness'),
-    ('floor_gap', 5.8, 'Board underside to the top of the floor (battery and JST connector)'),
     ('floor_t', 1.6, 'Floor thickness'),
     ('top_fillet', 2.0, 'Rounding of the top edges'),
     ('bottom_chamfer', 1.0, 'Chamfer on the bottom edge (prints cleaner than a fillet)'),
@@ -48,19 +47,13 @@ DEFAULTS = [
     ('lip_t', 0.8, 'Thickness of the joining lip'),
     ('fit', 0.15, 'Clearance between lip and rebate'),
     ('snap', 0.3, 'Height of the snap bumps on the lip (0 for none)'),
-    ('wheel_x', 22.0, 'Wheel shaft x (KiCad board mm)'),
-    ('wheel_y', 30.5, 'Wheel shaft y (KiCad board mm)'),
-    ('wheel_d', 22.0, 'Wheel diameter'),
-    ('wheel_t', 5.0, 'Wheel thickness'),
-    ('wheel_z', 11.8, 'Wheel underside above the board top (bushing top is at 11.5)'),
-    ('wheel_gap', 0.4, 'Air gap around the wheel'),
-    ('pod_wall', 1.2, 'Wall of the wheel housing'),
-    ('thumb_recess', 1.5, 'Depth of the thumb recess around the wheel window'),
-    ('knurl_n', 36, 'Grooves around the wheel rim'),
-    ('enc_body_h', 6.5, 'PEC11R body height above the board'),
-    ('enc_bush_h', 5.0, 'PEC11R bushing (M7) height above the body'),
-    ('enc_flat_z', 14.5, 'Where the shaft flat starts, above the board top'),
-    ('shaft_cut', 16.8, 'Trim the encoder shaft to this height above the board top'),
+    ('dial_x', 26.0, 'Thumb dial centre x (KiCad board mm)'),
+    ('dial_y', 31.0, 'Thumb dial centre y (KiCad board mm)'),
+    ('dial_d', 14.4, 'Thumb dial knob diameter'),
+    ('dial_h', 4.0, 'Top of the dial knob above the board (Mitsumi: about 4 mm, to be confirmed)'),
+    ('dial_knob_t', 2.0, 'Knob rim thickness (unknown, so the window allows for it)'),
+    ('dial_gap', 0.4, 'Air gap around the dial knob'),
+    ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
     ('strip_x1', 6.2, 'Right edge of the touch-strip shelf (KiCad x)'),
     ('strip_y0', 22.0, 'Top end of the touch-strip shelf (KiCad y)'),
     ('strip_y1', 44.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
@@ -73,16 +66,19 @@ DEFAULTS = [
     ('usb_w', 9.6, 'USB-C opening width'),
     ('usb_h', 3.8, 'USB-C opening height'),
     ('usb_z', 1.63, 'USB-C centre above the board top'),
-    ('sw_y', 45.3, 'Mode switch slot centre (KiCad y). Placeholder until the MSK13C02 footprint is drawn'),
-    ('sw_len', 8.0, 'Mode switch slot length'),
+    ('sw_y', 47.0, 'Mode switch slot centre (KiCad y), MSK13C02 body y 42 to 52'),
+    ('sw_len', 10.0, 'Mode switch slot length (lever travel plus margin)'),
+    ('sw_recess', 1.2, 'Depth of the recess around the switch slot, so a nail reaches the lever'),
     ('sw_h', 2.4, 'Mode switch slot height'),
     ('led_d', 1.6, 'Light hole over each LED'),
     ('reset_d', 1.6, 'Pin hole under the reset button'),
-    ('bat_l', 30.0, 'Battery length (across the board)'),
-    ('bat_w', 20.0, 'Battery width'),
-    ('bat_t', 4.0, 'Battery thickness'),
-    ('bat_y', 26.0, 'Battery top edge (KiCad y)'),
-    ('bat_gap', 1.4, 'Board underside to the battery (clears SOT-23 parts)'),
+    ('bat_w', 30.0, 'Battery pocket across the board (403048, 503035 and 402030 all fit)'),
+    ('bat_l', 48.0, 'Battery pocket along the board'),
+    ('bat_t', 5.0, 'Battery pocket depth (5 mm cell; foam under thinner ones)'),
+    ('bat_y', 17.0, 'Battery pocket top end (KiCad y), clear of the antenna and the reset button'),
+    ('bat_gap', 1.0, 'Gap between the tallest back-side part over the cell and the cell (add Kapton or foam)'),
+    ('bat_swell', 0.3, 'Allowance for cell swelling'),
+    ('j2_h', 5.5, 'JST-PH side-entry socket height under the board (no 3D model; JLCPCB lists 5.5)'),
 ]
 
 P = {}  # current parameter values
@@ -168,19 +164,47 @@ def step(label, *shapes):
     pause(label)
 
 
+_BOARD = {}
+
+
+def board_shape():
+    if 'shape' not in _BOARD and os.path.exists(BOARD_STEP):
+        _BOARD['shape'] = Part.read(BOARD_STEP)
+    return _BOARD.get('shape')
+
+
+def back_depth():
+    """Deepest back-side part (below the board) over the battery pocket, mm below the board."""
+    x0, x1 = P['pcb_w'] / 2 - P['bat_w'] / 2, P['pcb_w'] / 2 + P['bat_w'] / 2
+    y0, y1 = P['pcb_l'] - P['bat_y'] - P['bat_l'], P['pcb_l'] - P['bat_y']
+    d = 0.0
+    b = board_shape()
+    if b is not None:
+        for s in b.Solids:
+            bb = s.BoundBox
+            if bb.ZMin < -0.05 and bb.XMax > x0 and bb.XMin < x1 and bb.YMax > y0 and bb.YMin < y1:
+                d = max(d, -bb.ZMin)
+    j2 = kp(15.0, 51.8)  # JST-PH, no 3D model
+    if x0 < j2.x < x1 and y0 - 3 < j2.y < y1 + 3:
+        d = max(d, P['j2_h'])
+    return d
+
+
 def build():
     T = P['pcb_t']
     W, L = P['pcb_w'], P['pcb_l']
     o = P['clr'] + P['wall']
-    zb = -(P['floor_gap'] + P['floor_t'])          # bottom of the case
+    zbt = -(back_depth() + P['bat_gap'])          # top of the battery pocket
+    fg = -zbt + P['bat_t'] + P['bat_swell']        # board underside to floor top
+    P['floor_gap'] = fg
+    zb = -(fg + P['floor_t'])                      # bottom of the case
     zu = T + P['deck_gap']                         # underside of the deck
     zt = zu + P['deck_t']                          # top of the deck
-    wc = kp(P['wheel_x'], P['wheel_y'])            # wheel axis
-    rw = P['wheel_d'] / 2
-    zw0 = T + P['wheel_z']                         # wheel underside
-    zw1 = zw0 + P['wheel_t']
-    r_pod = rw + P['wheel_gap'] + P['pod_wall']
-    z_pod = zw1 + P['wheel_gap'] + P['deck_t']     # top of the wheel housing
+    dc = kp(P['dial_x'], P['dial_y'])              # dial axis
+    rd = P['dial_d'] / 2 + P['dial_gap']
+    zd1 = T + P['dial_h'] + P['dial_gap']          # window top
+    zd0 = max(T + 0.2, zd1 - P['dial_knob_t'] - 2 * P['dial_gap'] - 0.6)  # window bottom
+    z_top = zt
 
     # ---- outside -------------------------------------------------------------------
     body = outline(o, zb, zt)
@@ -188,33 +212,21 @@ def build():
     body = body.makeChamfer(P['bottom_chamfer'], edges_at(body, zb))
     step('3. Outer body: board outline plus walls, rounded top, chamfered bottom', body)
 
-    pod = cyl(r_pod, zt - 1, z_pod, wc)
-    pod = pod.makeFillet(min(2.5, P['pod_wall'] + P['wheel_gap'] + 1.0), edges_at(pod, z_pod))
-    pod = pod.common(outline(o, zb, z_pod + 1))
-    # keep the housing clear of the D-pad caps
-    keep = fuse_all([cap_outline(c, P['cap_clr'] + 0.3, zb, z_pod + 1) for c in CAPS])
-    pod = pod.cut(keep)
-    body = body.fuse(pod)
-    step('4. Wheel housing on top, kept clear of the D-pad', body)
-
     # ---- inside --------------------------------------------------------------------
-    cavity = [outline(P['clr'], -P['floor_gap'], zu)]
-    # battery bay, a little wider than the board
-    by0 = L - (P['bat_y'] + P['bat_w']) - 0.6
-    cavity.append(Part.makeBox(W + 2 * P['clr'] + 0.8, P['bat_w'] + 1.2, P['floor_gap'] - 0.01,
-                               V(-P['clr'] - 0.4, by0, -P['floor_gap'])))
-    # encoder body, bushing and shaft
-    cavity.append(Part.makeBox(14.0, 14.0, P['enc_body_h'] + 0.4, V(wc.x - 7, wc.y - 7, T)))
-    cavity.append(cyl(4.5, T, T + P['enc_body_h'] + P['enc_bush_h'] + 0.3, wc))
-    cavity.append(cyl(3.6, T, zw0, wc))
-    # wheel: this also opens the window in the right-hand wall
-    cavity.append(cyl(rw + P['wheel_gap'], zw0 - P['wheel_gap'], zw1 + P['wheel_gap'], wc))
+    cavity = [outline(P['clr'], -fg, zu)]
+    # battery pocket, a little wider than the board, with 3 mm extra at the USB end for the leads
+    by0 = L - (P['bat_y'] + P['bat_l']) - 3.0
+    bw = max(P['bat_w'] + 0.8, W + 2 * P['clr'])
+    cavity.append(Part.makeBox(bw, P['bat_l'] + 3.6, fg - 0.01, V(W / 2 - bw / 2, by0, -fg)))
+    # dial knob: this also opens the window in the right-hand wall
+    dial_cut = cyl(rd, zd0, zd1, dc)
+    cavity.append(dial_cut)
     cavity = fuse_all(cavity)
     # the deck stays solid down to the board over the touch strip
     sy0, sy1 = L - P['strip_y1'], L - P['strip_y0']
     cavity = cavity.cut(Part.makeBox(P['strip_x1'] + P['clr'], sy1 - sy0, P['deck_gap'], V(-P['clr'] - 0.01, sy0, T)))
     shell = body.cut(cavity)
-    step('5. Hollowed out: room for the board, battery bay, encoder and wheel', shell)
+    step('4. Hollowed out: room for the board, the battery pocket and the dial', shell)
 
     # touch-strip shelf: lowered to strip_skin above the pads, with a sloped inner side
     zs = T + P['strip_skin']
@@ -222,18 +234,18 @@ def build():
     run = math.tan(math.radians(P['strip_slope'])) * hz
     pts = [V(-o - 1, sy0, zs), V(P['strip_x1'], sy0, zs), V(P['strip_x1'] + run, sy0, zs + hz),
            V(-o - 1, sy0, zs + hz), V(-o - 1, sy0, zs)]
-    shelf = Part.Face(Part.makePolygon(pts)).extrude(V(0, sy1 - sy0, 0)).cut(pod)
+    shelf = Part.Face(Part.makePolygon(pts)).extrude(V(0, sy1 - sy0, 0))
     shell = shell.cut(shelf)
-    step('6. Touch-strip shelf: 0.8 mm of plastic over the pads', shell)
+    step('5. Touch-strip shelf: 0.8 mm of plastic over the pads', shell)
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
              for x, y in [(1.2, 5), (28.8, 5), (1.2, 52), (28.8, 58), (1.5, 75.5), (28.5, 75.5)]]
     shell = shell.fuse(fuse_all(posts))
-    step('7. Six posts that clamp the board from above', shell)
+    step('6. Six posts that clamp the board from above', shell)
 
     # button holes, LED holes
-    holes = [cap_outline(c, P['cap_clr'], zu - 0.5, z_pod + 1) for c in CAPS]
+    holes = [cap_outline(c, P['cap_clr'], zu - 0.5, zt + 1) for c in CAPS]
     holes += [cyl(P['led_d'] / 2, zu - 0.5, zt + 1, kp(x, 62.5)) for x in (5.0, 25.0)]
     # USB-C opening in the end wall
     uz = T + P['usb_z']
@@ -242,35 +254,35 @@ def build():
     holes.append(usb)
     # mode switch slot, with a shallow thumb recess around it
     sc = kp(W, P['sw_y'])
-    holes.append(Part.makeBox(o + 2, P['sw_len'], P['sw_h'], V(W - 0.5, sc.y - P['sw_len'] / 2, T + 0.2)))
-    rec = rbox(W + o - 0.7, sc.y - P['sw_len'] / 2 - 2, 3, P['sw_len'] + 4, 1.5, T - 1.0, P['sw_h'] + 2.4)
+    sw_slot = Part.makeBox(o + 2, P['sw_len'], P['sw_h'], V(W - 0.5, sc.y - P['sw_len'] / 2, T + 0.2))
+    holes.append(sw_slot)
+    rec = rbox(W + o - P['sw_recess'], sc.y - P['sw_len'] / 2 - 2, 3, P['sw_len'] + 4, 1.5, T - 1.0, P['sw_h'] + 2.4)
     holes.append(rec)
-    # thumb recess on the right side around the wheel window
+    # thumb recess on the right side around the dial window
     xo = W + o
-    rr = rw + P['wheel_gap']
-    dx = xo - P['thumb_recess'] - wc.x
-    half = math.sqrt(max(rr * rr - dx * dx, 1.0)) + 2.0
-    holes.append(rbox(xo - P['thumb_recess'], wc.y - half, 5, 2 * half, 1.5,
-                      zw0 - 1.5, zw1 - zw0 + 3.0))
+    dx = xo - P['thumb_recess'] - dc.x
+    half = math.sqrt(max(rd * rd - dx * dx, 1.0)) + 2.5
+    holes.append(rbox(xo - P['thumb_recess'], dc.y - half, 5, 2 * half, 1.5, zd0 - 1.2, zd1 - zd0 + 2.4))
     # reset pin hole
-    holes.append(cyl(P['reset_d'] / 2, zb - 1, -P['floor_gap'] + 0.1, kp(25.0, 67.45)))
+    holes.append(cyl(P['reset_d'] / 2, zb - 1, -fg + 0.1, kp(25.0, 67.45)))
     shell = shell.cut(fuse_all(holes))
-    step('8. Openings: buttons, LEDs, USB-C, mode switch, thumb recess, reset pin', shell)
+    step('7. Openings: buttons, LEDs, USB-C, dial window, mode switch, reset pin', shell)
 
     # ---- split into two shells -------------------------------------------------------
     big = 400
     top = shell.common(Part.makeBox(big, big, big, V(-big / 2, -big / 2, T)))
     bot = shell.common(Part.makeBox(big, big, big, V(-big / 2, -big / 2, T - big)))
 
-    # ledges under the board edge (none under the battery, which carries the middle)
+    # ledges under the board: along both long edges above the battery, and full height at the ends
     led = []
     for (x0, x1) in [(-P['clr'], 1.0), (W - 1.0, W + P['clr'])]:
-        for (y0, y1) in [(-P['clr'], 17.0), (49.0, L + P['clr'])]:
-            led.append(Part.makeBox(x1 - x0, y1 - y0, P['floor_gap'], kp(x0, y1, -P['floor_gap'])))
-    for (x0, x1) in [(8.0, 22.0)]:
-        led.append(Part.makeBox(x1 - x0, 1.3, P['floor_gap'], kp(x0, 1.0, -P['floor_gap'])))
-    bot = bot.fuse(fuse_all(led).common(outline(P['clr'] + 0.01, -P['floor_gap'] - 0.1, 0)))
-    step('9. Split at the board top into two shells, with ledges under the board', top, bot)
+        led.append(Part.makeBox(x1 - x0, L + 2 * P['clr'], -zbt, V(x0, -P['clr'], zbt)))
+        for (y0, y1) in [(-P['clr'], P['bat_y'] - 0.5), (P['bat_y'] + P['bat_l'] + 3.5, L + P['clr'])]:
+            if y1 > y0:
+                led.append(Part.makeBox(x1 - x0, y1 - y0, fg, kp(x0, y1, -fg)))
+    led.append(Part.makeBox(14.0, 1.3, fg, kp(8.0, 1.0, -fg)))
+    bot = bot.fuse(fuse_all(led).common(outline(P['clr'] + 0.01, -fg - 0.1, 0)))
+    step('8. Split at the board top into two shells, with ledges under the board', top, bot)
 
     # joining lip on the bottom shell, rebate in the top shell
     lip = outline(P['clr'] + P['lip_t'], T - 0.01, T + P['lip_h']).cut(outline(P['clr'], T - 1, T + P['lip_h'] + 1))
@@ -283,7 +295,7 @@ def build():
         for yy in (L * 0.25, L * 0.7):
             for x in (x_out - P['snap'] + r, W - x_out + P['snap'] - r):
                 bumps.append(Part.makeCylinder(r, 6, V(x, yy - 3, T + P['lip_h'] / 2), V(0, 1, 0)))
-    cut_back = [usb, holes[-3]]  # keep the USB and switch openings clear of the lip
+    cut_back = [usb, sw_slot, dial_cut]  # keep the USB, switch and dial openings clear of the lip
     # no lip beside the touch strip: there the top shell is solid down to the board
     strip_zone = Part.makeBox(P['strip_x1'] + o + 2, sy1 - sy0 + 2, P['lip_h'] + 2, V(-o - 1, sy0 - 1, T - 0.5))
     cut_back.append(strip_zone)
@@ -295,21 +307,7 @@ def build():
         reb = reb.fuse(fuse_all([s.scale(1.0) for s in bumps]).cut(outline(P['clr'] + P['lip_t'] - 0.01, T - 1, T + 5)))
     bot = bot.fuse(lip).removeSplitter()
     top = top.cut(reb).removeSplitter()
-    step('10. Joining lip with snap bumps on the bottom, rebate in the top', top, bot)
-
-    # ---- wheel ---------------------------------------------------------------------
-    wheel = cyl(rw, zw0, zw1, wc)
-    n = int(P['knurl_n'])
-    grooves = [cyl(0.45, zw0 - 1, zw1 + 1, V(wc.x + (rw + 0.1) * math.cos(2 * math.pi * i / n),
-                                              wc.y + (rw + 0.1) * math.sin(2 * math.pi * i / n), 0))
-               for i in range(n)]
-    wheel = wheel.cut(fuse_all(grooves))
-    bore = cyl(3.08, zw0 - 1, zw1 + 1, wc)
-    flat_z = max(T + P['enc_flat_z'], zw0)
-    # D-flat: the shaft is 4.5 across the flat, so the flat face is 1.5 from the axis
-    bore = bore.cut(Part.makeBox(5, 8, zw1 + 2 - flat_z, V(wc.x + 1.55, wc.y - 4, flat_z)))
-    wheel = wheel.cut(bore)
-    step('11. Knurled wheel with a D bore for the encoder shaft', top, bot, wheel)
+    step('9. Joining lip with snap bumps on the bottom, rebate in the top', top, bot)
 
     # ---- caps ----------------------------------------------------------------------
     caps = {}
@@ -326,27 +324,28 @@ def build():
         cap = cap.fuse(cyl(nub / 2, T + sw_top, zf0 + 0.01, kp(sx, sy)))
         caps[name] = cap.removeSplitter()
 
-    step('12. Seven button caps: OK, four arrows, A and B', top, bot, wheel, *caps.values())
-    return dict(top=top, bot=bot, wheel=wheel, caps=caps,
-                info=dict(zb=zb, zt=zt, z_pod=z_pod, r_pod=r_pod, wc=(wc.x, wc.y)))
+    step('10. Seven button caps: OK, four arrows, A and B', top, bot, *caps.values())
+    return dict(top=top, bot=bot, caps=caps,
+                info=dict(zb=zb, zt=zt, zbt=zbt, fg=fg, dc=(dc.x, dc.y), zd=(zd0, zd1)))
 
 
 def ghosts():
     """Stand-ins for parts whose 3D models KiCad does not ship, plus the battery."""
     T = P['pcb_t']
-    wc = kp(P['wheel_x'], P['wheel_y'])
     g = {}
-    enc = Part.makeBox(12.5, 13.4, P['enc_body_h'], V(wc.x - 6.25, wc.y - 6.7, T))
-    enc = enc.fuse(cyl(3.5, T, T + P['enc_body_h'] + P['enc_bush_h'], wc))
-    enc = enc.fuse(cyl(3.0, T, T + P['shaft_cut'], wc))
-    g['Encoder_PEC11R'] = enc
+    dc = kp(P['dial_x'], P['dial_y'])
+    knob_t = min(P['dial_knob_t'], P['dial_h'] - 0.5)
+    dial = Part.makeBox(26.0 - 17.4, 10.4, P['dial_h'] - knob_t, kp(17.4, P['dial_y'] + 5.2, T))
+    g['Dial_SIQ02FVS3'] = dial.fuse(cyl(P['dial_d'] / 2, T + P['dial_h'] - knob_t, T + P['dial_h'], dc))
     g['USB_C'] = Part.makeBox(8.94, 7.35, 3.26, kp(15.0 - 4.47, 78.6, T) + V(0, 0, 0))
     for x in (8.0, 22.0):
         g['TS1187A_%d' % x] = Part.makeBox(5.1, 5.1, 1.5, kp(x - 2.55, 57.0 + 2.55, T))
-    g['JST_PH'] = Part.makeBox(8.0, 6.0, 5.5, kp(15.0 - 4.0, 51.8 + 3.0, -5.5))
-    by = P['bat_y']
-    g['Battery_LJ402030'] = Part.makeBox(P['bat_l'], P['bat_w'], P['bat_t'],
-                                         kp(P['pcb_w'] / 2 - P['bat_l'] / 2, by + P['bat_w'], -P['bat_gap'] - P['bat_t']))
+    g['JST_PH'] = Part.makeBox(8.0, 6.0, P['j2_h'], kp(15.0 - 4.0, 51.8 + 3.0, -P['j2_h']))
+    ztop = -(back_depth() + P['bat_gap'])
+    cells = {'Cell_403048': (30, 48, 4), 'Cell_503035': (30, 35, 5), 'Cell_402030': (20, 30, 4)}
+    pick = os.environ.get('SWIPER_CELL', 'Cell_403048')
+    w, l, t = cells[pick]
+    g[pick] = Part.makeBox(w, l, t, kp(P['pcb_w'] / 2 - w / 2, P['bat_y'] + l, ztop - t))
     return g
 
 
@@ -443,11 +442,12 @@ def main():
     doc = next((d for d in App.listDocuments().values()
                 if os.path.normcase(os.path.abspath(d.FileName or '')) == os.path.normcase(FCSTD)), None)
     fresh = App.GuiUp and os.environ.get('SWIPER_FRESH') == '1'
-    if fresh:  # start from a blank document, keeping any values already edited in Params
+    if fresh:  # start from a blank document (SWIPER_KEEP=1 keeps the old Params values)
         keep = {}
-        if doc is not None:
+        if doc is not None and os.environ.get('SWIPER_KEEP') == '1':
             params_from(doc)
             keep = dict(P)
+        if doc is not None:
             App.closeDocument(doc.Name)
         doc = App.newDocument(DOC_NAME)
         import FreeCADGui as Gui
@@ -462,10 +462,10 @@ def main():
         params_from(doc)
         pause('1. The Params sheet: every size of the case, editable')
         g_ref = group(doc, 'Reference', 'Board and parts (reference only)')
-        put(doc, 'Board', Part.read(BOARD_STEP), 'Board (KiCad STEP, copy A)', g_ref, (0.1, 0.45, 0.2), 0)
+        put(doc, 'Board', board_shape(), 'Board (KiCad STEP, rev 2)', g_ref, (0.1, 0.45, 0.2), 0)
         doc.recompute()
         Gui.SendMsgToActiveView('ViewFit')
-        pause('2. The board from KiCad, copy A, with all its parts')
+        pause('2. The rev 2 board from KiCad, with all its parts')
     elif doc is None:
         doc = App.openDocument(FCSTD) if os.path.exists(FCSTD) else App.newDocument(DOC_NAME)
     params_from(doc)
@@ -489,13 +489,13 @@ def main():
         g_case.addObject(g_caps)
     put(doc, 'TopShell', r['top'], 'Top shell', g_case, (0.18, 0.2, 0.24), 0)
     put(doc, 'BottomShell', r['bot'], 'Bottom shell', g_case, (0.18, 0.2, 0.24), 0)
-    put(doc, 'Wheel', r['wheel'], 'Wheel', g_case, (0.95, 0.55, 0.15), 0)
+    for old in ('Wheel', 'Ghost_Encoder_PEC11R', 'Ghost_Battery_LJ402030'):
+        if doc.getObject(old):
+            doc.removeObject(old)
     for k, s in r['caps'].items():
         put(doc, 'Cap_' + k, s, 'Cap ' + k, g_caps, (0.9, 0.9, 0.9), 0)
 
-    board = doc.getObject('Board')
-    if board is None and os.path.exists(BOARD_STEP):
-        board = put(doc, 'Board', Part.read(BOARD_STEP), 'Board (KiCad STEP, copy A)', g_ref, (0.1, 0.45, 0.2), 0)
+    board = put(doc, 'Board', board_shape(), 'Board (KiCad STEP, rev 2)', g_ref, (0.1, 0.45, 0.2), 0)
     for k, s in ghosts().items():
         put(doc, 'Ghost_' + k, s, k + ' (stand-in)', g_ref, (0.6, 0.6, 0.65), 50)
     doc.recompute()
@@ -505,7 +505,10 @@ def main():
     os.makedirs(stl, exist_ok=True)
     import Mesh
     import MeshPart
-    out = {'top-shell': r['top'], 'bottom-shell': r['bot'], 'wheel': r['wheel']}
+    out = {'top-shell': r['top'], 'bottom-shell': r['bot']}
+    old = os.path.join(stl, 'wheel.stl')
+    if os.path.exists(old):
+        os.remove(old)
     out.update({'cap-' + k.lower(): s for k, s in r['caps'].items()})
     for k, s in out.items():
         m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.02, AngularDeflection=0.2, Relative=False)
@@ -524,14 +527,16 @@ def main():
 
     # report
     i = r['info']
-    print('CASE size: %.1f x %.1f mm, %.1f mm thick at the deck, %.1f mm at the wheel housing'
-          % (P['pcb_w'] + 2 * (P['clr'] + P['wall']), P['pcb_l'] + 2 * (P['clr'] + P['wall']),
-             i['zt'] - i['zb'], i['z_pod'] - i['zb']))
-    stick = i['wc'][0] + P['wheel_d'] / 2 - (P['pcb_w'] + P['clr'] + P['wall'])
-    print('WHEEL sticks out %.2f mm past the side wall, %.2f mm from the thumb recess' % (stick, stick + P['thumb_recess']))
+    print('CASE size: %.1f x %.1f x %.1f mm' % (P['pcb_w'] + 2 * (P['clr'] + P['wall']),
+                                               P['pcb_l'] + 2 * (P['clr'] + P['wall']), i['zt'] - i['zb']))
+    print('BATTERY pocket top %.1f mm below the board (deepest part over it %.1f mm), floor at %.1f mm'
+          % (-i['zbt'], back_depth(), -i['fg']))
+    stick = i['dc'][0] + P['dial_d'] / 2 - (P['pcb_w'] + P['clr'] + P['wall'])
+    print('DIAL sticks out %.2f mm past the side wall, %.2f mm from the thumb recess; window z %.1f to %.1f above the board'
+          % (stick, stick + P['thumb_recess'], i['zd'][0] - P['pcb_t'], i['zd'][1] - P['pcb_t']))
     for k, s in out.items():
         print('PART %-14s %6.2f cm3, valid=%s, solids=%d' % (k, s.Volume / 1000, s.isValid(), len(s.Solids)))
-    shapes = {'top': r['top'], 'bottom': r['bot'], 'wheel': r['wheel']}
+    shapes = {'top': r['top'], 'bottom': r['bot']}
     shapes.update({'cap ' + k: s for k, s in r['caps'].items()})
     if board is not None:
         hits = check(board.Shape, shapes)
