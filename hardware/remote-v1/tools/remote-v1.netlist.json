@@ -80,6 +80,13 @@
    "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
   },
   {
+   "ref": "J4",
+   "symbol": "Connector_Generic:Conn_01x02",
+   "comment": "LiPo solder pads",
+   "block": "charger",
+   "footprint": "remote-v1:Battery_SolderPads_2x"
+  },
+  {
    "ref": "Q1",
    "symbol": "Transistor_FET:AO3401A",
    "comment": "AO3401A",
@@ -144,9 +151,9 @@
   {
    "ref": "J3",
    "symbol": "Connector_Generic:Conn_01x05",
-   "comment": "SWD",
+   "comment": "SWD pads",
    "block": "mcusup",
-   "footprint": "Connector_PinHeader_1.27mm:PinHeader_1x05_P1.27mm_Vertical_SMD_Pin1Left"
+   "footprint": "remote-v1:SWD_TestPads_1x5_P2.54"
   },
   {
    "ref": "SW4",
@@ -324,7 +331,8 @@
    "U1.5",
    "U1.21",
    "U1.24",
-   "SW5.1"
+   "SW5.1",
+   "J4.2"
   ],
   "CC1": [
    "J1.A5",
@@ -352,7 +360,8 @@
    "U2.3",
    "C2.1",
    "J2.1",
-   "Q1.3"
+   "Q1.3",
+   "J4.1"
   ],
   "VSYS": [
    "D3.1",

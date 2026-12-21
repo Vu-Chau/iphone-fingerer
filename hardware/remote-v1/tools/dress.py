@@ -117,15 +117,18 @@ g += text('CHG', 5, 61, 1.0) + text('BLE', 25, 61, 1.0)
 g += text('A', 8, 53.35, 1.0, bold=True) + text('B', 22, 53.35, 1.0, bold=True)
 # wordmark under the D-pad
 g += text('SWIPER', 15, 62.6, 1.4, bold=True)
-# back: reset and debug labels, logo, a chevron mark and the build line
-g += text('RST', 25, 69.85, 1.0, layer='B.SilkS')
-# battery polarity at J2 (pin 1 = VBAT): generic cells do not agree on plug polarity
-g += text('+  BAT  -', 15, 46.6, 1.0, layer='B.SilkS', bold=True)  # mirrored on the back: '+' lands over pin 1 + text('SWD', 15, 26.8, 1.0, layer='B.SilkS')
-g += text('SWIPER', 15, 11, 3.0, layer='B.SilkS', bold=True)
-g += text('wireless scroll remote', 15, 14.6, 1.0, layer='B.SilkS')
-g += text('rev 2  ·  2026-12  ·  nRF52840', 15, 16.6, 1.0, layer='B.SilkS')
+# back: parts and their labels under the module (y 6 to 20); logo and build line in the battery
+# zone below, where only flat silkscreen goes (the cell is glued over it)
+g += text('RST', 15, 59.6, 1.0) + text('SWD', 2.6, 19.2, 1.0, layer='B.SilkS')
+# J4 bare-lead pads (rotated, on the back): pad 1 (+) at y 16.25, pad 2 (-) at y 11.75; J2 pin 1 (+) at x 16
+g += text('-', 7.9, 11.75, 1.0, layer='B.SilkS', bold=True) + text('+', 7.9, 16.25, 1.0, layer='B.SilkS', bold=True)
+g += text('+', 16.0, 14.8, 1.0, layer='B.SilkS', bold=True)
+g += text('SWIPER', 15, 38, 3.0, layer='B.SilkS', bold=True)
+g += text('wireless scroll remote', 15, 41.6, 1.0, layer='B.SilkS')
+g += text('rev 2  ·  2026-12  ·  nRF52840', 15, 43.6, 1.0, layer='B.SilkS')
+g += text('battery glued here', 15, 66, 1.0, layer='B.SilkS')
 for k in range(3):
-    y = 3.4 + k * 1.3
+    y = 29.4 + k * 1.3
     g += poly([(12.5, y + 1.2), (15, y), (17.5, y + 1.2), (17.5, y + 1.7), (15, y + 0.5), (12.5, y + 1.7)],
               layer='B.SilkS', w=0.05, fill='yes')
 i = s.rfind('\n(embedded_fonts')

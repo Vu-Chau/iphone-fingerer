@@ -14,7 +14,7 @@ python tools/nopour.py remote-v1.kicad_pcb "$WORK/nopour.kicad_pcb"
 cp remote-v1.kicad_pro "$WORK/nopour.kicad_pro"
 "$KP" tools/specctra.py export "$WORK/nopour.kicad_pcb" "$WORK/board.dsn" 2>&1 | q
 rm -f "$WORK/board.ses"
-(cd "$WORK" && "$FR/freerouting.exe" -de board.dsn -do board.ses -mp 100 -mt 1 --gui.enabled=false > fr.log 2>&1)
+(cd "$WORK" && "$FR/freerouting.exe" -de board.dsn -do board.ses -mp ${MP:-100} -mt 1 --gui.enabled=false > fr.log 2>&1)
 grep "Auto-routing stage completed" "$WORK/fr.log" | sed 's/.*final score/final score/'
 "$KP" tools/specctra.py import remote-v1.kicad_pcb "$WORK/board.ses" 2>&1 | q
 for i in 1 2 3; do

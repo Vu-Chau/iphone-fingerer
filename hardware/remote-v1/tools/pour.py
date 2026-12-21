@@ -48,6 +48,14 @@ a.SetDoNotAllowZoneFills(False); a.SetDoNotAllowTracks(True); a.SetDoNotAllowVia
 a.SetDoNotAllowPads(False); a.SetDoNotAllowFootprints(False)
 set_outline(a, ((0, 0), (30, 0), (30, 4.4), (0, 4.4)))
 
+# battery glued flat to the back: no back-side parts across y 20.2 to 69.8 (cell up to 30 x 48 mm)
+c = zone('Battery zone')
+lb = pcbnew.LSET(); lb.AddLayer(pcbnew.B_Cu)
+c.SetLayerSet(lb); c.SetIsRuleArea(True)
+c.SetDoNotAllowZoneFills(False); c.SetDoNotAllowTracks(False); c.SetDoNotAllowVias(False)
+c.SetDoNotAllowPads(False); c.SetDoNotAllowFootprints(True)   # front parts' holes are flat, so pads are allowed
+set_outline(c, ((0, 20.2), (30, 20.2), (30, 69.8), (0, 69.8)))
+
 # filled by kicad-cli pcb drc --refill-zones --save-board (ZONE_FILLER crashes here in KiCad 10)
 pcbnew.SaveBoard(sys.argv[1], b)
 print('poured')

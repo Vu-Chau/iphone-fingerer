@@ -22,13 +22,16 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  # USB: ESD array on the right, next to the D+/D- run up the right edge; CC resistors on the left
  'U4': (24.5, 70, 0, 'top'), 'R1': (6, 69.5, 0, 'top'), 'R2': (6, 71.3, 0, 'top'),
  'J1': (15, 74.4, 0, 'top'),
- # back
- 'J3': (15, 22, 90, 'bottom'), 'SW4': (25, 67.4, 0, 'bottom'),
- 'U2': (7, 46.5, 0, 'bottom'), 'R3': (5, 51, 0, 'bottom'), 'C1': (3.8, 46.5, 90, 'bottom'),
- 'C2': (10.6, 43.8, 0, 'bottom'),
- 'Q1': (22, 46.5, 0, 'bottom'), 'D3': (24.8, 52, 90, 'bottom'), 'R5': (27.2, 52.5, 90, 'bottom'),
- 'R12': (9, 41, 0, 'bottom'), 'R13': (12, 41, 0, 'bottom'),
- 'J2': (15, 51.8, 180, 'bottom'),
+ # back: every part sits under the module (y 6 to 20) so the battery can lie flat and be glued
+ # across y 20.2 to 69.8 (keep-out rule area in pour.py). Only tented vias and traces are under the cell.
+ 'J3': (2.2, 12.6, 0, 'bottom'), 'J4': (5.6, 14.0, 90, 'bottom'),
+ 'C1': (7.6, 7.6, 90, 'bottom'), 'U2': (11, 7.6, 0, 'bottom'), 'R3': (14.4, 7.6, 90, 'bottom'),
+ 'C2': (16.8, 7.6, 90, 'bottom'),
+ 'J2': (15, 14.7, 180, 'bottom'),
+ 'Q1': (24.5, 8, 0, 'bottom'), 'R5': (24.6, 12.2, 90, 'bottom'), 'D3': (21.6, 12.6, 90, 'bottom'),
+ # keep the back's right strip free for the module's right-side escapes (USB pair, SWD, dial)
+ # dial pull-ups beside the dial and reset between A and B, on the front (reachable with the cell glued on)
+ 'R12': (21.4, 40.2, 0, 'top'), 'R13': (24.4, 40.2, 0, 'top'), 'SW4': (15, 57, 0, 'top'),
 }
 
 def main():

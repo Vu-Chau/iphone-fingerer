@@ -1,0 +1,12 @@
+(footprint "Battery_SolderPads_2x"
+	(version 20241229)
+	(generator "hand")
+	(layer "F.Cu")
+	(descr "Two flat SMD pads for soldering a LiPo cell's bare leads: pad 1 = +, pad 2 = -, 4.5 mm pitch")
+	(attr smd)
+	(fp_text reference "REF**" (at 0 -2.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+	(fp_text value "Battery_SolderPads_2x" (at 0 2.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+	(fp_rect (start -3.6 -1.4) (end 3.6 1.4) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))
+	(pad "1" smd roundrect (at -2.25 0) (size 2.2 2.2) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.15))
+	(pad "2" smd roundrect (at 2.25 0) (size 2.2 2.2) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.15))
+)

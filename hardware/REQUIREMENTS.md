@@ -51,7 +51,9 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 | D-pad | Five Omron B3U-1000P-size buttons (up, down, left, right, OK) in a ring. | U10. Small so the cross fits. Full-size buttons would add about 8 mm of length. |
 | A and B | Two full-size TS-1187A buttons below the D-pad, free for custom actions. | U11. |
 | LEDs | Red charge LED (CHG) and blue status LED (BLE). | |
-| Back | Reset button and an SMD 1.27 mm SWD header. | Rarely used, so kept off the front. |
+| Back | Flat for the glued battery (21 December 2026, the owner): no parts across board y 20.2 to 69.8. The charger, power path, battery plug J2, bare-lead pads J4 and flat SWD pads J3 sit under the module (y 6 to 20). The tallest is J2 (about 5.5 mm). The dial pull-ups R12/R13 and the reset button moved to the front. | The owner glues the cell flat to the back. The case can be about 4 mm thinner without the plug and header under the cell. |
+| Battery connection | JST-PH plug J2 and two flat solder pads J4 (+ and −) wired in parallel, both labelled. | The owner's spare 160 mAh cell has bare leads; a 500 mAh cell can still plug in. |
+| Firmware loading | J3 is five flat pads (VDD, SWDIO, SWDCLK, RESET, GND, 2.54 mm pitch) for pogo pins or a clip. Flash a USB bootloader once (for example Adafruit's nRF52 UF2 bootloader), then update over USB-C. Double-tap reset (front, between A and B) enters the bootloader. | No header under the cell; everyday updates need no programmer. |
 | Clock | No 32 kHz crystal: the nRF's internal RC is used. | Fewer parts. Add one if BLE timing proves poor. |
 
 ## Board
@@ -122,6 +124,15 @@ is now the rev 2 board; the rev 1 copies (`-fr`, `-hand`) are in git history.
 - **Footprints:** `tools/fpgen.py` draws the E73, the dial and the MSK13C02 from the
   JLCEDA/EasyEDA library pad data. `tools/symgen.py` writes their symbols to `remote-v1.kicad_sym`.
 
+### Rev 2 back side (21 December 2026)
+
+- Battery zone on the back: board y 20.2 to 69.8, full width (49.6 mm for a 48 mm cell), enforced
+  by the "Battery zone" rule area in `tools/pour.py`. Only traces, tented vias and silkscreen are there.
+- Under the module (back, y 6 to 20): SWD pads J3 at the left edge, bare-lead pads J4 (+ nearer the
+  cell), the charger row (C1, U2, R3, C2), plug J2 opening toward the cell, then Q1, D3, R5.
+- Front: R12/R13 left of the mode switch at y 40.2, reset SW4 between A and B at (15, 57).
+- `remote-v1.step` is the exported board for the case.
+
 ### Rev 2 design review (the owner asked, 21 December 2026)
 
 | Check | Finding | Action |
@@ -130,7 +141,7 @@ is now the rev 2 board; the rev 1 copies (`-fr`, `-hand`) are in git history.
 | Charger | MCP73831 input 4.7 µF (C1) and output 4.7 µF (C2), as its datasheet asks. | None. |
 | USB D+/D- | Full-speed USB (12 Mb/s). D+ 74.9 mm, D- 83.2 mm (8 mm apart, about 0.05 ns: under 0.1% of a bit). 90 Ω pairs are needed for high-speed USB; on a 1.6 mm two-layer board they would need about 1 mm wide traces. ESD array U4 sits at the connector. | None for this speed. A 4-layer board would be needed for true 90 Ω. |
 | Charger heat | At 150 mA the MCP73831 drops at most 5 V − 3.0 V = 2 V, so 0.3 W, falling to about 0.2 W for most of the charge. That warms a SOT-23-5 by roughly 45 to 70 °C, and the chip throttles its own current if it gets hot. Its ground pin joins the pour solid. | Keep R3 at 6.8 kΩ (do not raise the current). |
-| Battery safety | Use a cell with its own protection board (over-charge, over-discharge, short). The charger stops at 4.2 V. Generic JST-PH cells disagree on polarity, and a reversed plug would damage the charger. | Back silkscreen marks + and - at J2; check the cell's red wire goes to +. The case should keep about 1 mm and a Kapton or foam layer between the back-side parts and the pouch cell, so parts cannot press into it and the charger's warmth does not sit on it. |
+| Battery safety | Use a cell with its own protection board (over-charge, over-discharge, short). The charger stops at 4.2 V. Generic JST-PH cells disagree on polarity, and a reversed plug would damage the charger. | Silkscreen marks + at J2 pin 1 and + and − at J4; check the cell's red wire goes to +. The cell is glued over flat copper only, with a Kapton layer under it; the charger sits under the module, away from the cell. |
 
 ## Wheel height and button clearance (21 December 2026, settled by rev 2)
 
@@ -331,7 +342,7 @@ Things the case check found:
 
 - Check the E73-2G4M08S1C datasheet: DCCH inductor (see review), and whether XL1/XL2 carry a crystal.
 - Confirm the dial's height above the board and the copy's footprint against the Mitsumi one.
-- Check that the battery fits behind the board, away from the antenna. (The case puts it across board y 26 to 46.)
+- Flash the UF2 bootloader over J3 on the first board, then check USB updates and double-tap reset.
 - Case: print a test, check the fit, and confirm the dial height and knob thickness.
 - Case: consider moving J2 and J3 off the battery's footprint to make the case about 4 mm thinner.
 - Check the cell's plug polarity against the + mark before plugging it in.
