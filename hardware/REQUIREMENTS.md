@@ -121,13 +121,17 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
   module sits flat on the carrier, solder both sides, and trim the stubs flush on the back and on top of the
   module. The pins sit at y 46 to 74, below the cell, which ends by y 42. The module stays flat, so its height
   and the case are unchanged.
-- **JLCPCB assembly (22 December 2026):** The owner has JLCPCB assembly free, so JLCPCB solders the small top-side
-  parts: R12, R13, R20 to R23, R30, R31, D1, D2, Q1, SW1, SW2, SW4, SW6 to SW10 (19 parts, 8 types, all in
-  stock). Q1 moved from the back to the top at (3, 48.5), rotated 90, beside the power switch, so every
-  assembled part is on one side. The owner hand-solders the SuperMini, the dial ENC1, the slide switches SW5 and
-  SW11 (they hang over the edge), J2 on the back and the cell. `tools/jlc.py` writes `jlc-bom.csv` and
-  `jlc-cpl.csv`. It fits each part's rotation and centre to JLCPCB's own (LCSC/EasyEDA) footprint from
-  saved copies in `tools/easyeda/`, with the red LED's pad numbers swapped (its library numbers the anode 1).
+- **JLCPCB assembly (22 December 2026):** The owner has JLCPCB assembly free and few soldering tools, so JLCPCB
+  solders every top-side part: R12, R13, R20 to R23, R30, R31, D1, D2, Q1, SW1, SW2, SW4 to SW11 and the dial
+  ENC1 (22 parts, 10 types, all in JLCPCB's assembly library and in stock). This keeps the same dial and
+  slide switches, so feel and height are unchanged, instead of swapping to through-hole parts. Q1 moved from
+  the back to the top at (3, 48.5), rotated 90, beside the power switch, so every assembled part is on one
+  side. The owner hand-solders only the SuperMini (through-hole) and the battery wires on the J4 pads; J2 is
+  optional. `tools/jlc.py` writes `jlc-bom.csv` and `jlc-cpl.csv`. It fits each part's rotation and centre
+  to JLCPCB's own (LCSC/EasyEDA) footprint, holes included, from saved copies in `tools/easyeda/`. The red
+  LED's and the slide switch's library pin numbers are mapped to ours (the LED numbers its anode 1; the
+  switch numbers from the other end). If JLCPCB asks for edge rails because the dial and levers overhang,
+  accept them.
   Order with Economic PCBA, top side, tooling holes added by JLCPCB, and placement confirmation on.
   Pinout from nicekeyboards.com (nice!nano v2). The 18 × 33 mm outline and the pin rows' offset from the
   USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**
