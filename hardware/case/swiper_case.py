@@ -47,13 +47,14 @@ DEFAULTS = [
     ('lip_h', 1.6, 'Height of the joining lip on the bottom shell'),
     ('lip_t', 0.8, 'Thickness of the joining lip'),
     ('fit', 0.2, 'Clearance between lip and rebate (FDM: 0.2 per side)'),
-    ('snap', 0.3, 'Height of the snap bumps on the lip (0 for none)'),
+    ('snap', 0.4, 'Height of the snap bumps on the lip (0 for none)'),
     ('dial_x', 26.5, 'Thumb dial centre x (KiCad board mm)'),
     ('dial_y', 13.0, 'Thumb dial centre y (KiCad board mm)'),
     ('dial_d', 14.38, 'Thumb dial knob diameter (LCSC model)'),
     ('dial_h', 4.0, 'Top of the dial knob above the board (LCSC model: knob 1.7 to 4.0)'),
     ('dial_knob_t', 2.3, 'Knob rim thickness (LCSC model)'),
     ('dial_base_h', 1.7, 'Height of the dial base above the board (it reaches 0.35 mm past the edge)'),
+    ('dial_ledge', 1.3, 'Ledge under the dial overhang, height above the board'),
     ('dial_gap', 0.4, 'Air gap around the dial knob'),
     ('dial_tyre', 1.5, 'Rubber tyre on the dial rim, radial thickness (1.5 mm O-ring or TPU band; 0 for none)'),
     ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
@@ -78,7 +79,9 @@ DEFAULTS = [
     ('groove_y1', 33.5, 'Bottom end of the groove, just above the A button (KiCad y)'),
     ('cap_clr', 0.25, 'Gap around each button cap in its hole (FDM: 0.25 so caps slide freely)'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
-    ('flange', 0.5, 'Retaining flange around each cap, under the deck'),
+    ('flange', 0.4, 'Retaining flange around each cap, under the deck'),
+    ('rib_hang', 2.5, 'How far the stiffening ribs hang below the deck'),
+    ('flange_gap', 0.4, 'Gap between a cap flange and the deck underside, so deck sag cannot press a switch'),
     ('flange_t', 0.8, 'Flange thickness'),
     ('usb_w', 9.6, 'USB-C opening width'),
     ('usb_h', 3.8, 'USB-C opening height'),
@@ -88,12 +91,20 @@ DEFAULTS = [
     ('sw_len', 6.3, 'Lever slot length: 4 mm travel + 1.5 mm lever + 0.4 mm each side'),
     ('sw_h', 2.3, 'Lever slot height: 1.5 mm lever + 0.4 mm each side'),
     ('sw_z', 2.3, 'Lever centre height above the board'),
+    ('sw_body_h', 3.4, 'Switch body height; a boss holds it down 0.2 mm above'),
+    ('rib_out', 2.0, 'Guard ribs beside the power-switch lever: how far they stand out from the wall'),
+    ('usb_pk_w', 12.6, 'Pocket in the end face for the USB-C plug overmold: width'),
+    ('usb_pk_h', 7.0, 'USB-C plug pocket height (opens through the top edge)'),
+    ('usb_pk_r', 3.0, 'USB-C plug pocket corner radius'),
+    ('usb_wall', 0.3, 'Plastic left in front of the USB-C receptacle inside the pocket'),
     ('led_d', 1.6, 'Light hole over each LED'),
     ('reset_d', 1.6, 'Pin hole under the reset button'),
-    ('bat_w', 30.0, 'Battery pocket across the board: any cell up to 30 x 48 x 6.7 (403048, 503035, 402030, PiJuice 25x40x6.7)'),
-    ('bat_l', 48.0, 'Battery pocket along the board'),
+    ('bat_w', 30.0, 'Battery pocket across the board: any cell up to 30 x 40 x 6.7 (503035, 402030, PiJuice 25x40x6.7)'),
+    ('bat_l', 40.0, 'Battery pocket along the board (the cell must end by board y 42, for the antenna)'),
     ('bat_t', 6.7, 'Battery pocket depth (thickest candidate 6.7 mm; foam under and beside smaller cells)'),
-    ('bat_y', 2.0, 'Battery pocket top end (KiCad y). Back zone is y 1 to 50.5; J2 starts at 50.9. Cells are soldered to J4'),
+    ('bat_y', 1.0, 'Battery pocket top end (KiCad y); the pocket runs to y 41. Cells are soldered to J4'),
+    ('bat_stop_h', 4.0, 'Rib across the pocket floor at the cell end, so the cell cannot slide into J2'),
+    ('crush', 0.25, 'Crush ribs on the inner walls: how far they stand proud (board clearance is clr)'),
     ('bat_gap', 1.0, 'Gap between the tallest back-side part over the cell and the cell (add Kapton or foam)'),
     ('bat_swell', 0.3, 'Allowance for cell swelling'),
     ('j2_h', 5.5, 'JST-PH side-entry socket height under the board (no 3D model; JLCPCB lists 5.5)'),
@@ -276,8 +287,8 @@ def engravings(z0, hz):
            text_solid('B', P['b_x'], L - (P['ab_y'] + P['label_dy']), cap, z0, hz),
            bolt_solid(P['bolt_x'], L - P['bolt_y'], 3.4, z0, hz),
            # mode switch ends (WHL toward the dial, PAD toward the USB; the middle is ALL)
-           text_solid('WHL', 29.4, L - (P['sw_y'] - 5.0), P['label_sh'], z0, hz, 'r'),
-           text_solid('PAD', 29.4, L - (P['sw_y'] + 4.6), P['label_sh'], z0, hz, 'r'),
+           text_solid('WHL', 29.4, L - (P['sw_y'] - 6.0), P['label_sh'], z0, hz, 'r'),
+           text_solid('PAD', 29.4, L - (P['sw_y'] + 3.6), P['label_sh'], z0, hz, 'r'),
            # power switch: OFF at the USB end, ON otherwise
            text_solid('ON', 0.6, L - (P['pw_y'] - 5.0), P['label_sh'], z0, hz, 'l'),
            text_solid('OFF', 0.6, L - (P['pw_y'] + 5.0), P['label_sh'], z0, hz, 'l')]
@@ -316,9 +327,16 @@ def build():
     cavity.append(Part.makeBox(bw, P['bat_l'] + 1.2, fg - 0.01, V(W / 2 - bw / 2, by0, -fg)))
     # dial knob: this also opens the window in the right-hand wall
     dial_cut = cyl(rd, zd0, zd1, dc)
+    # ledge under the knob's overhang past the board edge (it supports the thumb side of the
+    # window and keeps the wall below the knob)
+    xl = W + P['clr'] + 0.3
+    zl = T + P['dial_ledge']
+    dial_cut = cyl(rd, zl, zd1, dc).fuse(
+        cyl(rd, zd0, zl + 0.01, dc).common(Part.makeBox(xl - (dc.x - rd - 1), 2 * rd + 2, zl - zd0 + 1,
+                                                        V(dc.x - rd - 1, dc.y - rd - 1, zd0 - 0.5)))).removeSplitter()
     cavity.append(dial_cut)
     # the dial's 1.7 mm base reaches past the board edge: a pocket in the wall for it
-    dial_base = Part.makeBox(P['clr'] + 0.7, 15.0, P['dial_base_h'] + 0.3, V(W - 0.1, dc.y - 7.5, T - 0.01))
+    dial_base = Part.makeBox(P['clr'] + 0.35, 15.0, P['dial_base_h'] + 0.5, V(W - 0.1, dc.y - 7.5, T - 0.21))
     cavity.append(dial_base)
     cavity = fuse_all(cavity)
     # the deck stays solid down to the board over the touch strip
@@ -358,6 +376,13 @@ def build():
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
              for x, y in [(2.5, 2.5), (27.5, 2.5), (1.2, 40), (28.8, 40), (1.2, 51.5), (28.8, 60), (2.5, 75.5), (27.5, 75.5)]]
     shell = shell.fuse(fuse_all(posts).cut(groove))
+    # ribs hanging under the deck cut its printed bridge from about 30 mm to under 20 mm, so it
+    # sags less over the SuperMini and the D-pad; they stop clear of the parts below
+    hang = []
+    for x, spans in ((4.6, ((44.0, 76.0),)), (25.4, ((22.0, 34.0), (44.0, 76.0)))):
+        for ky0, ky1 in spans:
+            hang.append(Part.makeBox(1.2, ky1 - ky0, P['rib_hang'] + 0.01, V(x - 0.6, L - ky1, zu - P['rib_hang'])))
+    shell = shell.fuse(fuse_all(hang))
     step('6. Eight posts that clamp the board from above', shell)
 
     # button holes, LED holes
@@ -372,23 +397,47 @@ def build():
     usb = Part.makeBox(P['usb_w'], o + 1.5, P['usb_h'], V(15.0 - P['usb_w'] / 2, -o - 1, uz - P['usb_h'] / 2))
     usb = usb.makeFillet(P['usb_h'] / 2 - 0.01, [e for e in usb.Edges if abs(e.tangentAt(e.FirstParameter).y) > 0.99])
     holes.append(usb)
-    # slots for the two side-slide switch levers (K3-1346S-L1): mode on the right wall,
+    # pocket in the outer face so the plug's overmold reaches full insertion; it leaves
+    # usb_wall of plastic in front of the receptacle and opens through the top edge
+    pd = o - P['clr'] - P['usb_wall']
+    pk = Part.makeBox(P['usb_pk_w'], pd + 1, zt + 1 - (uz - P['usb_pk_h'] / 2),
+                      V(15.0 - P['usb_pk_w'] / 2, -o - 1, uz - P['usb_pk_h'] / 2))
+    pk = pk.makeFillet(P['usb_pk_r'], [e for e in pk.Edges if abs(e.tangentAt(e.FirstParameter).y) > 0.99
+                                        and abs(e.Vertexes[0].Point.z - (uz - P['usb_pk_h'] / 2)) < 1e-6])
+    holes.append(pk)
+    # notches for the two side-slide switch levers (K3-1346S-L1): mode on the right wall,
     # power on the left wall; each lever sticks out past the wall, so no recess is needed
     def lever_slot(x0, ky):
         c = kp(0, ky)
-        return Part.makeBox(o + 2, P['sw_len'], P['sw_h'], V(x0, c.y - P['sw_len'] / 2, T + P['sw_z'] - P['sw_h'] / 2))
+        # open down to the split line, so the top shell drops on over the lever
+        return Part.makeBox(o + 2, P['sw_len'], P['sw_z'] + P['sw_h'] / 2 + 0.01, V(x0, c.y - P['sw_len'] / 2, T - 0.01))
     sw_slot = lever_slot(W - 0.5, P['sw_y'])
     pw_slot = lever_slot(-o - 1.5, P['pw_y'])
     holes += [sw_slot, pw_slot]
     # thumb recess on the right side around the dial window
     xo = W + o
     dx = xo - P['thumb_recess'] - dc.x
-    half = math.sqrt(max(rd * rd - dx * dx, 1.0)) + 2.5
-    holes.append(rbox(xo - P['thumb_recess'], dc.y - half, 5, 2 * half, 1.5, zd0 - 1.2, zd1 - zd0 + 2.4))
+    half = math.sqrt(max(rd * rd - dx * dx, 1.0))
+    zr0 = T + P['dial_ledge']
+    thumb_rec = rbox(xo - P['thumb_recess'], dc.y - half, 5, 2 * half, 1.5, zr0, zd1 + 1.2 - zr0)
+    holes.append(thumb_rec)
     # reset pin hole in the deck, over the front reset button
     holes.append(cyl(P['reset_d'] / 2, zu - 0.5, zt + 1, kp(P['reset_x'], P['reset_y'])))
 
     shell = shell.cut(fuse_all(holes))
+    # guard ribs either side of the power-switch lever, so it is not knocked on or off
+    ribs = []
+    for ky0, ky1 in ((57.6, 58.8), (65.2, 66.4)):
+        r = Part.makeBox(P['rib_out'] + 0.2, ky1 - ky0, P['sw_z'] + P['sw_h'] / 2 + 0.6,
+                         V(-o - P['rib_out'], L - ky1, T))
+        r = r.makeFillet(0.5, [e for e in r.Edges if abs(e.tangentAt(e.FirstParameter).z) > 0.99
+                               and e.Vertexes[0].Point.x < -o - P['rib_out'] + 0.01])
+        ribs.append(r)
+    # bosses that hold each switch body down, 0.2 mm above it
+    zb0 = T + P['sw_body_h'] + 0.2
+    for bx, ky in ((W - 3.0, P['sw_y']), (0.5, P['pw_y'])):
+        ribs.append(Part.makeBox(2.5, 8.0, zu - zb0 + 0.01, V(bx, L - ky - 4.0, zb0)))
+    shell = shell.fuse(fuse_all(ribs)).removeSplitter()
     step('7. Openings: buttons, LEDs, LED window, USB-C, dial window, mode switch, reset pin', shell)
 
     # ---- split into two shells -------------------------------------------------------
@@ -405,6 +454,17 @@ def build():
                 led.append(Part.makeBox(x1 - x0, y1 - y0, fg, kp(x0, y1, -fg)))
     led.append(Part.makeBox(14.0, 1.3, fg, kp(8.0, 1.0, -fg)))
     bot = bot.fuse(fuse_all(led).common(outline(P['clr'] + 0.01, -fg - 0.1, 0)))
+    # crush ribs on the bottom shell's inner walls locate the board without rattle; one stop at
+    # the antenna end takes the push of a USB plug
+    cr = P['crush']
+    crush = [Part.makeBox(cr + 0.1, 1.0, T, V(-P['clr'] - 0.1, L - ky - 0.5, 0)) for ky in (40.0, 72.0)]
+    crush += [Part.makeBox(cr + 0.1, 1.0, T, V(W + P['clr'] - cr, L - ky - 0.5, 0)) for ky in (40.0, 70.0)]
+    crush.append(Part.makeBox(1.0, cr + 0.1, T, V(19.5, L + P['clr'] - cr, 0)))
+    bot = bot.fuse(fuse_all(crush))
+    # a rib across the battery pocket floor stops the cell sliding into J2; gaps beside J2
+    # let the leads through to J4
+    bstop = Part.makeBox(10.0, 0.8, P['bat_stop_h'], V(10.0, L - (P['bat_y'] + P['bat_l']) - 1.4, -fg))
+    bot = bot.fuse(bstop.common(outline(P['clr'] + 0.01, -fg - 0.1, 0))).removeSplitter()
     step('8. Split at the board top into two shells, with ledges under the board', top, bot)
 
     # joining lip on the bottom shell, rebate in the top shell
@@ -415,28 +475,38 @@ def build():
     if P['snap'] > 0:
         r = 0.6
         x_out = -P['clr'] - P['lip_t']
-        for yy in (L * 0.25, L * 0.7):
-            for x in (x_out - P['snap'] + r, W - x_out + P['snap'] - r):
-                bumps.append(Part.makeCylinder(r, 6, V(x, yy - 3, T + P['lip_h'] / 2), V(0, 1, 0)))
-    cut_back = [usb, sw_slot, pw_slot, dial_cut, dial_base]  # keep the USB, switch and dial openings clear of the lip
+        # side bumps at KiCad y, clear of the groove, switch notches and dial recess
+        for x, kys in ((x_out - P['snap'] + r, (45.0, 72.0)), (W - x_out + P['snap'] - r, (40.0, 60.0))):
+            for ky in kys:
+                bumps.append(Part.makeCylinder(r, 6, V(x, L - ky - 3, T + P['lip_h'] / 2), V(0, 1, 0)))
+        # one on the antenna-end wall
+        ye = L - x_out + P['snap'] - r
+        bumps.append(Part.makeCylinder(r, 6, V(17.0, ye, T + P['lip_h'] / 2), V(1, 0, 0)))
+    cut_back = [usb, pk, sw_slot, pw_slot, dial_cut, dial_base, thumb_rec]  # keep the USB, switch and dial openings clear of the lip
     # no lip beside the touch strip: there the top shell is solid down to the board
     strip_zone = Part.makeBox(P['strip_x1'] + o + 2, gy1 - gy0 + 2, P['lip_h'] + 2, V(-o - 1, gy0 - 1, T - 0.5))
     cut_back.append(strip_zone)
-    lip = lip.cut(fuse_all(cut_back))
+    cb = fuse_all(cut_back)
+    for c in cut_back:  # one at a time: a single cut by the fused set misses some
+        lip = lip.cut(c)
     reb = reb.cut(strip_zone)
     if bumps:
-        b = fuse_all(bumps).cut(strip_zone).cut(outline(P['clr'] + P['lip_t'] - 0.01, T - 1, T + 5))
-        lip = lip.fuse(b)
-        reb = reb.fuse(b)
-    bot = bot.fuse(lip).removeSplitter()
+        b = fuse_all(bumps).cut(cb).cut(outline(P['clr'] + P['lip_t'] - 0.01, T - 1, T + 5))
+        if b.Solids:
+            lip = lip.fuse(b)
+            reb = reb.fuse(b)
+    lip_parts = [q for q in lip.Solids if q.Volume > 0.5]  # drop slivers left by the cut-backs
+    bot = bot.fuse(lip_parts).removeSplitter()
     top = top.cut(reb).removeSplitter()
+    # pry notch at the split on the USB end, clear of the plug pocket, to open the case
+    top = top.cut(Part.makeBox(3.0, 1.5, 0.6, V(24.0, -o - 0.5, T - 0.01)))
     step('9. Joining lip with snap bumps on the bottom, rebate in the top', top, bot)
 
     # ---- caps ----------------------------------------------------------------------
     caps = {}
     for c in CAPS:
         name, _, _, (sx, sy), sw_top, nub = c
-        zf1 = zu - 0.1
+        zf1 = zu - P['flange_gap']
         zf0 = zf1 - P['flange_t']
         cap = cap_outline(c, 0, zf0, zt + P['cap_proud'])
         try:
@@ -462,8 +532,8 @@ def ghosts():
     g['JST_PH'] = Part.makeBox(P['j2_x1'] - P['j2_x0'], P['j2_y1'] - P['j2_y0'], P['j2_h'],
                                kp(P['j2_x0'], P['j2_y1'], -P['j2_h']))
     ztop = -(back_depth() + P['bat_gap'])
-    cells = {'Cell_403048': (30, 48, 4), 'Cell_503035': (30, 35, 5), 'Cell_402030': (20, 30, 4)}
-    pick = os.environ.get('SWIPER_CELL', 'Cell_403048')
+    cells = {'Cell_503035': (30, 35, 5), 'Cell_402030': (20, 30, 4), 'Cell_PiJuice': (25, 40, 6.7)}
+    pick = os.environ.get('SWIPER_CELL', 'Cell_503035')
     w, l, t = cells[pick]
     g[pick] = Part.makeBox(w, l, t, kp(P['pcb_w'] / 2 - w / 2, P['bat_y'] + l, ztop - t))
     return g
@@ -609,7 +679,7 @@ def main():
         g_case.addObject(g_caps)
     put(doc, 'TopShell', r['top'], 'Top shell', g_case, (0.18, 0.2, 0.24), 0)
     put(doc, 'BottomShell', r['bot'], 'Bottom shell', g_case, (0.18, 0.2, 0.24), 0)
-    for old in ('Wheel', 'Ghost_Encoder_PEC11R', 'Ghost_Battery_LJ402030'):
+    for old in ('Wheel', 'Ghost_Encoder_PEC11R', 'Ghost_Battery_LJ402030', 'Ghost_Cell_403048'):
         if doc.getObject(old):
             doc.removeObject(old)
     for k, s in r['caps'].items():
