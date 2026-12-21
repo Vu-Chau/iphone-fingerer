@@ -20,6 +20,7 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 | U1 | Keep the cost down. | Owner, 21 Dec |
 | U2 | Rechargeable battery, charged over USB-C. | Owner, 21 Dec |
 | U3 | Low power: ideally about a year per charge. A bigger battery is acceptable. | Owner, 21 Dec |
+| U4 | Buy every part from LCSC where possible; otherwise from the cheapest source. | Owner, 21 Dec |
 | U4 | A smooth scroll wheel with no clicks, like a small mouse wheel. | Owner, 21 Dec |
 | U5 | Small and light enough to hold comfortably while lying in bed. | Owner, 21 Dec |
 | U6 | Both a touch strip and the wheel. | Owner, 21 Dec |
@@ -151,6 +152,36 @@ The owner wants a smooth, rubber-tyred wheel and asked about option B and a 500 
   (polarity checked against the cell before plugging in) and R3 changed to 2.2 kΩ. It is 2.7 mm
   thicker than the 160 mAh cell, so the case grows by that much.
 - **Recommendation:** B with the 500 mAh cell, pending the owner's confirmation.
+
+### Main chip options (checked at JLCPCB/LCSC, 21 December 2026)
+
+| Option | Where | Price each (1 pc) | Stock | Trade-offs |
+|---|---|---|---|---|
+| Raytac MDBT50Q-1MV2 (current) | LCSC "other suppliers" (3 to 5 days) or JLCPCB pre-order (about 8 days) | about US$17 to 21 | 0 in LCSC's own stock; 360 at other suppliers | No redraw |
+| **Ebyte E73-2G4M08S1C**, nRF52840, PCB antenna, 18 × 13 mm | LCSC/JLCPCB C356849 | US$7.75 | 258 | Same chip, keeps native USB; new footprint and re-route |
+| Ebyte E73-2G4M08S1CX, as above with an IPEX antenna socket | C2764963 | US$6.34 | 434 | Needs a separate antenna and cable; poor fit for a small remote |
+| Ebyte E73-2G4M04S1B, nRF52832, 28.7 × 17.5 mm | C411306 | US$6.74 | 286 | No USB, so firmware updates only over SWD or Bluetooth; larger and not cheaper |
+| Bare nRF52840-QIAA (aQFN-73, 7 × 7 mm) | C190794 | US$6.66 | 35,072 | Plus crystals, RF matching and an antenna to design and tune; no module certification; very fine-pitch package |
+| Bare nRF52833-QDAA (QFN-40) | C2895249 | US$6.34 | 16,259 | Same RF work as above; keeps USB, less memory |
+| Bare nRF52832-QFAA (QFN-48) | C77540 | US$5.07 | 11,360 | Same RF work, and no USB |
+| Holyiot, Minew, Fanstel nRF52840 modules | not stocked at LCSC/JLCPCB (Minew MS88SF3 C20416747 shows 0) | n/a | 0 | n/a |
+
+Recommendation: the Ebyte E73-2G4M08S1C. It is the cheapest in-stock nRF52840 module, about
+US$10 cheaper than the Raytac, and a bare chip saves under US$1 while adding RF design work.
+Its datasheet must be checked during the redraw for the battery (high-voltage) input and USB pins.
+
+### Wheel and battery sourcing
+
+- LCSC sells no LiPo cells (its rechargeable battery category holds only large lead-acid packs),
+  no magnets and no O-rings. These come from elsewhere, at the cheapest source.
+- **Battery:** a generic 503035 cell (5 × 30 × 35 mm, about 500 mAh) with a protection board and
+  a 2-pin JST-PH lead. It matches the 30 mm board width, keeps the 2-pin connector and is thinner
+  than the 6.7 mm Core Electronics cell. Retail listings run from about €3.40 (Laskakit,
+  excluding VAT) upward; marketplace listings are often cheaper. A 403040 (4 × 30 × 40 mm, about
+  500 mAh) is thinner still if the case length allows. Check the plug polarity on arrival.
+- **Wheel parts:** a 6 × 2 mm diametrically magnetised NdFeB disc, a small silicone or
+  nitrile O-ring for the tyre, and a 2 mm steel pin, from a marketplace seller. The wheel hub
+  is 3D printed.
 
 ## Manufacturing at JLCPCB
 
