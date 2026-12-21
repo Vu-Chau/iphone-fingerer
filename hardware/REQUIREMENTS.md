@@ -183,6 +183,32 @@ Its datasheet must be checked during the redraw for the battery (high-voltage) i
   nitrile O-ring for the tyre, and a 2 mm steel pin, from a marketplace seller. The wheel hub
   is 3D printed.
 
+### First prototype budget (A$50, landed, 21 December 2026)
+
+The owner's budget for the first prototype is about A$50 including all shipping. Prices are from the
+sellers' pages on 21 December 2026. USD is converted at a rough A$1 = US$0.65. Shipping figures
+marked "est." must be confirmed at checkout.
+
+| Item | Seller | Cost (A$) |
+|---|---|---|
+| 5 bare PCBs, 2-layer, 30 × 78 mm | JLCPCB | about 3 |
+| PCB shipping, Global Standard Direct | JLCPCB | about 3 to 5 (est., from a 2024 Australian example) |
+| Parts for one board: E73 (US$7.75), TMAG5273 (US$3.34), the rest about US$4.50 | LCSC | about 24 |
+| LCSC shipping | LCSC | about 10 to 15 (est.) |
+| Wheel magnet: AS5600 module that comes with a diametric magnet | eBay AU, auscomtech (ships from Australia) | 6.40, free delivery |
+| O-ring tyre and pin (an M2 screw can be the pin) | Bunnings, or one the owner already has | 0 to about 10 (est.) |
+| **Subtotal** | | **about 47 to 63** |
+| 500 mAh battery, 403048 (4 × 30 × 48 mm), 2-pin JST-PH | eBay AU | 12.55, free delivery |
+| **With the 500 mAh battery** | | **about 60 to 76** |
+
+How it fits A$50:
+
+- Hand-solder the first board. JLCPCB assembly adds a setup fee and a per-part fee for each
+  Extended part (about a dozen here), which alone would pass the budget.
+- Prototype with the owner's spare 160 mAh cell first, and buy the 500 mAh cell after the board works.
+- Use an O-ring and M2 screw the owner already has, or a cheap pack from Bunnings.
+- With those, the order lands at about A$47 to 53, depending on LCSC's shipping.
+
 ## Manufacturing at JLCPCB
 
 The board is checked against JLCPCB's limits for a 2-layer, 1 oz board at standard price
