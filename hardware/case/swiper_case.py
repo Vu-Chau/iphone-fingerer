@@ -67,6 +67,13 @@ DEFAULTS = [
     ('strip_end_t', 1.0, 'Wall closing the bottom end of the groove'),
     ('mark_w', 0.6, 'Width of the engraved border around the touch area'),
     ('mark_d', 0.2, 'Depth of the engraved border (leaves 0.6 mm over the pads)'),
+    ('label_h', 3.0, 'Cap height of the engraved labels'),
+    ('label_d', 0.4, 'Depth of the engraved labels and icons'),
+    ('label_dy', 6.0, 'Labels sit this far below the A and B button centres'),
+    ('a_x', 8.0, 'A button centre x (KiCad)'),
+    ('b_x', 22.0, 'B button centre x (KiCad)'),
+    ('bolt_x', 15.0, 'Charge icon centre x (KiCad), by the USB-C end'),
+    ('bolt_y', 75.0, 'Charge icon centre y (KiCad)'),
     ('groove_y1', 33.5, 'Bottom end of the groove, just above the A button (KiCad y)'),
     ('cap_clr', 0.25, 'Gap around each button cap in its hole (FDM: 0.25 so caps slide freely)'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
@@ -223,6 +230,50 @@ def back_depth():
     return d
 
 
+FONT = r'C:/Windows/Fonts/arialbd.ttf'
+
+
+def text_solid(txt, cx, cy, cap, z0, hz):
+    """Engraving solid for txt, centred on (cx, cy) in case coordinates, cap height cap."""
+    size = cap / 0.716  # Arial cap height is about 0.716 of the em
+    wires = Part.makeWireString(txt, FONT, size)
+    faces = []
+    for ch in wires:
+        ws = sorted(ch, key=lambda w: -abs(Part.Face(w).Area))
+        done = []
+        for w in ws:
+            f = Part.Face(w)
+            inner = [d for d in done if d.common(f).Area > 1e-6]
+            if inner:  # a hole (e.g. the inside of A or B)
+                o = inner[0]
+                done.remove(o)
+                done.append(o.cut(f))
+            else:
+                done.append(f)
+        faces += done
+    sh = Part.makeCompound(faces)
+    bb = sh.BoundBox
+    sh.translate(V(cx - (bb.XMin + bb.XMax) / 2, cy - (bb.YMin + bb.YMax) / 2, z0))
+    return fuse_all([f.extrude(V(0, 0, hz)) for f in sh.Faces])
+
+
+def bolt_solid(cx, cy, h, z0, hz):
+    """Charge (lightning bolt) icon, h tall, centred on (cx, cy)."""
+    k = h / 3.4
+    pts = [(0.5, 1.7), (-1.0, -0.15), (-0.05, -0.15), (-0.5, -1.7), (1.0, 0.25), (0.05, 0.25), (0.5, 1.7)]
+    w = Part.makePolygon([V(cx + x * k, cy + y * k, z0) for x, y in pts])
+    return Part.Face(w).extrude(V(0, 0, hz))
+
+
+def engravings(z0, hz):
+    L = P['pcb_l']
+    cap = P['label_h']
+    out = [text_solid('A', P['a_x'], L - (P['ab_y'] + P['label_dy']), cap, z0, hz),
+           text_solid('B', P['b_x'], L - (P['ab_y'] + P['label_dy']), cap, z0, hz),
+           bolt_solid(P['bolt_x'], L - P['bolt_y'], 3.4, z0, hz)]
+    return fuse_all(out)
+
+
 def build():
     make_caps()
     T = P['pcb_t']
@@ -287,6 +338,10 @@ def build():
     mark = rbox(mx0, L - my1, mx1 - mx0, my1 - my0, 1.0, zs - P['mark_d'], P['mark_d'] + 0.5).cut(
         rbox(mx0 + mw, L - my1 + mw, mx1 - mx0 - 2 * mw, my1 - my0 - 2 * mw, 0.4, zs - 1, 2))
     shell = shell.cut(mark)
+    # engraved labels on the top: A and B under their buttons, a charge bolt by the USB-C end
+    labels = engravings(zt - P['label_d'], P['label_d'] + 1)
+    if labels:
+        shell = shell.cut(labels)
     step('5. Touch-strip groove: 0.8 mm over the pads, straight walls, open at the left edge and the top', shell)
 
     # posts that clamp the board from above
