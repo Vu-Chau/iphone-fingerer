@@ -50,9 +50,9 @@ DEFAULTS = [
     ('snap', 0.3, 'Height of the snap bumps on the lip (0 for none)'),
     ('dial_x', 26.0, 'Thumb dial centre x (KiCad board mm)'),
     ('dial_y', 13.0, 'Thumb dial centre y (KiCad board mm)'),
-    ('dial_d', 14.4, 'Thumb dial knob diameter'),
-    ('dial_h', 4.0, 'Top of the dial knob above the board (Mitsumi: about 4 mm, to be confirmed)'),
-    ('dial_knob_t', 2.0, 'Knob rim thickness (unknown, so the window allows for it)'),
+    ('dial_d', 14.38, 'Thumb dial knob diameter (LCSC model)'),
+    ('dial_h', 4.0, 'Top of the dial knob above the board (LCSC model: knob 1.7 to 4.0)'),
+    ('dial_knob_t', 2.3, 'Knob rim thickness (LCSC model)'),
     ('dial_gap', 0.4, 'Air gap around the dial knob'),
     ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
     ('strip_x1', 6.2, 'Right edge of the touch-strip shelf (KiCad x)'),
@@ -365,12 +365,7 @@ def ghosts():
     """Stand-ins for parts whose 3D models KiCad does not ship, plus the battery."""
     T = P['pcb_t']
     g = {}
-    dc = kp(P['dial_x'], P['dial_y'])
-    knob_t = min(P['dial_knob_t'], P['dial_h'] - 0.5)
-    dial = Part.makeBox(26.0 - 17.4, 10.4, P['dial_h'] - knob_t, kp(17.4, P['dial_y'] + 5.2, T))
-    g['Dial_SIQ02FVS3'] = dial.fuse(cyl(P['dial_d'] / 2, T + P['dial_h'] - knob_t, T + P['dial_h'], dc))
-    sm = Part.makeBox(P['sm_x1'] - P['sm_x0'], P['pcb_l'] - P['sm_y0'], 1.2, kp(P['sm_x0'], P['pcb_l'], T))
-    g['SuperMini'] = sm.fuse(Part.makeBox(8.94, 7.35, P['sm_h'] - 1.2, kp(15.0 - 4.47, P['pcb_l'], T + 1.2)))
+    # the dial, switch and SuperMini are in the board's STEP now
     for x in (8.0, 22.0):
         g['TS1187A_%d' % x] = Part.makeBox(5.1, 5.1, 1.5, kp(x - 2.55, P['ab_y'] + 2.55, T))
     g['JST_PH'] = Part.makeBox(P['j2_x1'] - P['j2_x0'], P['j2_y1'] - P['j2_y0'], P['j2_h'],

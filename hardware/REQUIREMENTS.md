@@ -307,12 +307,12 @@ SuperMini (commit 93c4428).
 |---|---|---|
 | Tool | FreeCAD 26.3 with the KiCad StepUp workbench, driven by a Python script (`case/swiper_case.py`) | Free, parametric, industrial-style CAD that the owner can open and edit, and it reads KiCad's STEP directly. Chosen over CadQuery for the live, clickable model. |
 | Source of sizes | Every dimension is a named cell in the `Params` sheet of `case/swiper-case.FCStd`. Change a cell, run the script, and the whole case rebuilds. | Easy to adjust after a test print. |
-| Board reference | `remote-v1.kicad_pcb` exported by `kicad-cli pcb export step --user-origin 133.5x144mm` to `case/board/remote-v2.step` (origin at the board's bottom-left corner). The SuperMini, dial, A/B buttons and JST socket have no 3D models, so the case uses stand-in blocks for them. | The case is checked against the real parts. |
+| Board reference | `remote-v1.kicad_pcb` exported by `kicad-cli pcb export step --user-origin 133.5x144mm` to `case/board/remote-v2.step` (origin at the board's bottom-left corner). Since commit 5577edb it includes the dial (LCSC's model), the MSK13C02 and a SuperMini stand-in; only the A/B buttons and the JST socket still use the case's own stand-in blocks. | The case is checked against the real parts. |
 | Size | 34.2 × 82.2 × 17.7 mm. Outer corners 4 mm radius. | Board 30 × 78 mm, 0.3 mm gap, 1.8 mm walls. The 6.7 mm battery pocket and the 4.9 mm deck height set the depth. The corners are tighter than the board's 6 mm so a square 30 mm cell fits at the antenna end. |
 | Split | Two shells meeting at the board's top surface. The bottom shell has a 1.6 mm lip with snap bumps; the top shell has a matching rebate. No screws. | The board has no mounting holes. It is clamped between eight posts in the top shell and ledges in the bottom shell. |
 | Deck | Underside 4.9 mm above the carrier, 1.6 mm thick. | Clears the SuperMini (4.5 mm with its USB-C) and the dial (about 4.0 mm, to confirm). |
 | SuperMini | USB-C opening (9.6 × 3.8 mm) in the bottom end wall at x 15, centred 2.85 mm above the carrier. A thin window (0.6 mm of plastic, 12 × 14 mm, board y 58 to 72) in the top over the module, so its own charge and user LEDs glow through. | The module's USB-C is flush with the board's bottom edge. The LED positions on the module are not known, so the window is large and adjustable (`win_y0`, `win_y1`). |
-| Dial | Window in the right wall around the SIQ-02FVS3 knob (14.4 mm, centre (26, 13)), 1.0 to 4.4 mm above the board, in a 1.5 mm thumb recess. The knob stands 1.1 mm proud of the side wall, 2.6 mm proud of the recess. | Level with the deck. The window is tall because the knob's thickness is not known yet. |
+| Dial | Window in the right wall around the SIQ-02FVS3 knob (14.38 mm, 2.3 mm thick, 1.7 to 4.0 mm above the board, centre (26, 13)), open from 0.7 to 4.4 mm, in a 1.5 mm thumb recess. The knob stands 1.1 mm proud of the side wall, 2.6 mm proud of the recess. | Level with the deck. Sizes from LCSC's 3D model. |
 | Touch strip | Lowered shelf at the left edge, board y 4 to 26.2, with 0.8 mm of plastic over the pads and touching the board. | Any air gap weakens the touch signal. The shelf doubles as a thumb guide. |
 | Buttons | Seven printed caps with flanges under the deck: the D-pad around (15, 29), A at (8, 39) and B at (22, 39). They stand 1.2 mm above the deck. | The B3U and TS-1187A switches sit too low to reach through the deck. |
 | Reset | 1.6 mm pin hole in the deck over the reset button at (15, 39.6), for the double-tap bootloader reset. | A hole avoids accidental resets; a nub between A and B would be pressed by mistake. |
@@ -332,8 +332,9 @@ Files: `case/swiper_case.py` (the model), `case/swiper-case.FCStd` (open in Free
 `case/render_views.py` (saves the renders from the open FreeCAD window). The script reports any
 board part that touches the case; rev 2 has none.
 
-Things the case check found: nothing on the rev 3 board touches the case. Check the stand-in
-sizes (SuperMini, dial, A/B buttons, JST socket) with calipers before printing.
+Things the case check found: nothing on the rev 3 board touches the case, checked against the
+full 3D models of commit 5577edb. The SuperMini's model is still an estimate; measure it before
+printing.
 
 ## Firmware notes
 
