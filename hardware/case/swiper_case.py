@@ -54,6 +54,7 @@ DEFAULTS = [
     ('dial_h', 4.0, 'Top of the dial knob above the board (LCSC model: knob 1.7 to 4.0)'),
     ('dial_knob_t', 2.3, 'Knob rim thickness (LCSC model)'),
     ('dial_gap', 0.4, 'Air gap around the dial knob'),
+    ('dial_tyre', 1.0, 'Rubber tyre on the dial rim, radial thickness (1 mm O-ring or TPU band; 0 for none)'),
     ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
     ('strip_x1', 6.2, 'Right edge of the touch-strip shelf (KiCad x)'),
     ('strip_y0', 4.0, 'Top end of the touch-strip shelf (KiCad y)'),
@@ -234,7 +235,7 @@ def build():
     zu = T + P['deck_gap']                         # underside of the deck
     zt = zu + P['deck_t']                          # top of the deck
     dc = kp(P['dial_x'], P['dial_y'])              # dial axis
-    rd = P['dial_d'] / 2 + P['dial_gap']
+    rd = P['dial_d'] / 2 + P['dial_tyre'] + P['dial_gap']
     zd1 = T + P['dial_h'] + P['dial_gap']          # window top
     zd0 = max(T + 0.2, zd1 - P['dial_knob_t'] - 2 * P['dial_gap'] - 0.6)  # window bottom
     z_top = zt
@@ -583,9 +584,10 @@ def main():
     print('BATTERY y %.1f to %.1f, cell soldered to J4' % (P['bat_y'], end))
     print('BATTERY pocket top %.1f mm below the board (deepest part over it %.1f mm), floor at %.1f mm'
           % (-i['zbt'], back_depth(), -i['fg']))
-    stick = i['dc'][0] + P['dial_d'] / 2 - (P['pcb_w'] + P['clr'] + P['wall'])
-    print('DIAL sticks out %.2f mm past the side wall, %.2f mm from the thumb recess; window z %.1f to %.1f above the board'
-          % (stick, stick + P['thumb_recess'], i['zd'][0] - P['pcb_t'], i['zd'][1] - P['pcb_t']))
+    stick = i['dc'][0] + P['dial_d'] / 2 + P['dial_tyre'] - (P['pcb_w'] + P['clr'] + P['wall'])
+    print('DIAL with a %.1f mm tyre sticks out %.2f mm past the side wall, %.2f mm from the thumb recess; '
+          'window z %.1f to %.1f above the board'
+          % (P['dial_tyre'], stick, stick + P['thumb_recess'], i['zd'][0] - P['pcb_t'], i['zd'][1] - P['pcb_t']))
     for k, s in out.items():
         print('PART %-14s %6.2f cm3, valid=%s, solids=%d' % (k, s.Volume / 1000, s.isValid(), len(s.Solids)))
     shapes = {'top': r['top'], 'bottom': r['bot']}
