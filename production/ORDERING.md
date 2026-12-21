@@ -84,7 +84,10 @@ keeps the antenna clear:
 
 ## 5. Case
 
-Print the files in `case/` on the Bambu. The case thread keeps them in step with this board.
+Open `case/swiper-case-plate.3mf` in Bambu Studio and print it. It holds the top and bottom shells and the
+seven button caps, laid out on one plate. `case/PRINT.md` has the settings, and the separate STLs are there too.
+The case matches the final board: open notches for both switch levers, guard ribs around the power switch,
+a pocket for the USB-C plug, and a 30 × 40 mm battery pocket that stops short of the antenna.
 
 ## First build: checks
 
