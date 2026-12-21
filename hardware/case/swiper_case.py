@@ -68,6 +68,7 @@ DEFAULTS = [
     ('mark_w', 0.6, 'Width of the engraved border around the touch area'),
     ('mark_d', 0.2, 'Depth of the engraved border (leaves 0.6 mm over the pads)'),
     ('label_h', 3.0, 'Cap height of the engraved labels'),
+    ('label_sh', 2.2, 'Cap height of the switch labels (WHL/PAD, ON/OFF), which sit by the edges'),
     ('label_d', 0.4, 'Depth of the engraved labels and icons'),
     ('label_dy', 6.0, 'Labels sit this far below the A and B button centres'),
     ('a_x', 8.0, 'A button centre x (KiCad)'),
@@ -82,10 +83,11 @@ DEFAULTS = [
     ('usb_w', 9.6, 'USB-C opening width'),
     ('usb_h', 3.8, 'USB-C opening height'),
     ('usb_z', 2.85, 'USB-C centre above the carrier top (SuperMini PCB 1.2 + half the 3.3 shell)'),
-    ('sw_y', 29.0, 'Mode switch slot centre (KiCad y), MSK13C02 body y 24 to 34'),
-    ('sw_len', 10.0, 'Mode switch slot length (lever travel plus margin)'),
-    ('sw_recess', 1.2, 'Depth of the recess around the switch slot, so a nail reaches the lever'),
-    ('sw_h', 2.4, 'Mode switch slot height'),
+    ('sw_y', 29.3, 'Mode switch SW5 lever centre (KiCad y), right edge; lever travels y 27.3 to 31.3'),
+    ('pw_y', 62.0, 'Power switch SW11 lever centre (KiCad y), left edge; lever travels y 60 to 64, OFF at 64'),
+    ('sw_len', 6.3, 'Lever slot length: 4 mm travel + 1.5 mm lever + 0.4 mm each side'),
+    ('sw_h', 2.3, 'Lever slot height: 1.5 mm lever + 0.4 mm each side'),
+    ('sw_z', 2.3, 'Lever centre height above the board'),
     ('led_d', 1.6, 'Light hole over each LED'),
     ('reset_d', 1.6, 'Pin hole under the reset button'),
     ('bat_w', 30.0, 'Battery pocket across the board: any cell up to 30 x 48 x 6.7 (403048, 503035, 402030, PiJuice 25x40x6.7)'),
@@ -233,8 +235,9 @@ def back_depth():
 FONT = r'C:/Windows/Fonts/arialbd.ttf'
 
 
-def text_solid(txt, cx, cy, cap, z0, hz):
-    """Engraving solid for txt, centred on (cx, cy) in case coordinates, cap height cap."""
+def text_solid(txt, cx, cy, cap, z0, hz, align='c'):
+    """Engraving solid for txt at (cx, cy) in case coordinates, cap height cap; align
+    'c' centres it on cx, 'l' starts it at cx, 'r' ends it at cx."""
     size = cap / 0.716  # Arial cap height is about 0.716 of the em
     wires = Part.makeWireString(txt, FONT, size)
     faces = []
@@ -253,7 +256,8 @@ def text_solid(txt, cx, cy, cap, z0, hz):
         faces += done
     sh = Part.makeCompound(faces)
     bb = sh.BoundBox
-    sh.translate(V(cx - (bb.XMin + bb.XMax) / 2, cy - (bb.YMin + bb.YMax) / 2, z0))
+    x = {'c': cx - (bb.XMin + bb.XMax) / 2, 'l': cx - bb.XMin, 'r': cx - bb.XMax}[align]
+    sh.translate(V(x, cy - (bb.YMin + bb.YMax) / 2, z0))
     return fuse_all([f.extrude(V(0, 0, hz)) for f in sh.Faces])
 
 
@@ -270,7 +274,13 @@ def engravings(z0, hz):
     cap = P['label_h']
     out = [text_solid('A', P['a_x'], L - (P['ab_y'] + P['label_dy']), cap, z0, hz),
            text_solid('B', P['b_x'], L - (P['ab_y'] + P['label_dy']), cap, z0, hz),
-           bolt_solid(P['bolt_x'], L - P['bolt_y'], 3.4, z0, hz)]
+           bolt_solid(P['bolt_x'], L - P['bolt_y'], 3.4, z0, hz),
+           # mode switch ends (WHL toward the dial, PAD toward the USB; the middle is ALL)
+           text_solid('WHL', 29.4, L - (P['sw_y'] - 5.0), P['label_sh'], z0, hz, 'r'),
+           text_solid('PAD', 29.4, L - (P['sw_y'] + 4.6), P['label_sh'], z0, hz, 'r'),
+           # power switch: OFF at the USB end, ON otherwise
+           text_solid('ON', 0.6, L - (P['pw_y'] - 5.0), P['label_sh'], z0, hz, 'l'),
+           text_solid('OFF', 0.6, L - (P['pw_y'] + 5.0), P['label_sh'], z0, hz, 'l')]
     return fuse_all(out)
 
 
@@ -346,7 +356,7 @@ def build():
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
-             for x, y in [(2.5, 2.5), (27.5, 2.5), (1.2, 40), (28.8, 40), (1.2, 60), (28.8, 60), (2.5, 75.5), (27.5, 75.5)]]
+             for x, y in [(2.5, 2.5), (27.5, 2.5), (1.2, 40), (28.8, 40), (1.2, 51.5), (28.8, 60), (2.5, 75.5), (27.5, 75.5)]]
     shell = shell.fuse(fuse_all(posts).cut(groove))
     step('6. Eight posts that clamp the board from above', shell)
 
@@ -362,12 +372,14 @@ def build():
     usb = Part.makeBox(P['usb_w'], o + 1.5, P['usb_h'], V(15.0 - P['usb_w'] / 2, -o - 1, uz - P['usb_h'] / 2))
     usb = usb.makeFillet(P['usb_h'] / 2 - 0.01, [e for e in usb.Edges if abs(e.tangentAt(e.FirstParameter).y) > 0.99])
     holes.append(usb)
-    # mode switch slot, with a shallow thumb recess around it
-    sc = kp(W, P['sw_y'])
-    sw_slot = Part.makeBox(o + 2, P['sw_len'], P['sw_h'], V(W - 0.5, sc.y - P['sw_len'] / 2, T + 0.2))
-    holes.append(sw_slot)
-    rec = rbox(W + o - P['sw_recess'], sc.y - P['sw_len'] / 2 - 2, 3, P['sw_len'] + 4, 1.5, T - 1.0, P['sw_h'] + 2.4)
-    holes.append(rec)
+    # slots for the two side-slide switch levers (K3-1346S-L1): mode on the right wall,
+    # power on the left wall; each lever sticks out past the wall, so no recess is needed
+    def lever_slot(x0, ky):
+        c = kp(0, ky)
+        return Part.makeBox(o + 2, P['sw_len'], P['sw_h'], V(x0, c.y - P['sw_len'] / 2, T + P['sw_z'] - P['sw_h'] / 2))
+    sw_slot = lever_slot(W - 0.5, P['sw_y'])
+    pw_slot = lever_slot(-o - 1.5, P['pw_y'])
+    holes += [sw_slot, pw_slot]
     # thumb recess on the right side around the dial window
     xo = W + o
     dx = xo - P['thumb_recess'] - dc.x
@@ -406,7 +418,7 @@ def build():
         for yy in (L * 0.25, L * 0.7):
             for x in (x_out - P['snap'] + r, W - x_out + P['snap'] - r):
                 bumps.append(Part.makeCylinder(r, 6, V(x, yy - 3, T + P['lip_h'] / 2), V(0, 1, 0)))
-    cut_back = [usb, sw_slot, dial_cut, dial_base]  # keep the USB, switch and dial openings clear of the lip
+    cut_back = [usb, sw_slot, pw_slot, dial_cut, dial_base]  # keep the USB, switch and dial openings clear of the lip
     # no lip beside the touch strip: there the top shell is solid down to the board
     strip_zone = Part.makeBox(P['strip_x1'] + o + 2, gy1 - gy0 + 2, P['lip_h'] + 2, V(-o - 1, gy0 - 1, T - 0.5))
     cut_back.append(strip_zone)
