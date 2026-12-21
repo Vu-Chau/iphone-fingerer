@@ -5,176 +5,60 @@
  "drawnBy": "the owner",
  "parts": [
   {
-   "ref": "J1",
-   "symbol": "Connector:USB_C_Receptacle_USB2.0_16P",
-   "comment": "USB-C",
-   "block": "usb",
-   "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
-  },
-  {
-   "ref": "U4",
-   "symbol": "Power_Protection:USBLC6-2SC6",
-   "comment": "USBLC6-2SC6",
-   "block": "usb"
-  },
-  {
-   "ref": "R1",
-   "symbol": "Device:R",
-   "comment": "5.1k",
-   "block": "usb",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
-  },
-  {
-   "ref": "R2",
-   "symbol": "Device:R",
-   "comment": "5.1k",
-   "block": "usb",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
-  },
-  {
-   "ref": "U2",
-   "symbol": "Battery_Management:MCP73831-2-OT",
-   "comment": "MCP73831",
-   "block": "charger"
-  },
-  {
-   "ref": "R3",
-   "symbol": "Device:R",
-   "comment": "6.8k (~150mA)",
-   "block": "charger",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
-  },
-  {
-   "ref": "R4",
-   "symbol": "Device:R",
-   "comment": "1k",
-   "block": "charger",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
-  },
-  {
-   "ref": "D2",
-   "symbol": "Device:LED",
-   "comment": "CHG red",
-   "block": "charger",
-   "footprint": "LED_SMD:LED_0603_1608Metric"
-  },
-  {
-   "ref": "C1",
-   "symbol": "Device:C",
-   "comment": "4.7uF",
-   "block": "charger",
-   "footprint": "Capacitor_SMD:C_0805_2012Metric"
-  },
-  {
-   "ref": "C2",
-   "symbol": "Device:C",
-   "comment": "4.7uF",
-   "block": "charger",
-   "footprint": "Capacitor_SMD:C_0805_2012Metric"
-  },
-  {
    "ref": "J2",
    "symbol": "Connector_Generic:Conn_01x02",
    "comment": "LiPo 1S",
-   "block": "charger",
+   "block": "mcu",
    "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
   },
   {
    "ref": "J4",
    "symbol": "Connector_Generic:Conn_01x02",
    "comment": "LiPo solder pads",
-   "block": "charger",
+   "block": "mcu",
    "footprint": "remote-v1:Battery_SolderPads_2x"
   },
   {
-   "ref": "Q1",
-   "symbol": "Transistor_FET:AO3401A",
-   "comment": "AO3401A",
-   "block": "power"
-  },
-  {
-   "ref": "D3",
-   "symbol": "Device:D_Schottky",
-   "comment": "B5819W",
-   "block": "power",
-   "footprint": "Diode_SMD:D_SOD-123"
-  },
-  {
-   "ref": "R5",
-   "symbol": "Device:R",
-   "comment": "100k",
-   "block": "power",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
-  },
-  {
-   "ref": "C3",
-   "symbol": "Device:C",
-   "comment": "4.7uF",
-   "block": "power",
-   "footprint": "Capacitor_SMD:C_0805_2012Metric"
-  },
-  {
    "ref": "U1",
-   "symbol": "remote-v1:E73-2G4M08S1C",
-   "comment": "E73-2G4M08S1C (nRF52840)",
+   "symbol": "remote-v1:nRF52840_SuperMini",
+   "comment": "nRF52840 SuperMini (nice!nano v2)",
    "block": "mcu",
-   "footprint": "remote-v1:Ebyte_E73-2G4M08S1C"
-  },
-  {
-   "ref": "L1",
-   "symbol": "Device:L",
-   "comment": "10uH",
-   "block": "mcusup",
-   "footprint": "Inductor_SMD:L_0805_2012Metric"
-  },
-  {
-   "ref": "C4",
-   "symbol": "Device:C",
-   "comment": "4.7uF",
-   "block": "mcusup",
-   "footprint": "Capacitor_SMD:C_0805_2012Metric"
-  },
-  {
-   "ref": "C5",
-   "symbol": "Device:C",
-   "comment": "100nF",
-   "block": "mcusup",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric"
-  },
-  {
-   "ref": "C6",
-   "symbol": "Device:C",
-   "comment": "4.7uF",
-   "block": "mcusup",
-   "footprint": "Capacitor_SMD:C_0805_2012Metric"
-  },
-  {
-   "ref": "J3",
-   "symbol": "Connector_Generic:Conn_01x05",
-   "comment": "SWD pads",
-   "block": "mcusup",
-   "footprint": "remote-v1:SWD_TestPads_1x5_P2.54"
+   "footprint": "remote-v1:nRF52840_SuperMini_SMD"
   },
   {
    "ref": "SW4",
    "symbol": "Switch:SW_Push",
    "comment": "RESET",
-   "block": "mcusup",
+   "block": "mcu",
    "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
-  },
-  {
-   "ref": "R9",
-   "symbol": "Device:R",
-   "comment": "1k",
-   "block": "ui",
-   "footprint": "Resistor_SMD:R_0603_1608Metric"
   },
   {
    "ref": "D1",
    "symbol": "Device:LED",
+   "comment": "FAULT red",
+   "block": "ui",
+   "footprint": "LED_SMD:LED_0603_1608Metric"
+  },
+  {
+   "ref": "R30",
+   "symbol": "Device:R",
+   "comment": "2.2k",
+   "block": "ui",
+   "footprint": "Resistor_SMD:R_0603_1608Metric"
+  },
+  {
+   "ref": "D2",
+   "symbol": "Device:LED",
    "comment": "STATUS blue",
    "block": "ui",
    "footprint": "LED_SMD:LED_0603_1608Metric"
+  },
+  {
+   "ref": "R31",
+   "symbol": "Device:R",
+   "comment": "1k",
+   "block": "ui",
+   "footprint": "Resistor_SMD:R_0603_1608Metric"
   },
   {
    "ref": "SW1",
@@ -247,6 +131,34 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric"
   },
   {
+   "ref": "R20",
+   "symbol": "Device:R",
+   "comment": "1M",
+   "block": "touch",
+   "footprint": "Resistor_SMD:R_0603_1608Metric"
+  },
+  {
+   "ref": "R21",
+   "symbol": "Device:R",
+   "comment": "1M",
+   "block": "touch",
+   "footprint": "Resistor_SMD:R_0603_1608Metric"
+  },
+  {
+   "ref": "R22",
+   "symbol": "Device:R",
+   "comment": "1M",
+   "block": "touch",
+   "footprint": "Resistor_SMD:R_0603_1608Metric"
+  },
+  {
+   "ref": "R23",
+   "symbol": "Device:R",
+   "comment": "1M",
+   "block": "touch",
+   "footprint": "Resistor_SMD:R_0603_1608Metric"
+  },
+  {
    "ref": "TS1",
    "symbol": "Connector:TestPoint",
    "comment": "Touch strip pad 1",
@@ -283,205 +195,132 @@
   }
  ],
  "nets": {
-  "VBUS": [
-   "J1.A4",
-   "J1.A9",
-   "J1.B4",
-   "J1.B9",
-   "U4.5",
-   "U2.4",
-   "C1.1",
-   "D3.2",
-   "Q1.1",
-   "R4.1",
-   "R5.1",
-   "C6.1",
-   "U1.27"
-  ],
   "GND": [
-   "J1.A1",
-   "J1.A12",
-   "J1.B1",
-   "J1.B12",
-   "J1.SH",
-   "U4.2",
-   "U2.2",
+   "U1.3",
+   "U1.4",
+   "U1.23",
    "J2.2",
-   "C1.2",
-   "C2.2",
-   "C3.2",
-   "C4.2",
-   "C5.2",
-   "C6.2",
-   "R1.2",
-   "R2.2",
-   "R3.2",
-   "R5.2",
+   "J4.2",
+   "ENC1.C",
    "SW1.2",
    "SW2.2",
-   "SW4.2",
-   "ENC1.C",
-   "D1.1",
-   "J3.5",
    "SW6.2",
    "SW7.2",
    "SW8.2",
    "SW9.2",
    "SW10.2",
-   "U1.5",
-   "U1.21",
-   "U1.24",
+   "SW4.2",
    "SW5.1",
-   "J4.2"
-  ],
-  "CC1": [
-   "J1.A5",
-   "R1.1"
-  ],
-  "CC2": [
-   "J1.B5",
-   "R2.1"
-  ],
-  "USB_DP": [
-   "J1.A6",
-   "J1.B6",
-   "U4.1",
-   "U4.6",
-   "U1.31"
-  ],
-  "USB_DN": [
-   "J1.A7",
-   "J1.B7",
-   "U4.3",
-   "U4.4",
-   "U1.29"
-  ],
-  "VBAT": [
-   "U2.3",
-   "C2.1",
-   "J2.1",
-   "Q1.3",
-   "J4.1"
-  ],
-  "VSYS": [
-   "D3.1",
-   "Q1.2",
-   "C3.1",
-   "U1.23"
-  ],
-  "VDD": [
-   "L1.2",
-   "C4.1",
-   "C5.1",
-   "R12.1",
-   "R13.1",
-   "J3.1",
-   "U1.19",
-   "SW5.4"
-  ],
-  "DCCH": [
-   "L1.1",
-   "U1.25"
-  ],
-  "CHG_PROG": [
-   "U2.5",
-   "R3.1"
-  ],
-  "CHG_STAT": [
-   "U2.1",
+   "D1.1",
    "D2.1"
   ],
-  "CHG_LED": [
-   "R4.2",
-   "D2.2"
+  "VBAT": [
+   "U1.24",
+   "J2.1",
+   "J4.1"
   ],
-  "SWDIO": [
-   "J3.2",
-   "U1.37"
-  ],
-  "SWDCLK": [
-   "J3.3",
-   "U1.39"
+  "VCC": [
+   "U1.21",
+   "R12.1",
+   "R13.1",
+   "SW5.4"
   ],
   "NRESET": [
-   "SW4.1",
-   "J3.4",
-   "U1.26"
-  ],
-  "ENC_A": [
-   "ENC1.A",
-   "R12.2",
-   "U1.35"
-  ],
-  "ENC_B": [
-   "ENC1.B",
-   "R13.2",
-   "U1.33"
-  ],
-  "LED_STATUS": [
-   "R9.1",
-   "U1.1"
-  ],
-  "LED_STATUS_A": [
-   "R9.2",
-   "D1.2"
-  ],
-  "TOUCH1": [
-   "TS1.1",
-   "U1.3"
-  ],
-  "TOUCH2": [
-   "TS2.1",
-   "U1.4"
-  ],
-  "TOUCH3": [
-   "TS3.1",
-   "U1.7"
-  ],
-  "TOUCH4": [
-   "TS4.1",
-   "U1.8"
-  ],
-  "BTN_OK": [
-   "SW1.1",
-   "U1.10",
-   "ENC1.S"
-  ],
-  "BTN_UP": [
-   "SW2.1",
-   "U1.15"
-  ],
-  "BTN_DOWN": [
-   "SW6.1",
-   "U1.6"
-  ],
-  "BTN_LEFT": [
-   "SW7.1",
-   "U1.9"
-  ],
-  "BTN_RIGHT": [
-   "SW8.1",
-   "U1.17"
+   "U1.22",
+   "SW4.1"
   ],
   "BTN_A": [
-   "SW9.1",
-   "U1.2"
+   "U1.13",
+   "SW9.1"
   ],
-  "BTN_B": [
-   "SW10.1",
-   "U1.43"
+  "BTN_LEFT": [
+   "U1.14",
+   "SW7.1"
+  ],
+  "TOUCH4": [
+   "U1.15",
+   "TS4.1",
+   "R23.2"
+  ],
+  "TOUCH3": [
+   "U1.16",
+   "TS3.1",
+   "R22.2"
+  ],
+  "TOUCH2": [
+   "U1.17",
+   "TS2.1",
+   "R21.2"
+  ],
+  "TOUCH1": [
+   "U1.18",
+   "TS1.1",
+   "R20.2"
+  ],
+  "TOUCH_DRV": [
+   "U1.19",
+   "R20.1",
+   "R21.1",
+   "R22.1",
+   "R23.1"
+  ],
+  "ENC_A": [
+   "U1.12",
+   "ENC1.A",
+   "R12.2"
+  ],
+  "ENC_B": [
+   "U1.11",
+   "ENC1.B",
+   "R13.2"
   ],
   "MODE": [
-   "U1.41",
+   "U1.10",
    "SW5.3"
+  ],
+  "BTN_B": [
+   "U1.9",
+   "SW10.1"
+  ],
+  "BTN_RIGHT": [
+   "U1.8",
+   "SW8.1"
+  ],
+  "BTN_UP": [
+   "U1.7",
+   "SW2.1"
+  ],
+  "BTN_DOWN": [
+   "U1.6",
+   "SW6.1"
+  ],
+  "BTN_OK": [
+   "U1.5",
+   "SW1.1",
+   "ENC1.S"
+  ],
+  "LED_FAULT": [
+   "U1.20",
+   "R30.1"
+  ],
+  "LED_FAULT_A": [
+   "R30.2",
+   "D1.2"
+  ],
+  "LED_STATUS": [
+   "U1.1",
+   "R31.1"
+  ],
+  "LED_STATUS_A": [
+   "R31.2",
+   "D2.2"
   ]
  },
  "overwrite": true,
  "pwrflags": [
-  "VBUS",
   "GND",
-  "VSYS",
-  "VDD"
+  "VBAT",
+  "VCC"
  ],
  "project": "remote-v1"
 }

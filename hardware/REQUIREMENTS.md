@@ -39,34 +39,33 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 
 | Area | Decision | Why |
 |---|---|---|
-| Chip | nRF52840 module, Ebyte E73-2G4M08S1C (rev 2; was the Raytac MDBT50Q-1MV2), powered straight from the battery through VDDH | Lowest power for BLE HID. ESP32-C3 was rejected because it would last weeks, not months, on the same cell. |
+| Chip | nRF52840 SuperMini (nice!nano v2 compatible, QSZNTEC) soldered flat on a carrier board (rev 3, 21 December 2026; rev 2 used the Ebyte E73, rev 1 the Raytac MDBT50Q-1MV2). | The owner chose it: about A$7 on AliExpress, comes with a UF2 bootloader, USB-C, a Li-ion charger and a 3.3 V regulator, so the carrier needs none of them. ESP32-C3 was rejected for battery life. |
 | Battery life | About 3 to 4 months on the 160 mAh cell. A 400 to 500 mAh cell (for example a 502535) gives about a year. | Estimate, to be measured on the dev board. |
-| Charger | MCP73831, R3 = 6.8 kΩ for about 150 mA, kept for the 500 mAh cell (0.3C, about 3.5 h). | Cheap, simple, one cell. A low current keeps the charger cool (see Rev 2 review). |
-| Power path | AO3401A P-FET, B5819W Schottky and a 100 kΩ gate pull-down share the load between USB and the battery. | The remote keeps working while charging. |
-| USB | USB-C (HRO TYPE-C-31-M-12), 5.1 kΩ CC resistors, USBLC6-2SC6 protection, wired to the nRF's native USB. | Charging and firmware updates. |
-| Battery level | Read inside the nRF (VDDHDIV5). No divider resistors. | Saves parts and leakage. |
+| Charger | On the SuperMini (charges at about 100 mA). | No charger parts on the carrier. |
+| Power path | On the SuperMini. The cell connects to its RAW (B+) pin. | |
+| USB | The SuperMini's own USB-C, at the bottom edge of the board. | Charging and firmware updates. |
+| Battery level | Read by the SuperMini on P0.04 (AIN2, its own divider; not usable for anything else). | |
 | Wheel | SIQ-02FVS3 flat thumb dial (HanElectricity C41430892): 15 clicks a turn, press to click. Knob about 14.4 mm, centre at board (26.0, 31.0), so it overhangs the right edge by about 3.2 mm. The press is wired in parallel with D-pad OK. | The owner chose it 21 December 2026: no printed wheel or axle, low, LCSC stock, US$1.81. |
-| Touch strip | Four nested chevron pads at 5 mm pitch on analog pins P0.03, P0.28, P0.02 and P0.29, sensed by the nRF with no touch IC, covered by solder mask. | Cheap. Reads as a "swipe up" arrow. |
+| Touch strip | Four nested chevron pads at 5 mm pitch, covered by solder mask, sensed by timing: one drive pin (TOUCH_DRV) charges each pad through its own 1 MΩ resistor (R20 to R23) and the pad's pin times how long it takes to rise. | The SuperMini brings out only three analog pins, so the strip uses ordinary GPIO timing (as Arduino's CapacitiveSensor does) instead of the analog front end. |
 | Mode switch | MSK13C02 SP3T side slide (PAD / ALL / WHL) on one pin: one end position ties it to ground, the other to VDD, the middle leaves it open. Firmware reads it with the pull-up and then the pull-down. | One pin instead of two, no pull-up resistors and no standing current. |
 | D-pad | Five Omron B3U-1000P-size buttons (up, down, left, right, OK) in a ring. | U10. Small so the cross fits. Full-size buttons would add about 8 mm of length. |
 | A and B | Two full-size TS-1187A buttons below the D-pad, free for custom actions. | U11. |
-| LEDs | Red charge LED (CHG) and blue status LED (BLE). | |
-| Back | Flat for the glued battery (21 December 2026, the owner): no parts across board y 20.2 to 69.8. The charger, power path, battery plug J2, bare-lead pads J4 and flat SWD pads J3 sit under the module (y 6 to 20). The tallest is J2 (about 5.5 mm). The dial pull-ups R12/R13 and the reset button moved to the front. | The owner glues the cell flat to the back. The case can be about 4 mm thinner without the plug and header under the cell. |
+| LEDs | Red fault LED D1 (2.2 kΩ, about 0.6 mA) and blue status LED D2 (1 kΩ, about 0.4 mA) at the top edge, each driven by a GPIO and off unless firmware lights them. The SuperMini also has a charge LED (lit only while charging) and a user LED on P0.15. | The owner asked for low-power fault LEDs that can be turned off (21 December 2026). |
+| Back | Flat for the glued battery: no parts across board y 1 to 50.5. The battery plug J2 (about 5.5 mm tall) and the bare-lead pads J4 sit behind the SuperMini. | The owner glues the cell flat to the back. |
 | Battery connection | JST-PH plug J2 and two flat solder pads J4 (+ and −) wired in parallel, both labelled. | The owner's spare 160 mAh cell has bare leads; a 500 mAh cell can still plug in. |
-| Firmware loading | J3 is five flat pads (VDD, SWDIO, SWDCLK, RESET, GND, 2.54 mm pitch) for pogo pins or a clip. Flash a USB bootloader once (for example Adafruit's nRF52 UF2 bootloader), then update over USB-C. Double-tap reset (front, between A and B) enters the bootloader. | No header under the cell; everyday updates need no programmer. |
-| Clock | No 32 kHz crystal: the nRF's internal RC is used. | Fewer parts. Add one if BLE timing proves poor. |
+| Firmware loading | Over USB-C: the SuperMini ships with a UF2 bootloader. Double-tap reset (front, between A and B) enters it. No SWD pads on the carrier. | No programmer needed. |
+| Clock | As on the SuperMini. | |
 
 ## Board
 
 - 30 × 78 mm, 2 layers, 6 mm corner radius, centred on the A4 drawing page.
-- Front, top to bottom: module with the antenna at the top edge, the strip on the left edge,
-  the thumb dial on the right edge, the D-pad, the mode switch on the right edge, A and B,
-  the LEDs and the SWIPER wordmark, then USB-C at the bottom edge.
-- Back: charger and power path, the battery connector (JST PH, SMD), reset, SWD and the
-  SWIPER logo.
-- Silkscreen: part numbers are hidden. The front has a SWIPE frame, SCROLL with arrows
-  beside the dial, the D-pad ring with arrows, MODE with PAD / ALL / WHL, A, B, CHG and
-  BLE. The back marks the battery plug's + and - and says rev 2. The Fab layer keeps the reference designators.
+- Front, top to bottom (rev 3): fault and status LEDs at the top edge, the strip on the left edge with
+  its four 1 MΩ resistors, the thumb dial on the right edge, the D-pad, the mode switch on the right
+  edge, A, reset and B, then the SuperMini with its USB-C at the bottom edge.
+- Back: flat battery zone (y 1 to 50.5) with the SWIPER logo, then the battery plug J2 and the
+  bare-lead pads J4 behind the module.
+- Silkscreen: part numbers are hidden. The front has a SWIPE frame, SCROLL with arrows, the D-pad ring
+  with arrows, MODE with PAD / ALL / WHL, A, B and RST. The back marks + at J2 and + / − at J4 and says rev 3.
 
 ## Routing (rev 1)
 
@@ -108,7 +107,41 @@ dangling stitching vias, and `tools/islands.py` to find unjoined ground.
 Copy A's steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
 `tools/pour.py`, then `kicad-cli pcb drc --refill-zones`.
 
-## Rev 2: E73 module and thumb dial (21 December 2026)
+## Rev 3: SuperMini carrier (21 December 2026)
+
+The owner switched to the nRF52840 SuperMini (AliExpress 1005006019812115, nice!nano v2 compatible). The
+board is now a carrier: the module is soldered flat at the bottom with its USB-C at the bottom edge,
+and the controls sit above it. The E73, USB-C, charger, power path, regulator parts and SWD pads are gone.
+
+- **Module footprint:** `remote-v1:nRF52840_SuperMini_SMD`, 24 flat pads (2.4 × 1.7 mm) under the
+  module's plated edge holes, 2.54 mm pitch, rows 15.24 mm apart; solder flows through the holes.
+  Pinout from nicekeyboards.com (nice!nano v2). The 18 × 33 mm outline and the pin rows' offset from the
+  USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**
+- **Placement (board mm, top-left origin):** module centre (15, 60.2), USB end at the bottom edge,
+  antenna end at y 45. Touch strip x 0.6 to 5.9, y 4.2 to 26; dial centre (26, 13); D-pad centre
+  (15, 29); mode switch (27.8, 29); A (8, 39), B (22, 39), reset (15, 39.6); LEDs D1 (11.5, 3.6) and D2
+  (14.6, 3.6). Back: J2 (15, 56), opening toward the cell; J4 pads at (12.75 and 17.25, 64.5), + at x 17.25.
+- **Antenna:** no copper on either layer at x 9.6 to 20.4, y 44.3 to 51.5 (rule area). The glued cell
+  reaches y 50.5, so it sits behind the antenna end. Range should still be ample at arm's length; check
+  it on the first board.
+- **Result:** every net routed, DRC 0 violations and 0 unconnected; schematic net check clean.
+
+| Net | SuperMini pin | nRF pin |
+|---|---|---|
+| BTN_OK (dial press too) | 5 | P0.17 |
+| BTN_DOWN / BTN_UP / BTN_RIGHT / BTN_B | 6 / 7 / 8 / 9 | P0.20 / P0.22 / P0.24 / P1.00 |
+| MODE / ENC_B / ENC_A | 10 / 11 / 12 | P0.11 / P1.04 / P1.06 |
+| BTN_A / BTN_LEFT | 13 / 14 | P0.09 / P0.10 (NFC pins: set UICR NFCPINS to GPIO) |
+| TOUCH4 / TOUCH3 / TOUCH2 / TOUCH1 | 15 / 16 / 17 / 18 | P1.11 / P1.13 / P1.15 / P0.02 |
+| TOUCH_DRV | 19 | P0.29 |
+| LED_FAULT / LED_STATUS | 20 / 1 | P0.31 / P0.06 |
+| VCC (3.3 V) / RST / GND / RAW (battery +) | 21 / 22 / 3, 4, 23 / 24 | |
+| Spare | 2 | P0.08 |
+
+VCC is the SuperMini's switched 3.3 V (P0.13 turns it off): keep it on, because the dial pull-ups
+and the mode switch use it.
+
+## Rev 2: E73 module and thumb dial (21 December 2026, superseded by rev 3)
 
 The owner approved switching to the Ebyte E73-2G4M08S1C and the SIQ-02FVS3 dial. `remote-v1.kicad_pcb`
 is now the rev 2 board; the rev 1 copies (`-fr`, `-hand`) are in git history.
@@ -124,7 +157,7 @@ is now the rev 2 board; the rev 1 copies (`-fr`, `-hand`) are in git history.
 - **Footprints:** `tools/fpgen.py` draws the E73, the dial and the MSK13C02 from the
   JLCEDA/EasyEDA library pad data. `tools/symgen.py` writes their symbols to `remote-v1.kicad_sym`.
 
-### Rev 2 back side (21 December 2026)
+### Rev 2 back side (21 December 2026, superseded by rev 3)
 
 - Battery zone on the back: board y 20.2 to 69.8, full width (49.6 mm for a 48 mm cell), enforced
   by the "Battery zone" rule area in `tools/pour.py`. Only traces, tented vias and silkscreen are there.
@@ -133,7 +166,7 @@ is now the rev 2 board; the rev 1 copies (`-fr`, `-hand`) are in git history.
 - Front: R12/R13 left of the mode switch at y 40.2, reset SW4 between A and B at (15, 57).
 - `remote-v1.step` is the exported board for the case.
 
-### Rev 2 design review (the owner asked, 21 December 2026)
+### Rev 2 design review (the owner asked, 21 December 2026; the decoupling, charger and USB rows no longer apply in rev 3, where the SuperMini carries them)
 
 | Check | Finding | Action |
 |---|---|---|
@@ -326,11 +359,9 @@ Things the case check found:
 ## Firmware notes
 
 - Buttons use the nRF's internal pull-ups and pull to ground.
-- Module pins (rev 2, E73 pad → nRF pin): BTN_OK 10 → P0.30 (the dial's press is wired to it too),
-  BTN_UP 15 → P0.05, BTN_DOWN 6 → P1.13, BTN_LEFT 9 → P0.31, BTN_RIGHT 17 → P1.09,
-  BTN_A 2 → P1.10, BTN_B 43 → P0.10, MODE 41 → P0.09, dial A 35 → P0.24, dial B 33 → P0.13,
-  status LED 1 → P1.11, TOUCH1 to 4: 3 → P0.03, 4 → P0.28, 7 → P0.02, 8 → P0.29, reset 26 → P0.18.
-  P0.09 and P0.10 are the NFC pins: set UICR NFCPINS so they work as GPIO.
+- Pins: see the Rev 3 table. Touch: drive TOUCH_DRV high and time each TOUCHn rising through its 1 MΩ
+  (GPIOTE + TIMER capture), then discharge; a finger adds a few pF and lengthens the time.
+- LEDs: drive LED_FAULT / LED_STATUS high to light them; leave them low otherwise.
 - Mode switch: read MODE with the pull-up on, then the pull-down on. Low both times = one end,
   high both times = the other end, following the pull = middle (ALL). Map which end is PAD on
   the first board.
@@ -338,12 +369,12 @@ Things the case check found:
 
 ## Open items
 
-- Check the E73-2G4M08S1C datasheet: DCCH inductor (see review), and whether XL1/XL2 carry a crystal.
-- Confirm the dial's height above the board and the copy's footprint against the Mitsumi one.
-- Flash the UF2 bootloader over J3 on the first board, then check USB updates and double-tap reset.
-- Case: print a test, check the fit, and confirm the dial height and knob thickness.
-- Case: if the owner switches to a pre-flashed SuperMini board, the layout changes again and the case follows.
-- Check the cell's plug polarity against the + mark before plugging it in.
+- Measure the SuperMini when it arrives (outline, pin rows' distance from the USB end, height) and
+  adjust `remote-v1.pretty/nRF52840_SuperMini_SMD.kicad_mod` before ordering the PCB.
+- Check whether this SuperMini has an always-on power LED; if so, remove its resistor to save battery.
+- Confirm the dial's height above the board.
+- Test the touch-strip timing and BLE range with the cell glued behind the antenna end.
+- Case: update for rev 3 (module and USB-C at the bottom, LEDs at the top edge, reset between A and B).
 
 ## How the design files are made
 

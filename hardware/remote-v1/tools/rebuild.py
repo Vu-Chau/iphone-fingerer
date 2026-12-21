@@ -26,7 +26,7 @@ keep = []
 for fp in list(b.GetFootprints()):
     ref = fp.GetReference()
     want = parts.get(ref, {}).get('footprint')
-    if ref not in parts or (want and want != fp.GetFPIDAsString() and not ref.startswith('TS')):
+    if ref not in parts or ref in os.environ.get('RELOAD', '').split(',') or (want and want != fp.GetFPIDAsString() and not ref.startswith('TS')):
         b.Delete(fp)
     else:
         keep.append(fp)

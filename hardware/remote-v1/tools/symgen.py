@@ -48,6 +48,13 @@ syms = [sym('E73-2G4M08S1C', 'U', 'remote-v1:Ebyte_E73-2G4M08S1C',
                                                 ('4', 'MNT'), ('5', 'MNT'), ('6', 'MNT')]),
         sym('MSK13C02', 'SW', 'remote-v1:Switch_Slide_MSK13C02', 'SP3T side slide switch, pin 3 common',
             [('3', 'COM')], [('1', 'T1'), ('2', 'T2'), ('4', 'T3'), ('5', 'MNT'), ('6', 'MNT')])]
+# nRF52840 SuperMini (nice!nano v2 pinout), viewed from the top with USB-C up: pins 1-12 down the
+# left (P0.06 ... P1.06), 13-24 up the right (P0.09 ... RAW), as nicekeyboards.com/docs/nice-nano/pinout-schematic
+NN = ['P0.06', 'P0.08', 'GND', 'GND', 'P0.17', 'P0.20', 'P0.22', 'P0.24', 'P1.00', 'P0.11', 'P1.04', 'P1.06',
+      'P0.09', 'P0.10', 'P1.11', 'P1.13', 'P1.15', 'P0.02', 'P0.29', 'P0.31', 'VCC', 'RST', 'GND', 'RAW']
+syms.append(sym('nRF52840_SuperMini', 'U', 'remote-v1:nRF52840_SuperMini_SMD',
+                'nRF52840 SuperMini / nice!nano v2: USB-C, Li-ion charger, 3.3 V regulator; RAW = battery +',
+                [(str(i + 1), NN[i]) for i in range(12)], [(str(i + 13), NN[i + 12]) for i in range(12)], 15.24))
 open(OUT, 'w', encoding='utf-8', newline='\n').write(
     '(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "claude_symgen")\n\t(generator_version "10.0")\n'
     + '\n'.join(syms) + '\n)\n')
