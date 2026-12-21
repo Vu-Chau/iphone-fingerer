@@ -108,8 +108,11 @@ KX, KY = 3992.748, 2952.97
 body = ''
 for n, (X, Y, w, h, r) in SIQ.items():
     x, y = -(Y - KY) * U, (X - KX) * U
-    if r:   # diagonal pads, laid tangent to the knob
-        body += pad(n, x, y, w * U, h * U, 135 if y > 0 else 45)
+    if r:   # rim-side tabs: the dial sits 0.5 mm further out than the library footprint allows
+        # (owner, 21 December 2026), so the diagonal pad is replaced by an upright pad over the tab's
+        # inner part, 0.95 x 1.45 mm, which keeps 0.5 mm copper-to-edge at board x 26.5
+        half = (w + h) * U / 2 ** 0.5 / 2
+        body += pad(n, x - half + 0.475, y, 0.95, 1.45)
     else:
         body += pad(n, x, y, h * U, w * U)
 for X, Y in ((3980.937, 2970.902), (4004.559, 2970.902)):

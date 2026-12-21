@@ -118,7 +118,7 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
   Pinout from nicekeyboards.com (nice!nano v2). The 18 × 33 mm outline and the pin rows' offset from the
   USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**
 - **Placement (board mm, top-left origin):** module centre (15, 60.2), USB end at the bottom edge,
-  antenna end at y 45. Touch strip x 0.6 to 5.9, y 4.2 to 26; dial centre (26, 13); D-pad centre
+  antenna end at y 45. Touch strip x 0.6 to 5.9, y 4.2 to 26; dial centre (26.5, 13), knob overhanging the right edge by 3.7 mm (moved 0.5 mm out on 21 December 2026 so it stands proud without an O-ring; its rim-side tab pads are trimmed to keep 0.5 mm copper-to-edge, and its base reaches 0.35 mm past the edge); D-pad centre
   (15, 29); mode switch (27.8, 29); A (8, 39), B (22, 39), reset (15, 39.6); LEDs D1 (11.5, 3.6) and D2
   (14.6, 3.6). Back: J2 (15, 56), opening toward the cell; J4 pads at (12.75 and 17.25, 64.5), + at x 17.25.
 - **Antenna:** no copper on either layer at x 9.6 to 20.4, y 44.3 to 51.5 (rule area). The glued cell

@@ -12,8 +12,9 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  # GPIO-driven LEDs along the top edge, off unless firmware lights them (about 0.5 mA each)
  'R30': (8.4, 3.6, 0, 'top'), 'D1': (11.5, 3.6, 180, 'top'), 'D2': (14.6, 3.6, 180, 'top'), 'R31': (17.7, 3.6, 0, 'top'),
  'R20': (9.5, 7, 0, 'top'), 'R21': (9.5, 10, 0, 'top'), 'R22': (9.5, 13, 0, 'top'), 'R23': (9.5, 16, 0, 'top'),
-    # side dial: SIQ-02FVS3 knob centre 4 mm in from the right edge, so its 14.4 mm knob overhangs by 3.2 mm
- 'ENC1': (26.0, 13, 0, 'top'), 'R12': (21.4, 22.2, 0, 'top'), 'R13': (24.4, 22.2, 0, 'top'),
+    # side dial: SIQ-02FVS3 knob centre 3.5 mm in from the right edge, so its 14.38 mm knob overhangs by
+    # 3.7 mm (the owner wants it to stand out even without an O-ring); its base reaches 0.35 mm past the edge
+ 'ENC1': (26.5, 13, 0, 'top'), 'R12': (21.4, 22.2, 0, 'top'), 'R13': (24.4, 22.2, 0, 'top'),
     # mode slide switch: body edge 0.8 mm in from the right edge (pads keep 0.5 mm), lever overhangs by 1.2 mm
  'SW5': (27.8, 29, 0, 'top'),
  # D-pad around (15, 29); OK in the middle
