@@ -75,10 +75,17 @@ DEFAULTS = [
     ('bat_w', 30.0, 'Battery pocket across the board (403048, 503035 and 402030 all fit)'),
     ('bat_l', 48.0, 'Battery pocket along the board'),
     ('bat_t', 5.0, 'Battery pocket depth (5 mm cell; foam under thinner ones)'),
-    ('bat_y', 17.0, 'Battery pocket top end (KiCad y), clear of the antenna and the reset button'),
+    ('bat_y', 21.0, 'Battery pocket top end (KiCad y). A 48 mm cell must end before y 72 (rounded corners), so with the JST plug (needs to y 28) only a 35 mm cell fits; a 48 mm cell is soldered to J4'),
     ('bat_gap', 1.0, 'Gap between the tallest back-side part over the cell and the cell (add Kapton or foam)'),
     ('bat_swell', 0.3, 'Allowance for cell swelling'),
     ('j2_h', 5.5, 'JST-PH side-entry socket height under the board (no 3D model; JLCPCB lists 5.5)'),
+    ('j2_x0', 10.4, 'JST-PH socket left edge (KiCad x)'),
+    ('j2_x1', 19.6, 'JST-PH socket right edge (KiCad x)'),
+    ('j2_y0', 9.6, 'JST-PH socket top edge (KiCad y)'),
+    ('j2_y1', 19.8, 'JST-PH socket opening, facing the cell (KiCad y)'),
+    ('reset_x', 15.0, 'Reset button (front, double-tap for the bootloader) x'),
+    ('reset_y', 57.0, 'Reset button y'),
+    ('swd_hole', 1.0, '1 = slot in the floor under the SWD pads for pogo pins, 0 = none'),
 ]
 
 P = {}  # current parameter values
@@ -184,8 +191,9 @@ def back_depth():
             bb = s.BoundBox
             if bb.ZMin < -0.05 and bb.XMax > x0 and bb.XMin < x1 and bb.YMax > y0 and bb.YMin < y1:
                 d = max(d, -bb.ZMin)
-    j2 = kp(15.0, 51.8)  # JST-PH, no 3D model
-    if x0 < j2.x < x1 and y0 - 3 < j2.y < y1 + 3:
+    # JST-PH, no 3D model
+    jy0, jy1 = P['pcb_l'] - P['j2_y1'], P['pcb_l'] - P['j2_y0']
+    if P['j2_x1'] > x0 and P['j2_x0'] < x1 and jy1 > y0 and jy0 < y1:
         d = max(d, P['j2_h'])
     return d
 
@@ -195,7 +203,8 @@ def build():
     W, L = P['pcb_w'], P['pcb_l']
     o = P['clr'] + P['wall']
     zbt = -(back_depth() + P['bat_gap'])          # top of the battery pocket
-    fg = -zbt + P['bat_t'] + P['bat_swell']        # board underside to floor top
+    fg = max(-zbt + P['bat_t'] + P['bat_swell'],   # board underside to floor top
+             P['j2_h'] + 0.6)                      # and room for the JST socket
     P['floor_gap'] = fg
     zb = -(fg + P['floor_t'])                      # bottom of the case
     zu = T + P['deck_gap']                         # underside of the deck
@@ -214,10 +223,10 @@ def build():
 
     # ---- inside --------------------------------------------------------------------
     cavity = [outline(P['clr'], -fg, zu)]
-    # battery pocket, a little wider than the board, with 3 mm extra at the USB end for the leads
-    by0 = L - (P['bat_y'] + P['bat_l']) - 3.0
+    # battery pocket, a little wider than the board
+    by0 = L - (P['bat_y'] + P['bat_l']) - 0.6
     bw = max(P['bat_w'] + 0.8, W + 2 * P['clr'])
-    cavity.append(Part.makeBox(bw, P['bat_l'] + 3.6, fg - 0.01, V(W / 2 - bw / 2, by0, -fg)))
+    cavity.append(Part.makeBox(bw, P['bat_l'] + 1.2, fg - 0.01, V(W / 2 - bw / 2, by0, -fg)))
     # dial knob: this also opens the window in the right-hand wall
     dial_cut = cyl(rd, zd0, zd1, dc)
     cavity.append(dial_cut)
@@ -263,10 +272,13 @@ def build():
     dx = xo - P['thumb_recess'] - dc.x
     half = math.sqrt(max(rd * rd - dx * dx, 1.0)) + 2.5
     holes.append(rbox(xo - P['thumb_recess'], dc.y - half, 5, 2 * half, 1.5, zd0 - 1.2, zd1 - zd0 + 2.4))
-    # reset pin hole
-    holes.append(cyl(P['reset_d'] / 2, zb - 1, -fg + 0.1, kp(25.0, 67.45)))
+    # reset pin hole in the deck, over the front reset button
+    holes.append(cyl(P['reset_d'] / 2, zu - 0.5, zt + 1, kp(P['reset_x'], P['reset_y'])))
+    # pogo-pin slot in the floor under the SWD pads
+    if P['swd_hole'] > 0:
+        holes.append(rbox(1.0, L - 18.9, 2.5, 12.5, 1.0, zb - 1, -fg + 0.1 - (zb - 1)))
     shell = shell.cut(fuse_all(holes))
-    step('7. Openings: buttons, LEDs, USB-C, dial window, mode switch, reset pin', shell)
+    step('7. Openings: buttons, LEDs, USB-C, dial window, mode switch, reset pin, SWD slot', shell)
 
     # ---- split into two shells -------------------------------------------------------
     big = 400
@@ -277,7 +289,7 @@ def build():
     led = []
     for (x0, x1) in [(-P['clr'], 1.0), (W - 1.0, W + P['clr'])]:
         led.append(Part.makeBox(x1 - x0, L + 2 * P['clr'], -zbt, V(x0, -P['clr'], zbt)))
-        for (y0, y1) in [(-P['clr'], P['bat_y'] - 0.5), (P['bat_y'] + P['bat_l'] + 3.5, L + P['clr'])]:
+        for (y0, y1) in [(-P['clr'], P['bat_y'] - 0.5), (P['bat_y'] + P['bat_l'] + 0.6, L + P['clr'])]:
             if y1 > y0:
                 led.append(Part.makeBox(x1 - x0, y1 - y0, fg, kp(x0, y1, -fg)))
     led.append(Part.makeBox(14.0, 1.3, fg, kp(8.0, 1.0, -fg)))
@@ -340,7 +352,11 @@ def ghosts():
     g['USB_C'] = Part.makeBox(8.94, 7.35, 3.26, kp(15.0 - 4.47, 78.6, T) + V(0, 0, 0))
     for x in (8.0, 22.0):
         g['TS1187A_%d' % x] = Part.makeBox(5.1, 5.1, 1.5, kp(x - 2.55, 57.0 + 2.55, T))
-    g['JST_PH'] = Part.makeBox(8.0, 6.0, P['j2_h'], kp(15.0 - 4.0, 51.8 + 3.0, -P['j2_h']))
+    g['JST_PH'] = Part.makeBox(P['j2_x1'] - P['j2_x0'], P['j2_y1'] - P['j2_y0'], P['j2_h'],
+                               kp(P['j2_x0'], P['j2_y1'], -P['j2_h']))
+    # the plug in its socket, with its wires bending down to the cell
+    if P['bat_y'] >= P['j2_y1'] + 7.0:
+        g['JST_plug'] = Part.makeBox(6.0, 6.0, 4.5, kp(15.0 - 3.0, P['j2_y1'] + 6.0, -5.0))
     ztop = -(back_depth() + P['bat_gap'])
     cells = {'Cell_403048': (30, 48, 4), 'Cell_503035': (30, 35, 5), 'Cell_402030': (20, 30, 4)}
     pick = os.environ.get('SWIPER_CELL', 'Cell_403048')
@@ -529,6 +545,10 @@ def main():
     i = r['info']
     print('CASE size: %.1f x %.1f x %.1f mm' % (P['pcb_w'] + 2 * (P['clr'] + P['wall']),
                                                P['pcb_l'] + 2 * (P['clr'] + P['wall']), i['zt'] - i['zb']))
+    end = P['bat_y'] + P['bat_l']
+    if end > P['pcb_l'] - P['pcb_r']:
+        print('WARNING battery ends at y %.1f, into the rounded corners (limit %.1f)' % (end, P['pcb_l'] - P['pcb_r']))
+    print('BATTERY y %.1f to %.1f; JST plug %s' % (P['bat_y'], end, 'fits' if P['bat_y'] >= P['j2_y1'] + 7.0 else 'does not fit, solder the cell to J4'))
     print('BATTERY pocket top %.1f mm below the board (deepest part over it %.1f mm), floor at %.1f mm'
           % (-i['zbt'], back_depth(), -i['fg']))
     stick = i['dc'][0] + P['dial_d'] / 2 - (P['pcb_w'] + P['clr'] + P['wall'])

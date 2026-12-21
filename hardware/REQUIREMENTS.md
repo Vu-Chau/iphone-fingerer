@@ -287,22 +287,22 @@ still replaces the placeholder header.
 The owner asked for a 3D-printable case on 21 December 2026: comfortable in one hand while lying in
 bed, good-looking, printed in PETG or PLA, two shells with openings for every control.
 Updated the same day for the rev 2 board (E73 module, SIQ-02FVS3 dial, MSK13C02 switch,
-500 mAh cell).
+500 mAh cell), then for its flat back (commit 12cabca).
 
 | Area | Decision | Why |
 |---|---|---|
 | Tool | FreeCAD 26.3 with the KiCad StepUp workbench, driven by a Python script (`case/swiper_case.py`) | Free, parametric, industrial-style CAD that the owner can open and edit, and it reads KiCad's STEP directly. Chosen over CadQuery for the live, clickable model. |
 | Source of sizes | Every dimension is a named cell in the `Params` sheet of `case/swiper-case.FCStd`. Change a cell, run the script, and the whole case rebuilds. | Easy to adjust after a test print. |
 | Board reference | Rev 2 (`remote-v1.kicad_pcb`) exported as `case/board/remote-v2.step`, origin at the board's bottom-left corner. | The case is checked against the real parts. |
-| Size | 34.2 × 82.2 × 21.2 mm. | Board 30 × 78 mm, 0.3 mm gap, 1.8 mm walls. The depth is set by the battery under the JST socket (see below). |
+| Size | 34.2 × 82.2 × 15.7 mm. | Board 30 × 78 mm, 0.3 mm gap, 1.8 mm walls. With the flat back the cell sits 1 mm under the board, so the case is 5.5 mm thinner than with the parts over the cell. |
 | Split | Two shells meeting at the board's top surface. The bottom shell has a 1.6 mm lip with four small snap bumps; the top shell has a matching rebate. No screws. | The board has no mounting holes. It is clamped between six posts in the top shell and ledges along both long edges and both ends in the bottom shell. |
 | Deck | Underside 4.6 mm above the board, 1.6 mm thick. | Clears the dial (about 4.0 mm, per the Mitsumi SIQ datasheet; still to confirm) and USB-C (3.26 mm). |
 | Dial | Window in the right wall around the SIQ-02FVS3 knob (14.4 mm, centre (26, 31)), 1.0 to 4.4 mm above the board, inside a 1.5 mm thumb recess. The knob stands 1.1 mm proud of the side wall, 2.6 mm proud of the recess. | Low and level with the deck, as the owner asked. The window is tall because the knob's thickness is not known yet (`dial_knob_t`, `dial_h`). The old PEC11R wheel and its housing are gone. |
 | Touch strip | The left edge beside the strip is a lowered shelf with 0.8 mm of plastic over the pads, touching the board, with a sloped inner side. | Any air gap weakens the touch signal. The shelf doubles as a thumb guide. |
 | Buttons | Seven printed caps (OK, four arrows, A, B) with flanges under the deck and a nub on each switch. They stand 1.2 mm above the deck. | The B3U and TS-1187A switches sit too low to reach through the deck. |
 | Mode switch | 10 mm slot at board y 42 to 52 in the right wall, in a 1.2 mm recess. The lever ends about 0.3 mm inside the recess, so it is moved with a fingernail. | MSK13C02 lever sticks out 1.2 mm past the board edge. |
-| Battery | Pocket 30 × 48 × 5 mm (plus 0.3 mm swell and 3 mm at the USB end for the leads), from board y 17 to 65, under the board. Its top is 1.0 mm below the deepest back-side part over it. The 403048 and 503035 fit directly; the spare 402030 needs foam to fill the rest. Put Kapton or foam between the back-side parts and the cell. | The owner's 500 mAh cell (403048 or 503035) and the coordinator's request to fit all three. It stops before the reset button at y 67 and clear of the top 5 mm (antenna). |
-| Openings | USB-C (9.6 × 3.8 mm), dial window, mode-switch slot, two 1.6 mm light holes over the LEDs, a reset pin hole in the floor. | |
+| Battery | Pocket 30 × 48 × 5 mm (plus 0.3 mm swell), board y 21 to 69, 1.0 mm under the flat back. The 403048 and 503035 fit directly; the spare 402030 needs foam. Put Kapton or foam on the back first. A 48 mm cell's leads must be soldered to J4: the JST plug in J2 (opening at y 19.8) needs about 8 mm towards the cell, and a 48 mm cell cannot move further down because the case's rounded corners start at y 72. With a 35 mm cell, set `bat_y` to 28 and the plug fits. | The back now holds no parts at y 20.2 to 69.8 (board thread, 21 December 2026). |
+| Openings | USB-C (9.6 × 3.8 mm), dial window, mode-switch slot, two 1.6 mm light holes over the LEDs, a 1.6 mm pin hole in the deck over the reset button at (15, 57) for the double-tap bootloader reset, and a 2.5 × 12.5 mm slot in the floor under the SWD pads for pogo pins. | The reset button moved to the front; SWD is now flat test pads. |
 | Printing | Top shell upright on its open face (the deck bridges); bottom shell on its floor; caps upside down. PETG, 0.2 mm layers, 3 walls. | No supports needed. |
 
 Live editing: The owner keeps one FreeCAD window open (owner, 21 December 2026: no closing and reopening).
@@ -318,10 +318,8 @@ board part that touches the case; rev 2 has none.
 
 Things the case check found:
 
-- **Thickness:** the JST-PH battery socket J2 (5.5 mm, JLCPCB's figure; no 3D model) and the
-  SWD header J3 (4.0 mm) sit over the battery, so the cell starts 6.5 mm below the board. Every
-  other back-side part is under 1.7 mm. Moving J2 and J3 off the cell's footprint, or using
-  pads instead of the SWD header, would make the case about 4 mm thinner (about 17 mm).
+- J2 (5.5 mm, no 3D model) now sits at y 9.6 to 19.8, beside the cell, and sets the floor depth
+  together with the cell. Nothing on the board touches the case.
 - KiCad has no 3D models for the USB-C socket, the A/B buttons, the dial, the E73 or the battery
   socket, so the case uses stand-in blocks for them. Check those sizes with calipers.
 
@@ -344,7 +342,7 @@ Things the case check found:
 - Confirm the dial's height above the board and the copy's footprint against the Mitsumi one.
 - Flash the UF2 bootloader over J3 on the first board, then check USB updates and double-tap reset.
 - Case: print a test, check the fit, and confirm the dial height and knob thickness.
-- Case: consider moving J2 and J3 off the battery's footprint to make the case about 4 mm thinner.
+- Case: if the owner switches to a pre-flashed SuperMini board, the layout changes again and the case follows.
 - Check the cell's plug polarity against the + mark before plugging it in.
 
 ## How the design files are made
