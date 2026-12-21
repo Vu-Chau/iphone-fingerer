@@ -1,0 +1,13 @@
+{
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "remote-v1.kicad_pro",
+    "version": 3
+  },
+  "sheets": [],
+  "text_variables": {}
+}
