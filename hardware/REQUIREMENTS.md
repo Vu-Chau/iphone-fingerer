@@ -113,8 +113,14 @@ The owner switched to the nRF52840 SuperMini (AliExpress 1005006019812115, nice!
 board is now a carrier: the module is soldered flat at the bottom with its USB-C at the bottom edge,
 and the controls sit above it. The E73, USB-C, charger, power path, regulator parts and SWD pads are gone.
 
-- **Module footprint:** `remote-v1:nRF52840_SuperMini_SMD`, 24 flat pads (2.4 × 1.7 mm) under the
-  module's plated edge holes, 2.54 mm pitch, rows 15.24 mm apart; solder flows through the holes.
+- **Module footprint:** `remote-v1:nRF52840_SuperMini_SMD` (the name is kept from the first version), 24
+  **plated through-holes** (1.0 mm drill, 1.7 mm pad), 2.54 mm pitch, rows 15.24 mm apart. The owner pointed out on
+  22 December 2026 that the SuperMini has plain plated through-holes, not castellated edges (the listing
+  photos confirm it), so the flat SMD pads were replaced. **Mounting:** push 2.54 mm header pins (the strips
+  that come with the module) up through the carrier and the module, slide the plastic spacer off so the
+  module sits flat on the carrier, solder both sides, and trim the stubs flush on the back and on top of the
+  module. The pins sit at y 46 to 74, below the cell, which ends by y 42. The module stays flat, so its height
+  and the case are unchanged. Q1 moved to (11.5, 71) on the back to clear the pin column.
   Pinout from nicekeyboards.com (nice!nano v2). The 18 × 33 mm outline and the pin rows' offset from the
   USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**
 - **Placement (board mm, top-left origin):** module centre (15, 60.2), USB end at the bottom edge,
@@ -160,8 +166,8 @@ mechanics and case fit. Fixed on the board:
 - **Antenna keep-out** extended 2.5 mm toward the controls, a back-silk line marks where the cell must end
   (y 41.3), and about 30 ground stitching vias added
   (`tools/stitch.py`, at least 5.5 mm apart) so the pour has no long unstitched fingers.
-- **Module pads** 1 to 12 now reach 0.6 mm past the module edge and pads 13 to 16 and 22 to 24 0.2 mm, so an
-  iron can reach them. Pads 17 to 21 stay under the edge because the power switch sits 0.7 mm away.
+- **Module pads:** first extended for an iron, then replaced on 22 December by plated through-holes (see the
+  Rev 3 module bullet).
 - **Thermal spokes** on all ground pads (easier hand soldering); VCELL and VSW moved to the Power class;
   library silk widened to 0.15 mm.
 
@@ -404,7 +410,8 @@ Before the first power-up:
 
 - Check the cell's polarity with a meter before plugging or soldering it (JST-PH packs vary). Q1
   protects the board, but a reversed cell won't run it.
-- Solder SW11 before the module, then check for a bridge between SW11 and the module pads beside it.
+- Fit the header pins with the plastic spacer removed so the module sits flat, and trim the stubs flush
+  on the back (they sit below the cell area, but keep the back smooth).
 - Make sure no charge-boost jumper is bridged on the SuperMini (100 mA default suits the switch and cell),
   and that the cell has its own protection board (the module has no low-voltage cut-off).
 - Run the cell's leads out sideways (x below 9.6 or above 20.4), not across the antenna end (y 41.8 to

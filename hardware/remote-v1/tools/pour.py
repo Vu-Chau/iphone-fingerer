@@ -50,14 +50,14 @@ a.SetDoNotAllowZoneFills(True); a.SetDoNotAllowTracks(True); a.SetDoNotAllowVias
 a.SetDoNotAllowPads(False); a.SetDoNotAllowFootprints(False)
 set_outline(a, ((9.6, 41.8), (20.4, 41.8), (20.4, 51.5), (9.6, 51.5)))
 
-# battery glued flat to the back: no back-side parts across y 1 to 50.5 (the cell itself must end by y 42,
-# clear of the antenna: 40 mm long at most)
+# battery glued flat to the back across y 1 to 42 (clear of the antenna, so 40 mm long at most): no
+# back-side parts there. The SuperMini's through-hole pins start at y 45.4, below the cell.
 c = zone('Battery zone')
 lb = pcbnew.LSET(); lb.AddLayer(pcbnew.B_Cu)
 c.SetLayerSet(lb); c.SetIsRuleArea(True)
 c.SetDoNotAllowZoneFills(False); c.SetDoNotAllowTracks(False); c.SetDoNotAllowVias(False)
 c.SetDoNotAllowPads(False); c.SetDoNotAllowFootprints(True)   # front parts' holes are flat, so pads are allowed
-set_outline(c, ((0, 1), (30, 1), (30, 50.5), (0, 50.5)))
+set_outline(c, ((0, 1), (30, 1), (30, 42), (0, 42)))
 
 # filled by kicad-cli pcb drc --refill-zones --save-board (ZONE_FILLER crashes here in KiCad 10)
 pcbnew.SaveBoard(sys.argv[1], b)

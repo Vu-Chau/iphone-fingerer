@@ -13,7 +13,7 @@ Order the SuperMini first, or check one you already have, and measure:
 3. The distance from the USB-end edge to the first pin's centre (the footprint assumes 3.81 mm).
 4. Where the antenna sits. The board keeps x 9.6 to 20.4, y 41.8 to 51.5 clear: that's the far end, away from the USB.
 5. Any pads or holes on its underside that would touch the carrier's copper.
-6. Its height including the USB-C.
+6. Its height including the USB-C. It mounts through-hole on header pins, lying flat.
 
 If anything differs, send the numbers and the footprint gets fixed before the order. Everything else
 on the board has been checked against datasheets.
@@ -93,7 +93,7 @@ a pocket for the USB-C plug, and a 30 × 40 mm battery pocket that stops short o
 
 The full list is under "Open items" in `hardware/REQUIREMENTS.md`.
 
-1. Solder the power switch SW11 before the SuperMini, then check for a bridge between SW11 and the module pads beside it.
+1. The SuperMini mounts through-hole. Push its 2.54 mm header pins up through the carrier and the module, slide the black plastic spacer off so the module lies flat, then solder both sides and trim the stubs flush. Use the strips that come with it, or any 2.54 mm male header.
 2. Before connecting the cell, and before the first USB connection, meter its polarity: JST-PH packs vary. The back silk marks + beside J2 pin 1 and beside the + pad of J4.
 3. Make sure the SuperMini has no charge-boost jumper bridged, and that the cell has its own protection board.
 4. Run the cell's leads out sideways, not across the antenna end. The J4 solder pads are the better choice for that.
