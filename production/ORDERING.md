@@ -1,0 +1,98 @@
+# Ordering the swiper remote, rev 3
+
+All prices were read from the sellers' pages on 21 December 2026, at A$1 = US$0.65. Shipping marked "est." is
+an estimate, so check it at checkout.
+
+## Before you pay for the PCBs: measure the SuperMini
+
+The SuperMini footprint and its 3D model are **estimates** taken from the Pro Micro / nice!nano form factor.
+Order the SuperMini first, or check one you already have, and measure:
+
+1. Outline: about 18 × 33 mm.
+2. Pin pitch (2.54 mm) and the distance between the two pin rows (15.24 mm, centre to centre).
+3. The distance from the USB-end edge to the first pin's centre (the footprint assumes 3.81 mm).
+4. Where the antenna sits. The board keeps x 9.6 to 20.4, y 41.8 to 51.5 clear: that's the far end, away from the USB.
+5. Any pads or holes on its underside that would touch the carrier's copper.
+6. Its height including the USB-C.
+
+If anything differs, send the numbers and the footprint gets fixed before the order. Everything else
+on the board has been checked against datasheets.
+
+## 1. Bare PCBs: JLCPCB
+
+Upload `pcb/remote-v1-jlcpcb.zip` at jlcpcb.com ("Order now", "Add gerber file"). It detects these settings
+from the files; check them:
+
+| Setting | Choice |
+|---|---|
+| Layers | 2 |
+| Size | 30 × 78 mm (detected) |
+| Quantity | 5 |
+| Thickness | 1.6 mm |
+| Surface finish | HASL (with lead) is cheapest; lead-free HASL is fine too |
+| Colour | any (green is cheapest and fastest) |
+| PCB Assembly | **off** (hand-soldered) |
+| Everything else | default |
+
+Cost: about US$2 for 5 boards, plus about A$3 to 5 for Global Standard Direct shipping (est.).
+
+## 2. Parts: LCSC
+
+Upload `pcb/lcsc-cart.csv` at lcsc.com, "Upload a BOM". The quantities are already raised to each part's
+minimum order. You get enough for one board plus spares, and two of the dial.
+
+| Ref | Part | LCSC | Order | A$ |
+|---|---|---|---|---|
+| ENC1 | SIQ-02FVS3 thumb dial (one spare) | C41430892 | 2 | 5.57 |
+| SW5, SW11 | K3-1346S-L1 slide switch (mode and power) | C223853 | 5 | 1.04 |
+| SW1, 2, 4, 6, 7, 8 | B3U-1000P button (D-pad, reset) | C231329 | 10 | 1.81 |
+| SW9, SW10 | TS-1187A button (A, B) | C318884 | 20 | 0.61 |
+| J2 | JST-PH 2-pin SMD battery plug | C54582899 | 10 | 0.65 |
+| Q1 | AO3401A reverse-battery P-MOSFET | C15127 | 5 | 0.61 |
+| D1 | red 0603 LED | C2286 | 100 | 1.18 |
+| D2 | blue 0603 LED | C965807 | 100 | 0.66 |
+| R12, R13, R20–R23 | 1 MΩ 0603 | C22935 | 100 | 0.25 |
+| R30 | 2.2 kΩ 0603 | C4190 | 100 | 0.23 |
+| R31 | 1 kΩ 0603 | C21190 | 100 | 0.23 |
+
+Parts: about A$12.85, plus about A$10 to 15 shipping (est.).
+
+## 3. Module: AliExpress
+
+| Part | Seller | Link | A$ |
+|---|---|---|---|
+| nRF52840 SuperMini (nice!nano v2 compatible) | ICBbuy Shop Store | https://www.aliexpress.com/item/1005006019812115.html | 6.93 (6.58 each for 2+), free shipping |
+
+## 4. Battery (optional, later)
+
+Start on the spare 160 mAh 402030 cell. For about a year of use, a 500 mAh cell no longer than 40 mm
+keeps the antenna clear:
+
+| Part | Seller | Link | A$ |
+|---|---|---|---|
+| LiPo 503035, 500 mAh, JST-PH | eBay AU | https://www.ebay.com.au/itm/237199137295 | about 18.50 with postage |
+
+## Total, landed
+
+| | A$ |
+|---|---|
+| PCBs + shipping | about 6 to 8 |
+| LCSC parts + shipping | about 23 to 28 |
+| SuperMini | about 7 |
+| **Total on the spare cell** | **about 36 to 43** |
+| With the 500 mAh cell | about 54 to 61 |
+
+## 5. Case
+
+Print the files in `case/` on the Bambu. The case thread keeps them in step with this board.
+
+## First build: checks
+
+The full list is under "Open items" in `hardware/REQUIREMENTS.md`.
+
+1. Solder the power switch SW11 before the SuperMini, then check for a bridge between SW11 and the module pads beside it.
+2. Before connecting the cell, and before the first USB connection, meter its polarity: JST-PH packs vary. The back silk marks + beside J2 pin 1 and beside the + pad of J4.
+3. Make sure the SuperMini has no charge-boost jumper bridged, and that the cell has its own protection board.
+4. Run the cell's leads out sideways, not across the antenna end. The J4 solder pads are the better choice for that.
+5. Clip any plastic pegs of the dial and switches that stick out of the back, then glue the cell.
+6. Charging works only with the power switch ON.

@@ -150,15 +150,18 @@ mechanics and case fit. Fixed on the board:
 - **J4 battery + and − silk were swapped** (pad 1 = + is at x 12.75). Fixed.
 - **Dial footprint came from the wrong library entry** (C2925423 instead of the ordered C41430892): its
   locating holes were 0.8 mm instead of 1.6 mm and it had four tabs the part doesn't have. Rebuilt
-  from C41430892: four signal pads, two rear tabs (grounded), two 1.6 mm holes.
+  from C41430892: four signal pads, two mounting tabs at the knob end (grounded), two 1.6 mm holes.
 - **Slide switch pegs were mirrored** and 0.25 mm off. Moved to the maker's positions; the lever now
   stands the full 4 mm proud.
 - **Reverse-battery guard added:** Q1 AO3401A P-MOSFET (LCSC C15127) on the back between the cell
-  (VCELL) and the power switch (VSW), gate to ground. A backwards cell does nothing; charging still works.
-- **Antenna keep-out** extended 2.5 mm toward the controls, and 32 ground stitching vias added
+  (VCELL) and the power switch (VSW), gate to ground. A backwards cell does nothing while USB is unplugged;
+  charging still works. With USB in and the switch on, the charger could still drive a reversed cell, so
+  meter the cell before the first USB connection.
+- **Antenna keep-out** extended 2.5 mm toward the controls, a back-silk line marks where the cell must end
+  (y 41.3), and about 30 ground stitching vias added
   (`tools/stitch.py`, at least 5.5 mm apart) so the pour has no long unstitched fingers.
-- **Module pads 1 to 12** now reach 0.8 mm past the module edge, so an iron can reach them. Pads 13 to 24
-  stay under the edge because the power switch sits 0.7 mm away.
+- **Module pads** 1 to 12 now reach 0.6 mm past the module edge and pads 13 to 16 and 22 to 24 0.2 mm, so an
+  iron can reach them. Pads 17 to 21 stay under the edge because the power switch sits 0.7 mm away.
 - **Thermal spokes** on all ground pads (easier hand soldering); VCELL and VSW moved to the Power class;
   library silk widened to 0.15 mm.
 
@@ -170,8 +173,9 @@ JLCPCB limits (tracks, vias, holes, edge clearance), the flat back under the cel
 The owner found the MSK13C02 too small and asked for an on/off switch. Both switches are now the
 **K3-1346S-L1** (Korean Hroparts, LCSC C223853, US$0.14, 685 in stock): SP3T side slide, body
 13 × 3.5 × 3.4 mm, lever 1.5 × 1.5 mm sticking 4 mm out from the body face, 2 mm a step (4 mm end to
-end), lever centre about 2.3 mm above the board. Pin 2 is common and joins pin 1, 3 or 4 (maker's
-drawing). The footprint origin is the centre of the lever-side body face, which sits on the board edge.
+end), lever centre about 2.3 mm above the board. Footprint pad 2 sits on the common leg (the leg beside
+the 4 mm gap on the +5 mm peg's side in the maker's drawing; LCSC's own numbering calls it pin 3), and the
+lever joins it to pad 1, 3 or 4. The footprint origin is the centre of the lever-side body face, which sits on the board edge.
 
 - **Mode, SW5 at (30, 29.3):** right edge below the dial; lever out to the right. Pin 2 = MODE, pin 1 =
   GND, pin 4 = VCC, pin 3 open (middle = ALL). Silk "PAD ALL WHL" beside it.
@@ -402,6 +406,9 @@ Before the first power-up:
 - Solder SW11 before the module, then check for a bridge between SW11 and the module pads beside it.
 - Make sure no charge-boost jumper is bridged on the SuperMini (100 mA default suits the switch and cell),
   and that the cell has its own protection board (the module has no low-voltage cut-off).
+- Run the cell's leads out sideways (x below 9.6 or above 20.4), not across the antenna end (y 41.8 to
+  51.5). The JST plug J2 opens toward the cell, so its plug and leads sit near the antenna: prefer the J4
+  pads with side-dressed leads, and test the range with the cell fitted.
 - Check that the dial's and switches' plastic pegs don't stick out of the back; clip them flush before
   gluing the cell.
 

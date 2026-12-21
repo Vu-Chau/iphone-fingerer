@@ -124,7 +124,9 @@ g += text('BAT', 15, 67.4, 1.0, layer='B.SilkS')
 g += text('SWIPER', 15, 24, 3.0, layer='B.SilkS', bold=True)
 g += text('wireless scroll remote', 15, 27.6, 1.0, layer='B.SilkS')
 g += text('rev 3  ·  2026-12  ·  SuperMini', 15, 29.6, 1.0, layer='B.SilkS')
-g += text('battery glued here', 15, 46, 1.0, layer='B.SilkS')
+# the cell must end by y 42, clear of the antenna (keep-out from y 41.8)
+g += text('battery glued here, ends at the line', 15, 39.6, 1.0, layer='B.SilkS')
+g += poly([(2, 41.2), (28, 41.2), (28, 41.4), (2, 41.4)], layer='B.SilkS', w=0.05, fill='yes')
 for k in range(3):
     y = 15.4 + k * 1.3
     g += poly([(12.5, y + 1.2), (15, y), (17.5, y + 1.2), (17.5, y + 1.7), (15, y + 0.5), (12.5, y + 1.7)],
