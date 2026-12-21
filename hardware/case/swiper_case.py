@@ -59,7 +59,7 @@ DEFAULTS = [
     ('strip_y0', 4.0, 'Top end of the touch-strip shelf (KiCad y)'),
     ('strip_y1', 26.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
     ('strip_skin', 0.8, 'Plastic over the touch pads'),
-    ('strip_slope', 45.0, 'Slope of the shelf side wall, degrees from vertical'),
+    ('strip_slope', 25.0, 'Slope of the shelf side wall, degrees from vertical'),
     ('ramp_t', 0.8, 'Inner wall under the groove ramp: thickness at its foot on the board'),
     ('groove_y0', 0.6, 'Top end of the groove, where it has risen back to the surface (KiCad y)'),
     ('groove_y1', 34.5, 'Bottom end of the groove, just above the A button (KiCad y)'),
