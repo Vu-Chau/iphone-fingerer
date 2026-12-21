@@ -372,7 +372,7 @@ sizes (SuperMini, dial, A/B buttons, JST socket) with calipers before printing.
 - Check whether this SuperMini has an always-on power LED; if so, remove its resistor to save battery.
 - Confirm the dial's height above the board.
 - Test the touch-strip timing and BLE range with the cell glued behind the antenna end.
-- Case: update for rev 3 (module and USB-C at the bottom, LEDs at the top edge, reset between A and B).
+- Case: find where the SuperMini's LEDs sit and shrink the thin window to match; print a test and check the fit.
 
 ## How the design files are made
 
