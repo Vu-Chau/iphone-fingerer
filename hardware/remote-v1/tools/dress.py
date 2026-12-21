@@ -32,20 +32,23 @@ def blocks(src, head):
 s = re.sub(r'\n\t\(gr_(text|poly|line|circle|rect)[^\n]*' + TAG + r'[^\n]*', '', s)
 
 # 2. footprints
+import board  # noqa: shares the page offset
+OX, OY = board.OX, board.OY
 MOVE = {}  # placement lives in board.py
 TS_Y = {'TS1': 25.6, 'TS2': 30.6, 'TS3': 35.6, 'TS4': 40.6}
 out = []; last = 0
 for a, b in list(blocks(s, 'footprint')):
     fp = s[a:b]
     ref = re.search(r'\(property "Reference" "([^"]+)"', fp).group(1)
+    done = 'remote-v1:TouchSlider' in fp[:80]  # already a chevron pad: leave it
     front = re.search(r'^\(footprint "[^"]*"\s*\(layer "F\.Cu"\)', fp) is not None
     if ref in MOVE:
         fp = re.sub(r'(\(uuid "[^"]+"\)\s*\(at )[-\d.]+ [-\d.]+', lambda m: m.group(1) + '%g %g' % MOVE[ref], fp, 1)
-    if ref in TS_Y:
+    if ref in TS_Y and not done:
         net = re.search(r'\(net "[^"]+"\)', fp).group(0)
         head = re.match(r'\(footprint "[^"]*"\s*\(layer "F\.Cu"\)\s*\(uuid "[^"]+"\)\s*\(at [^)]*\)', fp).group(0)
         head = head.replace('TestPoint:TestPoint_Pad_4.0x4.0mm', 'remote-v1:TouchSlider_Chevron_Segment')
-        head = re.sub(r'\(at [^)]*\)', '(at 3.25 %g)' % TS_Y[ref], head)
+        head = re.sub(r'\(at [^)]*\)', '(at %g %g)' % (3.25 + OX, TS_Y[ref] + OY), head)
         props = re.findall(r'\n\t\(property .*?\n\t\)', fp, re.S)
         fp = head + ''.join(props) + '\n\t' + chevron.body(U).replace('{NET}', ' ' + net) + '\n\t(embedded_fonts no)\n)'
     if True:  # hide silkscreen refs on both sides: labels say what matters, the Fab layer keeps the refs
@@ -54,33 +57,52 @@ for a, b in list(blocks(s, 'footprint')):
     out.append(s[last:a]); out.append(fp); last = b
 s = ''.join(out) + s[last:]
 
-# 3. labels and logo
+# 3. labels and logo (board coordinates; OX, OY move them onto the page)
 def text(t, x, y, size=0.8, rot=0, layer='F.SilkS', bold=False, just=''):
     th = round(size * (0.2 if bold else 0.15), 3)
     j = ' '.join(filter(None, [just, 'mirror' if layer.startswith('B.') else '']))
     jj = f' (justify {j})' if j else ''
-    return (f'\t(gr_text "{t}" (at {x:g} {y:g} {rot:g}) (layer "{layer}"){O()} '
+    return (f'\t(gr_text "{t}" (at {x + OX:g} {y + OY:g} {rot:g}) (layer "{layer}"){O()} '
             f'(effects (font (size {size:g} {size:g}) (thickness {th:g}){" (bold yes)" if bold else ""}){jj}))\n')
 def poly(pts, layer='F.SilkS', w=0.15, fill='no'):
-    p = ' '.join(f'(xy {x:g} {y:g})' for x, y in pts)
+    p = ' '.join(f'(xy {x + OX:g} {y + OY:g})' for x, y in pts)
     return f'\t(gr_poly (pts {p}) (stroke (width {w:g}) (type solid)) (fill {fill}) (layer "{layer}"){O()})\n'
+def rect(x0, y0, x1, y1, layer='F.SilkS', w=0.15):
+    return (f'\t(gr_rect (start {x0 + OX:g} {y0 + OY:g}) (end {x1 + OX:g} {y1 + OY:g}) (stroke (width {w:g}) '
+            f'(type default)) (fill no) (layer "{layer}"){O()})\n')
+def circle(cx, cy, r, layer='F.SilkS', w=0.15):
+    return (f'\t(gr_circle (center {cx + OX:g} {cy + OY:g}) (end {cx + r + OX:g} {cy + OY:g}) (stroke (width {w:g}) '
+            f'(type default)) (fill no) (layer "{layer}"){O()})\n')
+def tri(x, y, d, s=0.8):
+    """Filled arrowhead with its tip at (x, y), pointing d = up/down/left/right."""
+    v = {'up': [(x, y), (x - s, y + s), (x + s, y + s)], 'down': [(x, y), (x - s, y - s), (x + s, y - s)],
+         'left': [(x, y), (x + s, y - s), (x + s, y + s)], 'right': [(x, y), (x - s, y - s), (x - s, y + s)]}[d]
+    return poly(v, fill='yes', w=0.1)
 g = ''
-# wheel slot: the wheel on the encoder shaft dips through the board, as in a mouse
-g += (f'\t(gr_rect (start 6.5 25) (end 12.5 37) (stroke (width 0.1) (type default)) (fill no) '
-      f'(layer "Edge.Cuts"){O()})\n')
-for y0, sgn in ((23.9, -1), (38.1, 1)):  # scroll arrows at the slot ends
-    g += poly([(8.7, y0), (10.3, y0), (9.5, y0 + sgn * 0.9)], fill='yes', w=0.1)
-# mode switch: positions top to bottom
-g += text('MODE', 23.6, 36.4, 0.8, bold=True)
-for t, y in (('PAD', 38.2), ('ALL', 41.9), ('WHL', 45.6)):
-    g += text(t, 25.4, y, 0.8, just='right')
-# buttons, LEDs, reset, debug
-g += text('A', 10, 41.9, 1.0, bold=True) + text('B', 20, 41.9, 1.0, bold=True)
-g += text('RST', 15, 49.2, 0.8) + text('CHG', 5, 50.8, 0.8) + text('BLE', 25, 50.8, 0.8)
-g += text('SWD', 10.9, 57.5, 0.8, just='right')
-# wordmark along the right edge, under the status LED
-g += text('SWIPER', 27.7, 58.6, 1.4, rot=90, bold=True)
-# back: logo, a chevron mark and the build line
+# touch strip (left edge): frame and label
+g += rect(0.6, 22.2, 5.9, 44.0) + text('SWIPE', 3.25, 21.2, 0.8, bold=True)
+# wheel (right edge): the slot it turns in, a frame and scroll arrows
+g += (f'\t(gr_rect (start {21.5 + OX:g} {25 + OY:g}) (end {27.5 + OX:g} {37 + OY:g}) (stroke (width 0.1) '
+      f'(type default)) (fill no) (layer "Edge.Cuts"){O()})\n')
+g += rect(21.0, 24.5, 28.0, 37.5)
+g += text('SCROLL', 24.5, 22.6, 0.8, bold=True) + tri(24.5, 23.3, 'up', 0.6) + tri(24.5, 38.7, 'down', 0.6)
+# D-pad: ring and direction arrows around the five buttons
+CX, CY = 15, 47
+g += circle(CX, CY, 7.4)
+g += tri(CX, CY - 6.8, 'up', 0.6) + tri(CX, CY + 6.8, 'down', 0.6)
+g += tri(CX - 6.8, CY, 'left', 0.6) + tri(CX + 6.8, CY, 'right', 0.6)
+# mode switch, right edge under the wheel
+for t, y in (('PAD', 39.9), ('ALL', 43.4), ('WHL', 46.9)):
+    g += text(t, 25.1, y, 0.8, just='right')
+g += text('MODE', 27, 50.0, 0.8, bold=True)
+# LEDs
+g += text('CHG', 5, 61, 0.8) + text('BLE', 25, 61, 0.8)
+# custom buttons
+g += text('A', 8, 53.6, 1.0, bold=True) + text('B', 22, 53.6, 1.0, bold=True)
+# wordmark under the D-pad
+g += text('SWIPER', 15, 62.6, 1.4, bold=True)
+# back: reset and debug labels, logo, a chevron mark and the build line
+g += text('RST', 25, 69.6, 0.8, layer='B.SilkS') + text('SWD', 15, 26.8, 0.8, layer='B.SilkS')
 g += text('SWIPER', 15, 11, 3.0, layer='B.SilkS', bold=True)
 g += text('wireless scroll remote', 15, 14.6, 0.9, layer='B.SilkS')
 g += text('rev 1  ·  2026-12  ·  nRF52840', 15, 16.6, 0.8, layer='B.SilkS')

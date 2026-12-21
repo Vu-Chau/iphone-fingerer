@@ -145,14 +145,14 @@
    "symbol": "Connector_Generic:Conn_01x05",
    "comment": "SWD",
    "block": "mcusup",
-   "footprint": "Connector_PinHeader_1.27mm:PinHeader_1x05_P1.27mm_Vertical"
+   "footprint": "Connector_PinHeader_1.27mm:PinHeader_1x05_P1.27mm_Vertical_SMD_Pin1Left"
   },
   {
    "ref": "SW4",
    "symbol": "Switch:SW_Push",
    "comment": "RESET",
    "block": "mcusup",
-   "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
   },
   {
    "ref": "R9",
@@ -171,14 +171,49 @@
   {
    "ref": "SW1",
    "symbol": "Switch:SW_Push",
-   "comment": "BUTTON 1",
+   "comment": "D-pad OK",
    "block": "ui",
-   "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
   },
   {
    "ref": "SW2",
    "symbol": "Switch:SW_Push",
-   "comment": "BUTTON 2",
+   "comment": "D-pad UP",
+   "block": "ui",
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
+  },
+  {
+   "ref": "SW6",
+   "symbol": "Switch:SW_Push",
+   "comment": "D-pad DOWN",
+   "block": "ui",
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
+  },
+  {
+   "ref": "SW7",
+   "symbol": "Switch:SW_Push",
+   "comment": "D-pad LEFT",
+   "block": "ui",
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
+  },
+  {
+   "ref": "SW8",
+   "symbol": "Switch:SW_Push",
+   "comment": "D-pad RIGHT",
+   "block": "ui",
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P"
+  },
+  {
+   "ref": "SW9",
+   "symbol": "Switch:SW_Push",
+   "comment": "A (custom)",
+   "block": "ui",
+   "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
+  },
+  {
+   "ref": "SW10",
+   "symbol": "Switch:SW_Push",
+   "comment": "B (custom)",
    "block": "ui",
    "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
   },
@@ -299,7 +334,12 @@
    "ENC1.C",
    "D1.1",
    "J3.5",
-   "SW5.3"
+   "SW5.3",
+   "SW6.2",
+   "SW7.2",
+   "SW8.2",
+   "SW9.2",
+   "SW10.2"
   ],
   "CC1": [
    "J1.A5",
@@ -375,14 +415,6 @@
    "SW4.1",
    "J3.4"
   ],
-  "BTN1": [
-   "U1.10",
-   "SW1.1"
-  ],
-  "BTN2": [
-   "U1.8",
-   "SW2.1"
-  ],
   "ENC_A": [
    "U1.13",
    "ENC1.A",
@@ -426,6 +458,34 @@
    "U1.4",
    "SW5.4",
    "R15.2"
+  ],
+  "BTN_OK": [
+   "U1.10",
+   "SW1.1"
+  ],
+  "BTN_UP": [
+   "U1.8",
+   "SW2.1"
+  ],
+  "BTN_DOWN": [
+   "U1.22",
+   "SW6.1"
+  ],
+  "BTN_LEFT": [
+   "U1.24",
+   "SW7.1"
+  ],
+  "BTN_RIGHT": [
+   "U1.23",
+   "SW8.1"
+  ],
+  "BTN_A": [
+   "U1.29",
+   "SW9.1"
+  ],
+  "BTN_B": [
+   "U1.38",
+   "SW10.1"
   ]
  },
  "overwrite": true,
