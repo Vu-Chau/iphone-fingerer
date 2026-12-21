@@ -65,6 +65,36 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
   SCROLL and arrows, the D-pad ring with arrows, MODE with PAD / ALL / WHL, A, B, CHG and
   BLE. The Fab layer keeps the reference designators.
 
+## Routing
+
+The owner asked for the board to be routed two ways so they can be compared (21 December 2026):
+
+- **Copy A, `remote-v1-fr.kicad_pcb`:** routed by Freerouting 2.4.1, then reviewed. Two corner
+  ground pins of the module were joined by hand. Result: all nets connected, DRC clean apart
+  from the USB-C silkscreen note and one starved thermal on the mode-switch placeholder.
+- **Copy B, `remote-v1-hand.kicad_pcb`:** routed by hand.
+- `remote-v1.kicad_pcb` stays unrouted until one copy is chosen.
+
+Rules used for both:
+
+| Rule | Value | Why |
+|---|---|---|
+| Signal traces | 0.2 mm, 0.2 mm clearance | Standard 2-layer fab |
+| Power class (VBUS, VBAT, VSYS, VDD, DCCH, GND) | 0.3 mm, 0.6/0.3 mm vias | Charge current is about 150 mA. 0.4 mm could not leave the module's 0.8 mm pin pitch. |
+| USB class (USB_DP, USB_DN) | 0.25 mm | Full-speed USB tolerates the long run up the right edge. |
+| Minimum trace | 0.127 mm | Allows Freerouting's neck-downs at fine-pitch pads. JLCPCB's 2-layer minimum. |
+| Antenna keep-out | No copper in the top 5 mm of the board, both layers | Keeps the module's antenna clear. |
+| Touch keep-out | No ground pour under or around the touch strip | Ground there would swamp the finger's signal. |
+| Ground pour | Both layers, below the antenna keep-out | Return path and shielding. |
+
+The USB protection chip (U4) sits to the right of USB-C so D+ and D- run up the right edge,
+and the CC resistors sit on the left.
+
+Freerouting is the official v2.4.1 Windows release (GitHub, SHA-256 checked), unpacked
+without installing. Adom's own installer for it failed with a Windows installer error.
+The steps: `tools/specctra.py export`, Freerouting, `tools/specctra.py import`,
+`tools/pour.py`, then `kicad-cli pcb drc --refill-zones`.
+
 ## Firmware notes
 
 - Buttons use the nRF's internal pull-ups and pull to ground.
@@ -78,7 +108,7 @@ The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
 - Pick the real SP3T slide switch and draw its footprint.
 - Confirm the PEC11R pinout and mounting lugs against the EC11E footprint, and choose the wheel.
 - Check that the battery fits behind the board, away from the antenna.
-- Route the board, pour ground with an antenna keep-out, then run DRC.
+- Choose between the Freerouting copy and the hand-routed copy.
 - Check the 10 µH DCCH inductor against the MDBT50Q datasheet.
 
 ## How the design files are made

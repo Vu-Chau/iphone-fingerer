@@ -18,7 +18,8 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  'SW9': (8, 57, 0, 'top'), 'SW10': (22, 57, 0, 'top'),
  'D2': (5, 62.5, 0, 'top'), 'R4': (5, 65, 0, 'top'),
  'D1': (25, 62.5, 0, 'top'), 'R9': (25, 65, 0, 'top'),
- 'U4': (6, 70, 0, 'top'), 'R1': (24, 70, 0, 'top'), 'R2': (24, 71.8, 0, 'top'),
+ # USB: ESD array on the right, next to the D+/D- run up the right edge; CC resistors on the left
+ 'U4': (24.5, 70, 0, 'top'), 'R1': (6, 69.5, 0, 'top'), 'R2': (6, 71.3, 0, 'top'),
  'J1': (15, 74.4, 0, 'top'),
  # back
  'J3': (15, 22, 90, 'bottom'), 'SW4': (25, 67.4, 0, 'bottom'),
