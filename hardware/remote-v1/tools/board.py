@@ -9,9 +9,9 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  'C3': (19.7, 19.6, 90, 'top'), 'C6': (21.8, 19.6, 90, 'top'),
  # touch strip on the left edge: four nested chevrons at 5 mm pitch
  'TS1': (3.25, 25.6, 0, 'top'), 'TS2': (3.25, 30.6, 0, 'top'), 'TS3': (3.25, 35.6, 0, 'top'), 'TS4': (3.25, 40.6, 0, 'top'),
- # wheel: encoder body in the middle, shaft points right over the slot, axis at y = 31
- 'ENC1': (8.5, 33.5, 0, 'top'),
- 'SW5': (27, 39.6, 0, 'top'),
+    # side wheel: upright encoder whose 20 mm wheel overhangs the right edge by 2 mm, shaft at (22, 30.5)
+ 'ENC1': (19.5, 38, 90, 'top'),
+ 'SW5': (27, 41.5, 0, 'top'),
  # D-pad around (15, 47); OK in the middle
  'SW1': (15, 47, 0, 'top'), 'SW2': (15, 43, 0, 'top'), 'SW6': (15, 51, 0, 'top'),
  'SW7': (10.4, 47, 90, 'top'), 'SW8': (19.6, 47, 90, 'top'),
@@ -24,7 +24,7 @@ P = {  # ref: (x, y, rotation, side), mm from the board's top-left corner, +y do
  'J3': (15, 22, 90, 'bottom'), 'SW4': (25, 67.4, 0, 'bottom'),
  'U2': (7, 46.5, 0, 'bottom'), 'R3': (5, 51, 0, 'bottom'), 'C1': (3.8, 46.5, 90, 'bottom'),
  'C2': (10.6, 43.8, 0, 'bottom'),
- 'Q1': (22, 46.5, 0, 'bottom'), 'D3': (24.8, 52, 90, 'bottom'), 'R5': (27.2, 50.5, 90, 'bottom'),
+ 'Q1': (22, 46.5, 0, 'bottom'), 'D3': (24.8, 52, 90, 'bottom'), 'R5': (27.2, 52.5, 90, 'bottom'),
  'R12': (9, 41, 0, 'bottom'), 'R13': (12, 41, 0, 'bottom'), 'R14': (18, 41, 0, 'bottom'), 'R15': (21, 41, 0, 'bottom'),
  'J2': (15, 51.8, 180, 'bottom'),
 }

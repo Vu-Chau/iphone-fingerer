@@ -81,20 +81,21 @@ def tri(x, y, d, s=0.8):
 g = ''
 # touch strip (left edge): frame and label
 g += rect(0.6, 22.2, 5.9, 44.0) + text('SWIPE', 3.25, 21.2, 0.8, bold=True)
-# wheel (right edge): the slot it turns in, a frame and scroll arrows
-g += (f'\t(gr_rect (start {21.5 + OX:g} {25 + OY:g}) (end {27.5 + OX:g} {37 + OY:g}) (stroke (width 0.1) '
-      f'(type default)) (fill no) (layer "Edge.Cuts"){O()})\n')
-g += rect(21.0, 24.5, 28.0, 37.5)
-g += text('SCROLL', 24.5, 22.6, 0.8, bold=True) + tri(24.5, 23.3, 'up', 0.6) + tri(24.5, 38.7, 'down', 0.6)
+# side wheel (right edge): outline of the half of the wheel over the board, SCROLL and arrows
+WX, WY, WR = 22, 30.5, 10
+g += (f'\t(gr_arc (start {WX - WR / 2 + OX:g} {WY - WR * 0.866 + OY:g}) (mid {WX - WR + OX:g} {WY + OY:g}) '
+      f'(end {WX - WR / 2 + OX:g} {WY + WR * 0.866 + OY:g}) (stroke (width 0.15) (type default)) '
+      f'(layer "F.SilkS"){O()})\n')
+g += text('SCROLL', 10.4, WY, 0.8, rot=90, bold=True) + tri(10.4, WY - 4.6, 'up', 0.6) + tri(10.4, WY + 4.6, 'down', 0.6)
 # D-pad: ring and direction arrows around the five buttons
 CX, CY = 15, 47
 g += circle(CX, CY, 7.4)
 g += tri(CX, CY - 6.8, 'up', 0.6) + tri(CX, CY + 6.8, 'down', 0.6)
 g += tri(CX - 6.8, CY, 'left', 0.6) + tri(CX + 6.8, CY, 'right', 0.6)
 # mode switch, right edge under the wheel
-for t, y in (('PAD', 39.9), ('ALL', 43.4), ('WHL', 46.9)):
+for t, y in (('PAD', 41.8), ('ALL', 45.3), ('WHL', 48.8)):
     g += text(t, 25.1, y, 0.8, just='right')
-g += text('MODE', 27, 50.0, 0.8, bold=True)
+g += text('MODE', 27, 51.9, 0.8, bold=True)
 # LEDs
 g += text('CHG', 5, 61, 0.8) + text('BLE', 25, 61, 0.8)
 # custom buttons

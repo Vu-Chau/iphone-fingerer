@@ -1,0 +1,91 @@
+# Swiper remote: hardware requirements
+
+This is the living requirements document for the swiper remote PCB. It is updated and
+committed every time a decision changes (owner, 21 December 2026). Commits stay local on
+The owner's PC and are not pushed.
+
+Last updated: 21 December 2026.
+
+## What it is for
+
+A small wireless remote that scrolls and swipes an iPhone. The owner hangs the phone overhead
+while lying in bed and holds the remote like a TV remote, so the arms can stay stretched
+out. It works with TikTok, Instagram and other apps through iOS AssistiveTouch, as the
+Windows prototype in `iPhoneButtonRemote/` proved.
+
+## User requirements
+
+| # | Requirement | Source |
+|---|---|---|
+| U1 | Keep the cost down. | Owner, 21 Dec |
+| U2 | Rechargeable battery, charged over USB-C. | Owner, 21 Dec |
+| U3 | Low power: ideally about a year per charge. A bigger battery is acceptable. | Owner, 21 Dec |
+| U4 | A smooth scroll wheel with no clicks, like a small mouse wheel. | Owner, 21 Dec |
+| U5 | Small and light enough to hold comfortably while lying in bed. | Owner, 21 Dec |
+| U6 | Both a touch strip and the wheel. | Owner, 21 Dec |
+| U7 | A 3-position switch: strip only, both, wheel only. | Owner, 21 Dec |
+| U8 | The strip and the wheel on opposite sides of the board, not side by side. | Owner, 21 Dec |
+| U9 | The wheel at the right edge of the board, turning on its side and poking out of the edge. | Owner, 21 Dec |
+| U10 | Four direction buttons (D-pad). | Owner, 21 Dec |
+| U11 | Keep A and B as extra custom buttons. A slightly longer board is fine for this. | Owner, 21 Dec |
+| U12 | Silkscreen markings for the wheel and the strip, and an aesthetic touch overall. | Owner, 21 Dec |
+| U13 | The board sits neatly centred in the drawings. | Owner, 21 Dec |
+| U14 | Not tied to ESP32; any chip is fine. | Owner, 21 Dec |
+
+The owner has a spare 3.7 V 160 mAh LiPo (LJ 402030-160) to use first.
+
+## Design decisions
+
+| Area | Decision | Why |
+|---|---|---|
+| Chip | nRF52840 module, Raytac MDBT50Q-1MV2, powered straight from the battery through VDDH | Lowest power for BLE HID. ESP32-C3 was rejected because it would last weeks, not months, on the same cell. |
+| Battery life | About 3 to 4 months on the 160 mAh cell. A 400 to 500 mAh cell (for example a 502535) gives about a year. | Estimate, to be measured on the dev board. |
+| Charger | MCP73831, R3 = 6.8 kΩ for about 150 mA. Change R3 to 2.2 kΩ for a 400 to 500 mAh cell. | Cheap, simple, one cell. |
+| Power path | AO3401A P-FET, B5819W Schottky and a 100 kΩ gate pull-down share the load between USB and the battery. | The remote keeps working while charging. |
+| USB | USB-C (HRO TYPE-C-31-M-12), 5.1 kΩ CC resistors, USBLC6-2SC6 protection, wired to the nRF's native USB. | Charging and firmware updates. |
+| Battery level | Read inside the nRF (VDDHDIV5). No divider resistors. | Saves parts and leakage. |
+| Wheel | Bourns PEC11R-4015F-N0024: upright, no detents, no push switch, 24 pulses. A 20 mm knurled wheel on its shaft overhangs the right edge by about 2 mm, so the thumb rolls it along the side. Shaft centre at (22, 30.5) mm. | Meets U4 and U9. A side wheel keeps the board whole (no slot), leaves the middle free and suits a remote grip. The footprint is the Alps EC11E one, which is pin-compatible. Check against the PEC11R drawing before ordering. |
+| Touch strip | Four nested chevron pads at 5 mm pitch on AIN0 to AIN3 (P0.02 to P0.05), sensed by the nRF with no touch IC, covered by solder mask. | Cheap. Reads as a "swipe up" arrow. |
+| Mode switch | SP3T slide switch (strip / both / wheel) with 1 MΩ pull-ups. Footprint is still a 1x04 header placeholder. | U7. Pick the real switch before ordering. |
+| D-pad | Five Omron B3U-1000P-size buttons (up, down, left, right, OK) in a ring. | U10. Small so the cross fits. Full-size buttons would add about 8 mm of length. |
+| A and B | Two full-size TS-1187A buttons below the D-pad, free for custom actions. | U11. |
+| LEDs | Red charge LED (CHG) and blue status LED (BLE). | |
+| Back | Reset button and an SMD 1.27 mm SWD header. | Rarely used, so kept off the front. |
+| Clock | No 32 kHz crystal: the nRF's internal RC is used. | Fewer parts. Add one if BLE timing proves poor. |
+
+## Board
+
+- 30 × 78 mm, 2 layers, 6 mm corner radius, centred on the A4 drawing page.
+- Front, top to bottom: module with the antenna at the top edge, the strip on the left edge,
+  the side wheel on the right edge, the D-pad, the mode switch on the right edge, A and B,
+  the LEDs and the SWIPER wordmark, then USB-C at the bottom edge.
+- Back: charger and power path, the battery connector (JST PH, SMD), reset, SWD and the
+  SWIPER logo.
+- Silkscreen: part numbers are hidden. The front has a SWIPE frame, a wheel outline with
+  SCROLL and arrows, the D-pad ring with arrows, MODE with PAD / ALL / WHL, A, B, CHG and
+  BLE. The Fab layer keeps the reference designators.
+
+## Firmware notes
+
+- Buttons use the nRF's internal pull-ups and pull to ground.
+- Module pins: BTN_OK U1.10, BTN_UP U1.8, BTN_DOWN U1.22 (P0.06), BTN_LEFT U1.24 (P0.08),
+  BTN_RIGHT U1.23 (P0.07), BTN_A U1.29 (P0.12), BTN_B U1.38 (P0.16). See `remote-v1/tools/remote-v1.netlist.json`
+  for every connection.
+- Send the wheel and strip as pointer drags, not wheel counts, as the prototype found.
+
+## Open items
+
+- Pick the real SP3T slide switch and draw its footprint.
+- Confirm the PEC11R pinout and mounting lugs against the EC11E footprint, and choose the wheel.
+- Check that the battery fits behind the board, away from the antenna.
+- Route the board, pour ground with an antenna keep-out, then run DRC.
+- Check the 10 µH DCCH inductor against the MDBT50Q datasheet.
+
+## How the design files are made
+
+- `remote-v1/tools/remote-v1.netlist.json` is the source of the schematic. `schgen.py`
+  turns it into `remote-v1.kicad_sch`, and `check.py` compares kicad-cli's netlist with it.
+- `remote-v1/tools/board.py` holds the placement and board size. Adom's bridge
+  (`kicad_build_board`) builds the board from it, with the board closed in KiCad.
+- `remote-v1/tools/dress.py` adds the chevron pads, labels, frames and logo. It is safe to
+  run more than once.

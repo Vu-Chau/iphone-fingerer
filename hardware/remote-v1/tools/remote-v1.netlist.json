@@ -220,9 +220,9 @@
   {
    "ref": "ENC1",
    "symbol": "Device:RotaryEncoder",
-   "comment": "PEC09-2015F-N0015 smooth wheel",
+   "comment": "PEC11R-4015F-N0024 smooth side wheel",
    "block": "ui",
-   "footprint": "Rotary_Encoder:RotaryEncoder_Bourns_Horizontal_PEC09-2xxxF-Nxxxx"
+   "footprint": "Rotary_Encoder:RotaryEncoder_Alps_EC11E_Vertical_H20mm"
   },
   {
    "ref": "R12",
