@@ -29,10 +29,10 @@ def blocks(src, head):
         yield i + 1, j + 1; i = j
 
 # 1. drop earlier dress graphics
-s = re.sub(r'\n\t\(gr_(text|poly|line|circle)[^\n]*' + TAG + r'[^\n]*', '', s)
+s = re.sub(r'\n\t\(gr_(text|poly|line|circle|rect)[^\n]*' + TAG + r'[^\n]*', '', s)
 
 # 2. footprints
-MOVE = {'SW1': (9.5, 45.5), 'SW2': (20.5, 45.5), 'C2': (10.6, 43.8)}
+MOVE = {}  # placement lives in board.py
 TS_Y = {'TS1': 25.6, 'TS2': 30.6, 'TS3': 35.6, 'TS4': 40.6}
 out = []; last = 0
 for a, b in list(blocks(s, 'footprint')):
@@ -65,19 +65,21 @@ def poly(pts, layer='F.SilkS', w=0.15, fill='no'):
     p = ' '.join(f'(xy {x:g} {y:g})' for x, y in pts)
     return f'\t(gr_poly (pts {p}) (stroke (width {w:g}) (type solid)) (fill {fill}) (layer "{layer}"){O()})\n'
 g = ''
+# wheel slot: the wheel on the encoder shaft dips through the board, as in a mouse
+g += (f'\t(gr_rect (start 6.5 25) (end 12.5 37) (stroke (width 0.1) (type default)) (fill no) '
+      f'(layer "Edge.Cuts"){O()})\n')
+for y0, sgn in ((23.9, -1), (38.1, 1)):  # scroll arrows at the slot ends
+    g += poly([(8.7, y0), (10.3, y0), (9.5, y0 + sgn * 0.9)], fill='yes', w=0.1)
 # mode switch: positions top to bottom
-g += text('MODE', 27, 23.2, 0.8, bold=True)
-for t, y in (('PAD', 25.8), ('ALL', 31.0), ('WHL', 35.2)):
-    g += text(t, 25.1, y, 0.8, just='right')
+g += text('MODE', 23.6, 36.4, 0.8, bold=True)
+for t, y in (('PAD', 38.2), ('ALL', 41.9), ('WHL', 45.6)):
+    g += text(t, 25.4, y, 0.8, just='right')
 # buttons, LEDs, reset, debug
-g += text('A', 9.5, 41.9, 1.0, bold=True) + text('B', 20.5, 41.9, 1.0, bold=True)
+g += text('A', 10, 41.9, 1.0, bold=True) + text('B', 20, 41.9, 1.0, bold=True)
 g += text('RST', 15, 49.2, 0.8) + text('CHG', 5, 50.8, 0.8) + text('BLE', 25, 50.8, 0.8)
 g += text('SWD', 10.9, 57.5, 0.8, just='right')
-# wheel arrows either side of the encoder shaft hint the scroll direction
-for y0, sgn in ((22.6, -1), (39.4, 1)):
-    g += poly([(14.2, y0), (15.8, y0), (15, y0 + sgn * 0.9)], fill='yes', w=0.1)
-# wordmark along the right edge
-g += text('SWIPER', 27.6, 43.8, 1.5, rot=90, bold=True)
+# wordmark along the right edge, under the status LED
+g += text('SWIPER', 27.7, 58.6, 1.4, rot=90, bold=True)
 # back: logo, a chevron mark and the build line
 g += text('SWIPER', 15, 11, 3.0, layer='B.SilkS', bold=True)
 g += text('wireless scroll remote', 15, 14.6, 0.9, layer='B.SilkS')

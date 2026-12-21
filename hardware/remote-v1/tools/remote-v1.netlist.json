@@ -184,10 +184,10 @@
   },
   {
    "ref": "ENC1",
-   "symbol": "Device:RotaryEncoder_Switch",
-   "comment": "PEC11R no-detent wheel",
+   "symbol": "Device:RotaryEncoder",
+   "comment": "PEC09-2015F-N0015 smooth wheel",
    "block": "ui",
-   "footprint": "Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"
+   "footprint": "Rotary_Encoder:RotaryEncoder_Bourns_Horizontal_PEC09-2xxxF-Nxxxx"
   },
   {
    "ref": "R12",
@@ -297,7 +297,6 @@
    "SW2.2",
    "SW4.2",
    "ENC1.C",
-   "ENC1.S2",
    "D1.1",
    "J3.5",
    "SW5.3"
@@ -393,10 +392,6 @@
    "U1.14",
    "ENC1.B",
    "R13.2"
-  ],
-  "ENC_SW": [
-   "U1.12",
-   "ENC1.S1"
   ],
   "LED_STATUS": [
    "U1.3",
