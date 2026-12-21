@@ -63,6 +63,8 @@ DEFAULTS = [
     ('ramp_t', 0.8, 'Inner wall under the groove ramp: thickness at its foot on the board'),
     ('groove_y0', -3.0, 'Top end of the groove (KiCad y); past the case end, so it runs out through the top'),
     ('strip_end_t', 1.0, 'Wall closing the bottom end of the groove'),
+    ('mark_w', 0.6, 'Width of the engraved border around the touch area'),
+    ('mark_d', 0.2, 'Depth of the engraved border (leaves 0.6 mm over the pads)'),
     ('groove_y1', 33.5, 'Bottom end of the groove, just above the A button (KiCad y)'),
     ('cap_clr', 0.25, 'Gap around each button cap in its hole (FDM: 0.25 so caps slide freely)'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
@@ -274,6 +276,12 @@ def build():
     e = P['strip_end_t']
     fill = Part.Face(Part.makePolygon(fp + [fp[0]])).extrude(V(0, gy1 - gy0 + e, 0)).translated(V(0, gy0 - e, 0))
     shell = shell.fuse(fill.common(body)).removeSplitter().cut(groove)
+    # engraved border on the groove floor marking the touch area (pads x 0.76 to 5.84,
+    # y 4.56 to 25.74); over the pads it only thins the skin, which does no harm
+    mx0, mx1, my0, my1, mw = -0.3, 5.6, 4.0, 26.3, P['mark_w']
+    mark = rbox(mx0, L - my1, mx1 - mx0, my1 - my0, 1.0, zs - P['mark_d'], P['mark_d'] + 0.5).cut(
+        rbox(mx0 + mw, L - my1 + mw, mx1 - mx0 - 2 * mw, my1 - my0 - 2 * mw, 0.4, zs - 1, 2))
+    shell = shell.cut(mark)
     step('5. Touch-strip groove: 0.8 mm over the pads, straight walls, open at the left edge and the top', shell)
 
     # posts that clamp the board from above
