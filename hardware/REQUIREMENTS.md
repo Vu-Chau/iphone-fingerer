@@ -141,6 +141,52 @@ on 21 December 2026. Everything is in stock except:
 The SP3T mode switch is now chosen: MSK13C02 (C2681567), a side-slide SMD switch. Its footprint
 still replaces the placeholder header.
 
+## Case
+
+The owner asked for a 3D-printable case on 21 December 2026: comfortable in one hand while lying in
+bed, good-looking, printed in PETG or PLA, two shells with openings for every control.
+
+| Area | Decision | Why |
+|---|---|---|
+| Tool | FreeCAD 26.3 with the KiCad StepUp workbench, driven by a Python script (`case/swiper_case.py`) | Free, parametric, industrial-style CAD that the owner can open and edit, and it reads KiCad's STEP directly. Chosen over CadQuery for the live, clickable model. |
+| Source of sizes | Every dimension is a named cell in the `Params` sheet of `case/swiper-case.FCStd`. Change a cell, run the script, and the whole case rebuilds. | Easy to adjust after a test print. |
+| Board reference | Copy A (`remote-v1-fr.kicad_pcb`) exported as `case/board/remote-v1-fr.step`, origin at the board's bottom-left corner. | The case is checked against the real parts. |
+| Size | 34.2 × 82.2 mm. 14.2 mm thick over most of it, 27.8 mm at the wheel housing. | Board 30 × 78 mm, 0.3 mm gap, 1.8 mm walls. |
+| Split | Two shells meeting at the board's top surface. The bottom shell has a 1.6 mm lip with four small snap bumps; the top shell has a matching rebate. No screws. | The board has no mounting holes. It is clamped between six posts in the top shell and ledges in the bottom shell. |
+| Wheel | Printed 22 mm knurled wheel with a D bore for the PEC11R's 6 mm flatted shaft. It sits 11.8 to 16.8 mm above the board in a round housing and shows through a window in the right side, inside a 1.5 mm thumb recess. It stands 0.9 mm proud of the side wall, 2.4 mm proud of the recess. | The PEC11R-4015F is the upright (rear-facing pins) version, so the wheel lies flat and its rim rolls along the right edge, as U9 asks. Trim the encoder shaft to 16.8 mm above the board (11.5 mm of its 15 mm). |
+| Touch strip | The left edge beside the strip is a lowered shelf with 0.8 mm of plastic over the pads, touching the board, with a sloped inner side. | Any air gap weakens the touch signal. The shelf doubles as a thumb guide. |
+| Buttons | Seven printed caps (OK, four arrows, A, B) with flanges under the deck and a nub on each switch. They stand 1.2 mm above the deck. | The B3U and TS-1187A switches sit too low to reach through the deck. |
+| Battery | The LJ 402030 lies across the board under it, between the SWD header and the battery connector (board y 26 to 46), 1.4 mm below the board. The bay is 0.4 mm wider each side than the rest of the inside. | The only place a 30 × 20 mm cell fits clear of the antenna and the tall connectors. |
+| Openings | USB-C (9.6 × 3.8 mm), mode-switch slot with a thumb recess, two 1.6 mm light holes over the LEDs, a reset pin hole in the floor. | |
+| Printing | Top shell upright on its open face (the deck bridges); bottom shell on its floor; wheel and caps flat, caps upside down. PETG, 0.2 mm layers, 3 walls. | No supports except inside the wheel housing if the slicer asks. |
+
+Live editing: The owner keeps one FreeCAD window open (owner, 21 December 2026: no closing and reopening).
+`case/live_link.py`, run once inside FreeCAD, lets Claude rebuild the case in that window. With
+`SWIPER_STEP_SECONDS` set, the build pauses after each feature so it can be watched, and
+`SWIPER_FRESH=1` starts from a blank document (the owner asked for about 3 seconds per step).
+
+The wheel's position, height and size are all in the Params sheet (`wheel_x`, `wheel_y`,
+`wheel_z`, `wheel_d`, `enc_body_h`, `enc_bush_h`), so the case follows the board when the
+encoder changes. The owner asked (21 December 2026) whether the wheel can sit level with the top
+instead of in a tall housing, and noted that the wheel and the D-pad crowd each other. The board
+thread is reworking both.
+
+Files: `case/swiper_case.py` (the model), `case/swiper-case.FCStd` (open in FreeCAD),
+`case/stl/` (ready to slice), `case/swiper-case.step`, `case/renders/`, and
+`case/render_views.py` (saves the renders with the FreeCAD GUI). Running
+`freecadcmd swiper_case.py` rebuilds everything and reports any board part that touches the case.
+
+Things the case check found:
+
+- The mode-switch placeholder (a 2.54 mm pin header, SW5) is taller than the deck. The case is
+  drawn for the MSK13C02 side switch; its slot position (`sw_y`) must be set from the real
+  footprint once it is drawn.
+- The wheel housing comes within about 0.3 mm of the D-pad's up button. A 24 mm wheel would stand
+  out further but overlaps that button. Moving the encoder 2 to 3 mm towards the antenna on the
+  board would give the wheel more room.
+- KiCad has no 3D models for the USB-C socket, the A/B buttons, the encoder or the battery
+  connector, so the case uses simple stand-in blocks for them. Check those sizes with calipers.
+
 ## Firmware notes
 
 - Buttons use the nRF's internal pull-ups and pull to ground.
@@ -154,7 +200,9 @@ still replaces the placeholder header.
 - Draw the MSK13C02 footprint for the mode switch and replace the placeholder header.
 - The owner to choose: pre-order the MDBT50Q module, or switch to the in-stock E73-2G4M08S1C and re-lay the board.
 - Confirm the PEC11R pinout and mounting lugs against the EC11E footprint, and choose the wheel.
-- Check that the battery fits behind the board, away from the antenna.
+- Check that the battery fits behind the board, away from the antenna. (The case puts it across board y 26 to 46.)
+- Case: print a test, check the fit of the lip, caps and wheel, and adjust the Params sheet.
+- Case: decide whether to move the encoder 2 to 3 mm up so a larger wheel fits clear of the D-pad.
 - The owner to confirm copy A (Freerouting) as the board to take forward, then copy it over `remote-v1.kicad_pcb`.
 - Check the 10 µH DCCH inductor against the MDBT50Q datasheet.
 
