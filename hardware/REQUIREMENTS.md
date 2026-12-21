@@ -253,31 +253,24 @@ Its datasheet must be checked during the redraw for the battery (high-voltage) i
   nitrile O-ring for the tyre, and a 2 mm steel pin, from a marketplace seller. The wheel hub
   is 3D printed.
 
-### First prototype budget (A$50, landed, 21 December 2026)
+### BOM and cost (rev 3, 21 December 2026)
 
-The owner's budget for the first prototype is about A$50 including all shipping. Prices are from the
-sellers' pages on 21 December 2026. USD is converted at a rough A$1 = US$0.65. Shipping figures
-marked "est." must be confirmed at checkout.
+`tools/bom.py` writes `remote-v1/bom.csv` (every part, seller, order quantity, unit price, stock and
+A$ line total) and `remote-v1/lcsc-cart.csv` (upload at lcsc.com, "Upload a BOM") from the schematic
+source. It stops if a schematic part has no price entry. **Rerun it and commit the result with every
+design change** (owner, 21 December 2026). Prices are from the sellers' pages on 21 December 2026, at A$1 = US$0.65.
 
 | Item | Seller | Cost (A$) |
 |---|---|---|
-| 5 bare PCBs, 2-layer, 30 × 78 mm | JLCPCB | about 3 |
-| PCB shipping, Global Standard Direct | JLCPCB | about 3 to 5 (est., from a 2024 Australian example) |
-| Parts for one board: E73 (US$7.75), TMAG5273 (US$3.34), the rest about US$4.50 | LCSC | about 24 |
+| SuperMini nRF52840 | AliExpress, ICBbuy Shop Store | 6.93 listed (the owner has a cheaper deal), free shipping |
+| Dial (2, one spare), switch, buttons, plug, LEDs, resistors at minimum order quantities | LCSC | 12.06 |
 | LCSC shipping | LCSC | about 10 to 15 (est.) |
-| Wheel magnet: AS5600 module that comes with a diametric magnet | eBay AU, auscomtech (ships from Australia) | 6.40, free delivery |
-| O-ring tyre and pin (an M2 screw can be the pin) | Bunnings, or one the owner already has | 0 to about 10 (est.) |
-| **Subtotal** | | **about 47 to 63** |
-| 500 mAh battery, 403048 (4 × 30 × 48 mm), 2-pin JST-PH | eBay AU | 12.55, free delivery |
-| **With the 500 mAh battery** | | **about 60 to 76** |
+| 5 bare PCBs | JLCPCB | about 3, plus about 3 to 5 shipping (est.) |
+| **Total, on the spare 160 mAh cell** | | **about 35 to 42** |
+| 500 mAh 403048 cell, JST-PH (later) | eBay AU | 12.55, free delivery |
+| **Total with the 500 mAh cell** | | **about 48 to 55** |
 
-How it fits A$50:
-
-- Hand-solder the first board. JLCPCB assembly adds a setup fee and a per-part fee for each
-  Extended part (about a dozen here), which alone would pass the budget.
-- Prototype with the owner's spare 160 mAh cell first, and buy the 500 mAh cell after the board works.
-- Use an O-ring and M2 screw the owner already has, or a cheap pack from Bunnings.
-- With those, the order lands at about A$47 to 53, depending on LCSC's shipping.
+The first board is hand-soldered (JLCPCB assembly fees alone would pass A$50).
 
 ## Manufacturing at JLCPCB
 
@@ -300,20 +293,8 @@ Copy A passes with these rules: 0 errors and 0 unconnected. The only notes left 
 USB-C outline crossing the board edge, which is how that connector mounts. The mode switch's
 ground pad joins the pour solid to avoid a one-spoke thermal.
 
-Parts are in `remote-v1/bom-jlcpcb.csv` with LCSC numbers, Basic or Extended, and JLCPCB stock
-on 21 December 2026. Everything is in stock except:
-
-- **U1, MDBT50Q-1MV2 (C5118826): out of stock** at JLCPCB and LCSC. LCSC lists 360 from other
-  suppliers with 3 to 5 days' lead, and JLCPCB offers pre-order with about 8 days' lead,
-  at about US$17 to 21 each. The in-stock alternative is the Ebyte E73-2G4M08S1C
-  (C356849, nRF52840, 258 in stock, about US$7.75), but it has a different footprint and pinout,
-  so the board would need re-placing and re-routing.
-- The original JST battery connector and the Everlight blue LED are out of stock; the CSV uses
-  in-stock equivalents.
-- The encoder (PEC11R, C22402500) has only 42 in stock and is through-hole.
-
-The SP3T mode switch is now chosen: MSK13C02 (C2681567), a side-slide SMD switch. Its footprint
-still replaces the placeholder header.
+Parts are tracked in `remote-v1/bom.csv` (see "BOM and cost"). Every LCSC part is in stock on
+21 December 2026; the SuperMini comes from AliExpress.
 
 ## Case
 

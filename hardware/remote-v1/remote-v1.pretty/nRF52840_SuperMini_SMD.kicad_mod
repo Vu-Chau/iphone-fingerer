@@ -36,4 +36,9 @@
 	(pad "14" smd roundrect (at 7.62 11.43) (size 2.4 1.7) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.2))
 	(pad "12" smd roundrect (at -7.62 13.97) (size 2.4 1.7) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.2))
 	(pad "13" smd roundrect (at 7.62 13.97) (size 2.4 1.7) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.2))
+	(model "${KIPRJMOD}/3d/nRF52840_SuperMini.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
 )

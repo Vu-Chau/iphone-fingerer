@@ -2474,6 +2474,17 @@
 			(uuid "8df06d68-d3d4-4ade-a2d9-15f727f303ba")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d/Switch_Slide_MSK13C02.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "remote-v1:TouchSlider_Chevron_Segment"
 		(layer "F.Cu")
@@ -2924,6 +2935,17 @@
 			(uuid "cdd3725c-4178-4143-ac31-30bacaebba2c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d/Dial_SIQ-02FVS3.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -4693,6 +4715,17 @@
 			(uuid "1af21688-d561-4ef9-a0c7-ff3cd5759d18")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d/nRF52840_SuperMini.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "remote-v1:TouchSlider_Chevron_Segment"
 		(layer "F.Cu")

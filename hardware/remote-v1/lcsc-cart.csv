@@ -1,0 +1,11 @@
+Quantity,Manufacture Part Number,LCSC Part Number,Description
+10,XY-S2B-PH-SM4-TB,C54582899,"LiPo plug, JST-PH 2-pin SMD side entry"
+10,B3U-1000P,C231329,"D-pad and reset button, 3 x 2.5 mm"
+100,KT-0603R,C2286,LED red 0603 (fault)
+100,0603WAF2201T5E,C4190,Resistor 2.2 kOhm 1% 0603
+100,XL-1608UBC-04,C965807,LED blue 0603 (status)
+100,0603WAF1001T5E,C21190,Resistor 1 kOhm 1% 0603
+20,TS-1187A-B-A-B,C318884,"A and B button, 5.1 mm"
+2,SIQ-02FVS3,C41430892,"Thumb dial encoder with push, 15 detents"
+100,0603WAF1004T5E,C22935,Resistor 1 MOhm 1% 0603
+5,MSK13C02,C2681567,"Mode slide switch SP3T, side lever"

@@ -43,6 +43,14 @@ def circ(cx, cy, r, layer, w=0.1):
             f'(fill no) (layer "{layer}") {uid()})\n')
 
 
+MODELS = {'Dial_SIQ-02FVS3', 'Switch_Slide_MSK13C02'}   # STEP stand-ins built by tools/models.py
+
+
+def model(name):
+    return (f'\t(model "${{KIPRJMOD}}/3d/{name}.step"\n\t\t(offset (xyz 0 0 0))\n\t\t(scale (xyz 1 1 1))\n'
+            f'\t\t(rotate (xyz 0 0 0))\n\t)\n') if name in MODELS else ''
+
+
 def write(name, descr, body, ref='U', ref_at=(0, 0), val_at=(0, 0)):
     s = (f'(footprint "{name}"\n\t(version 20241229)\n\t(generator "claude_fpgen")\n\t(layer "F.Cu")\n'
          f'\t(descr "{descr}")\n\t(attr smd)\n'
@@ -50,7 +58,7 @@ def write(name, descr, body, ref='U', ref_at=(0, 0), val_at=(0, 0)):
          f'(effects (font (size 1 1) (thickness 0.15))))\n'
          f'\t(property "Value" "{name}" (at {f(val_at[0])} {f(val_at[1])} 0) (layer "F.Fab") {uid()} '
          f'(effects (font (size 1 1) (thickness 0.15))))\n'
-         + body + '\t(embedded_fonts no)\n)\n')
+         + body + '\t(embedded_fonts no)\n' + model(name) + ')\n')
     open(os.path.join(OUT, name + '.kicad_mod'), 'w', encoding='utf-8', newline='\n').write(s)
     print('wrote', name)
 
