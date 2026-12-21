@@ -38,9 +38,9 @@ DEFAULTS = [
     ('pcb_r', 6.0, 'Board corner radius'),
     ('clr', 0.3, 'Gap from the board edge to the inner wall'),
     ('wall', 1.8, 'Side wall thickness'),
-    ('deck_gap', 4.9, 'Board top to the underside of the top deck (SuperMini 4.5, dial about 4.0)'),
+    ('deck_gap', 4.7, 'Board top to the underside of the top deck (SuperMini model 4.45, dial 4.0)'),
     ('case_r', 4.0, 'Outer corner radius. Small enough that a square 30 mm cell fits in the corners'),
-    ('deck_t', 1.6, 'Top deck thickness'),
+    ('deck_t', 1.4, 'Top deck thickness'),
     ('floor_t', 1.6, 'Floor thickness'),
     ('top_fillet', 2.0, 'Rounding of the top edges'),
     ('bottom_chamfer', 1.0, 'Chamfer on the bottom edge (prints cleaner than a fillet)'),
@@ -59,7 +59,7 @@ DEFAULTS = [
     ('strip_y0', 4.0, 'Top end of the touch-strip shelf (KiCad y)'),
     ('strip_y1', 26.2, 'Bottom end of the touch-strip shelf (KiCad y)'),
     ('strip_skin', 0.8, 'Plastic over the touch pads'),
-    ('strip_slope', 30.0, 'Slope of the shelf side wall, degrees from vertical'),
+    ('strip_slope', 45.0, 'Slope of the shelf side wall, degrees from vertical'),
     ('cap_clr', 0.2, 'Gap around each button cap in its hole'),
     ('cap_proud', 1.2, 'How far the button caps stand above the deck'),
     ('flange', 0.5, 'Retaining flange around each cap, under the deck'),
@@ -263,7 +263,7 @@ def build():
            V(-o - 1, sy0, zs + hz), V(-o - 1, sy0, zs)]
     shelf = Part.Face(Part.makePolygon(pts)).extrude(V(0, sy1 - sy0, 0))
     shell = shell.cut(shelf)
-    step('5. Touch-strip shelf: 0.8 mm of plastic over the pads', shell)
+    step('5. Touch-strip groove: 0.8 mm of plastic over the pads, ramped side', shell)
 
     # posts that clamp the board from above
     posts = [Part.makeBox(1.6, 1.6, P['deck_gap'] + 0.2, kp(x, y, T) - V(0.8, 0.8, 0))
