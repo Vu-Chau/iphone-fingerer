@@ -8,3 +8,5 @@ fp-info-cache
 _autosave-*
 # Fabrication output is generated on demand
 fab/
+render_output/
+__pycache__/
