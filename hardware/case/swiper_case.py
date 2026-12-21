@@ -255,12 +255,13 @@ def build():
     shell = body.cut(cavity)
     step('4. Hollowed out: room for the board, the battery pocket and the dial', shell)
 
-    # touch-strip shelf: lowered to strip_skin above the pads, with a sloped inner side
+    # touch-strip groove: lowered to strip_skin above the pads, outer wall kept, sloped inner side
     zs = T + P['strip_skin']
     hz = zt + 1 - zs
     run = math.tan(math.radians(P['strip_slope'])) * hz
-    pts = [V(-o - 1, sy0, zs), V(P['strip_x1'], sy0, zs), V(P['strip_x1'] + run, sy0, zs + hz),
-           V(-o - 1, sy0, zs + hz), V(-o - 1, sy0, zs)]
+    xw = -P['clr']  # keep the full outer wall, so the groove is a closed channel
+    pts = [V(xw, sy0, zs), V(P['strip_x1'], sy0, zs), V(P['strip_x1'] + run, sy0, zs + hz),
+           V(xw, sy0, zs + hz), V(xw, sy0, zs)]
     shelf = Part.Face(Part.makePolygon(pts)).extrude(V(0, sy1 - sy0, 0))
     shell = shell.cut(shelf)
     step('5. Touch-strip groove: 0.8 mm of plastic over the pads, ramped side', shell)
