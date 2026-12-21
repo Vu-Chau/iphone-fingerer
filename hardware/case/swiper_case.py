@@ -48,11 +48,12 @@ DEFAULTS = [
     ('lip_t', 0.8, 'Thickness of the joining lip'),
     ('fit', 0.2, 'Clearance between lip and rebate (FDM: 0.2 per side)'),
     ('snap', 0.3, 'Height of the snap bumps on the lip (0 for none)'),
-    ('dial_x', 26.0, 'Thumb dial centre x (KiCad board mm)'),
+    ('dial_x', 26.5, 'Thumb dial centre x (KiCad board mm)'),
     ('dial_y', 13.0, 'Thumb dial centre y (KiCad board mm)'),
     ('dial_d', 14.38, 'Thumb dial knob diameter (LCSC model)'),
     ('dial_h', 4.0, 'Top of the dial knob above the board (LCSC model: knob 1.7 to 4.0)'),
     ('dial_knob_t', 2.3, 'Knob rim thickness (LCSC model)'),
+    ('dial_base_h', 1.7, 'Height of the dial base above the board (it reaches 0.35 mm past the edge)'),
     ('dial_gap', 0.4, 'Air gap around the dial knob'),
     ('dial_tyre', 1.5, 'Rubber tyre on the dial rim, radial thickness (1.5 mm O-ring or TPU band; 0 for none)'),
     ('thumb_recess', 1.5, 'Depth of the thumb recess around the dial window'),
@@ -255,6 +256,9 @@ def build():
     # dial knob: this also opens the window in the right-hand wall
     dial_cut = cyl(rd, zd0, zd1, dc)
     cavity.append(dial_cut)
+    # the dial's 1.7 mm base reaches past the board edge: a pocket in the wall for it
+    dial_base = Part.makeBox(P['clr'] + 0.7, 15.0, P['dial_base_h'] + 0.3, V(W - 0.1, dc.y - 7.5, T - 0.01))
+    cavity.append(dial_base)
     cavity = fuse_all(cavity)
     # the deck stays solid down to the board over the touch strip
     sy0, sy1 = L - P['strip_y1'], L - P['strip_y0']
@@ -347,7 +351,7 @@ def build():
         for yy in (L * 0.25, L * 0.7):
             for x in (x_out - P['snap'] + r, W - x_out + P['snap'] - r):
                 bumps.append(Part.makeCylinder(r, 6, V(x, yy - 3, T + P['lip_h'] / 2), V(0, 1, 0)))
-    cut_back = [usb, sw_slot, dial_cut]  # keep the USB, switch and dial openings clear of the lip
+    cut_back = [usb, sw_slot, dial_cut, dial_base]  # keep the USB, switch and dial openings clear of the lip
     # no lip beside the touch strip: there the top shell is solid down to the board
     strip_zone = Part.makeBox(P['strip_x1'] + o + 2, gy1 - gy0 + 2, P['lip_h'] + 2, V(-o - 1, gy0 - 1, T - 0.5))
     cut_back.append(strip_zone)
