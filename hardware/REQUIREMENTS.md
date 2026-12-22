@@ -45,18 +45,25 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 Board 35 × 70 mm. The owner chose the SuperMini on the back, end to end with the cell, as long as there is room.
 Board y runs from the top edge (0) to the USB edge (70); x from the left edge (0).
 
-- **Back:** cell up to 30 × 30 × 5 mm (about 450 mAh; the owner's 160 mAh 402030 also fits) at x 2.5 to 32.5,
-  y 2 to 33, with 1 mm left for wires and swelling. The SuperMini (18 × 33 mm, estimate) at x 8.5 to 26.5,
-  y 37 to 70, components and USB-C facing away from the board, USB-C at the bottom edge. Its antenna end
-  (y 37 to 47) is 4 mm from the cell (rev 3 had about 0). Mounted on two 1 × 12 header strips at x 9.88 and
-  25.12, pin 1 row at y 66.19 (3.81 mm from the USB edge, from the nice!nano drawing; measure first). The
-  header positions are kept as two parameters so they can be moved once the owner has measured a real module.
+- **Back:** cell at most 30 mm long (y) × 25 mm wide (x) × 5 mm thick, for example a 502530 (about
+  350 to 400 mAh). The owner's 160 mAh 402030 also fits. Revised from 30 × 30 after the owner asked for wire room
+  (22 Dec). The cell sits at x 5 to 30, y 2 to 32, with its lead end (protection board) facing the module.
+  The two wires (about 1 mm thick each) leave the lead end, bend 90° in the 5 mm gap (y 32 to 37), and run
+  into a 4 mm channel along the left edge (x 1 to 5) to two battery pads, 2.5 × 3 mm each, at x 1.5 to 4.5,
+  y 34 to 41. That keeps the wires and joints at least 6 mm from the antenna zone and clear of the module's
+  header joints (nearest at x 9.88). The case needs this channel open too, about 4 × 10 mm and 1.5 mm deep.
+  The SuperMini (18 × 33 mm, estimate) sits at x 8.5 to 26.5, y 37 to 70, with its components and USB-C
+  facing away from the board and the USB-C at the bottom edge. Its antenna end (y 37 to 47) is 5 mm from the
+  cell. It is mounted on two 1 × 12 header strips at x 9.88 and 25.12, with the pin 1 row at y 66.19 (3.81 mm
+  from the USB edge, from the nice!nano drawing; measure first). The header positions are kept as two
+  parameters so they can be moved once the owner has measured a real module.
 - **Front:** touch strip 30 × 8 mm down the left (x 1 to 9, y 3 to 33); wheel at the top right, centre about
   (31.5, 10), poking about 3.5 mm out of the right edge; 5-way D-pad of 5 mm buttons centred about (20, 28);
   A, B and reset between the header rows at y about 52 and 60, buttons turned so their legs point up and down,
   more than 1 mm from the header joints; power switch on the left edge and mode switch on the right edge
   (y 44 to 57); two LEDs and 12 labelled test pads at the USB end; three fiducials. No copper or parts over
   the antenna zone (x 11.5 to 23.5, y 37 to 47) on either side.
-- **Thickness:** about 1.6 (board) + 5.7 (cell, swell and tape) + 4 (wheel) ≈ 11.3 mm, close to rev 3.
+- **Thickness:** about 1.6 (board) + 5 (cell) + 0.5 (swelling, about 10 %) + 0.3 (tape) + 4 (wheel) ≈ 11.4 mm,
+  close to rev 3. The wires lie flat in the side channel, never over or under the cell.
 - **Strap:** the case carries the strap loop, not the board.
 - **Case:** a new case is needed; USB-C and the SuperMini's charge LED now face the back.
