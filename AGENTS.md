@@ -12,4 +12,4 @@ This repository is public, and so is its whole history. Never put personal detai
 
 Commit with the owner's GitHub noreply address, which is already set in this clone.
 
-A privacy check runs before every push and blocks it when it finds something. Fix the commits it names. Never skip it with `--no-verify`, and never accept a finding without the owner's agreement. The check cannot read pictures, so look at every new image before pushing it.
+A privacy check runs before every push and blocks it when it finds something. Fix the commits it names. Never skip it with `--no-verify`, and never accept a finding without the owner's agreement. The check cannot read pictures, so it blocks new ones. Look at every one, make sure it shows only the project, then accept that picture batch with the command it prints.
