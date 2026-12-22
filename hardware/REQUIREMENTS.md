@@ -20,7 +20,7 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 | U1 | Keep the cost down. | Owner, 21 Dec |
 | U2 | Rechargeable battery, charged over USB-C. | Owner, 21 Dec |
 | U3 | Low power: ideally about a year per charge. A bigger battery is acceptable. | Owner, 21 Dec |
-| U4 | A smooth scroll wheel with no clicks, like a small mouse wheel. | Owner, 21 Dec |
+| U4 | A scroll wheel like a small mouse wheel. Light clicks are fine (owner, 22 Dec): the SIQ-02FVS3 dial has 15 detents a turn. | Owner, 21 and 22 Dec |
 | U5 | Small and light enough to hold comfortably while lying in bed. | Owner, 21 Dec |
 | U6 | Both a touch strip and the wheel. | Owner, 21 Dec |
 | U7 | A 3-position switch: strip only, both, wheel only. | Owner, 21 Dec |
@@ -132,6 +132,12 @@ and the controls sit above it. The E73, USB-C, charger, power path, regulator pa
   LED's and the slide switch's library pin numbers are mapped to ours (the LED numbers its anode 1; the
   switch numbers from the other end). If JLCPCB asks for edge rails because the dial and levers overhang,
   accept them.
+- **Reflow heat check (22 December 2026):** the dial's datasheet (LCSC C41430892) marks the "3" suffix as the
+  reflow-soldering version, rated for a 250 °C peak for 3 s at most, 40 s at most above 230 °C and preheat
+  at 150 to 180 °C for up to 120 s; hand soldering is 250 °C for 3 s. A normal lead-free profile peaks at
+  about 235 to 250 °C, so it fits with little margin. The K3-1346S sheet gives no heat rating; its base is
+  LCP, a reflow-grade plastic, and the part is in JLCPCB's SMT library. The order carries a remark asking for
+  a gentle peak.
   Order with Economic PCBA, top side, tooling holes added by JLCPCB, and placement confirmation on.
   Pinout from nicekeyboards.com (nice!nano v2). The 18 × 33 mm outline and the pin rows' offset from the
   USB end follow the Pro Micro form factor: **measure the real board before ordering the PCB.**

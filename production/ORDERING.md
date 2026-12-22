@@ -54,6 +54,9 @@ Then upload `pcb/jlc-bom.csv` as the BOM and `pcb/jlc-cpl.csv` as the CPL ("Pick
   2026):** the resistors, both LEDs, Q1, the eight buttons, the thumb dial ENC1 and both slide switches SW5
   and SW11. All are Economic-assembly parts. The B3U-1000P button (C231329), the blue LED (C965807), the dial
   (C41430892) and the slide switch (C223853) are Extended parts, which usually carry a small loading fee each.
+- In the order's remark box, paste: "ENC1 (SIQ-02FVS3) and SW5/SW11 (K3-1346S) are plastic parts. Please keep
+  the reflow peak at or below 245 °C, and no more than 40 s above 230 °C." The dial is a reflow-rated version,
+  but its limit (250 °C for 3 s) is close to a normal lead-free peak.
 - The dial and the switch levers hang over the board edge. If JLCPCB's review asks for edge rails, accept
   them (a small fee; snap the rails off afterwards).
 - **You solder by hand:** only the SuperMini (through-hole header pins) and the battery wires onto the J4
