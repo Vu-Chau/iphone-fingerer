@@ -39,6 +39,7 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 | U20 | Rev 4: a bigger touch strip (target about 30 × 8 mm, up from about 22 × 5). | Owner, 22 Dec |
 | U21 | Rev 4: board at most 35 × 70 mm. | Owner, 22 Dec |
 | U22 | Rev 4 is drawn in EasyEDA Pro (installed on E:), driven only through its official built-in CLI, so the owner can watch live. Rev 3 in KiCad stays as the fallback. New software goes on E:. | Owner, 22 Dec |
+| U23 | The repo is public under PolyForm Noncommercial 1.0.0: free for hobby, study and teaching, and commercial use needs the owner's permission. Files from other people are listed in `NOTICE.md`. | Owner, 22 Dec |
 
 ### Rev 4 layout (owner, 22 December 2026)
 
