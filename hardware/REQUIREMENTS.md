@@ -89,6 +89,11 @@ The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMi
   paste) so they sit at least 1.5 mm from the hand-soldered header joints; all silk text at least 1.0 mm high;
   S1 to S4 covered by mask with no paste; ground pour kept out of x 10.6 to 24.4, y 32.2 to 47.8 on both layers
   for the antenna; touch-strip wires routed outside the D-pad circle; GND stitching vias added.
+- **Before ordering:** rev 4 waits on the owner measuring a real SuperMini (header pitch and row spacing, pin 1
+  position, antenna end, board size and USB-C overhang) and checking them against H1/H2 and the back silk.
+  Do not order until that check passes.
+- **Stock (22 Dec):** every assembled part is in stock at JLCPCB; R31 470 Ω C17710 is a Basic part
+  (1.87M at JLCPCB, 829k at LCSC).
 - **JLCPCB order notes:** add edge rails on the two short edges (y 0 and y 70), because the wheel (ENC1) and
   both slide switch levers (SW5, SW11) overhang the long edges on purpose; say so in the order remark. In the
   assembly preview, check D2's (blue LED) polarity mark, because D1 and D2 use footprints whose pad 1 differ.
