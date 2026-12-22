@@ -104,6 +104,12 @@ The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMi
   H2, clear of the D-pad. The D-pad and wheel lines run up the back left of H1 and across the gap between the
   D-pad and the antenna zone on top. The autorouter did the rest. Every connection is made and EasyEDA's check
   reports no errors.
+- **Layout review (owner, 22 Dec):** trace corners are 45 degrees, not 90. 44 of the 47 right-angle corners are gone; the
+  other 3, and one sharp corner, sit on a pad or via where the copper covers them. The battery path from the cell pad
+  through Q1 to the power switch is 0.5 mm wide, like VCC and VBAT (it was 0.25 mm); the thin branch to test pad CEL
+  stays 0.25 mm. The back labels would have printed mirrored and now read correctly from the back, where the cell pads
+  also have + and -. The module label moved off the header holes, and MODE and OFF moved clear of the switch outlines.
+  No part moved. Schematic check, PCB check and net comparison: 0 found.
 - **JLCPCB order notes:** add edge rails on the two short edges (y 0 and y 70), because the wheel (ENC1) and
   both slide switch levers (SW5, SW11) overhang the long edges on purpose; say so in the order remark. In the
   assembly preview, check D2's (blue LED) polarity mark, because D1 and D2 use footprints whose pad 1 differ.
