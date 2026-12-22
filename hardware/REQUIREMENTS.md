@@ -58,7 +58,8 @@ Board y runs from the top edge (0) to the USB edge (70); x from the left edge (0
   from the USB edge, from the nice!nano drawing; measure first). The header positions are kept as two
   parameters so they can be moved once the owner has measured a real module.
 - **Front:** touch strip 30 × 8 mm down the left (x 1 to 9, y 3 to 33); wheel at the top right, centre about
-  (31.5, 10), poking about 3.5 mm out of the right edge; 5-way D-pad of 5 mm buttons centred about (20, 28);
+  (31.5, 10), poking about 3.5 mm out of the right edge; 5-way D-pad of 5 mm buttons centred at (22.5, 26), moved 2.5 mm right on 22 Dec (owner) so the LEFT button
+  body sits about 4 mm from the touch strip (was about 1.4 mm);
   A, B and reset between the header rows at y about 52 and 60, buttons turned so their legs point up and down,
   more than 1 mm from the header joints; power switch on the left edge and mode switch on the right edge
   (y 44 to 57); two LEDs and 12 labelled test pads at the USB end; three fiducials. No copper or parts over
@@ -94,6 +95,14 @@ The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMi
   Do not order until that check passes.
 - **Stock (22 Dec):** every assembled part is in stock at JLCPCB; R31 470 Ω C17710 is a Basic part
   (1.87M at JLCPCB, 829k at LCSC).
+- **D-pad move and routing (owner, 22 Dec):** the whole D-pad, its ring and arrows moved 2.5 mm right. The owner set the
+  design rules to EasyEDA's "JLCPCB Capability (Two Layers Board)" set; the board is checked against it and the
+  rules are left as the owner set them. The autorouter could not route the touch wires cleanly under those rules, so the
+  touch wires and the D-pad and wheel lines are drawn by hand (0.2 mm, locked): touch wires leave the strip on the
+  back, pass the four 1 MΩ resistors, run along the top under the cell and down the right edge (x 32.8 to 34.4) to
+  H2, clear of the D-pad. The D-pad and wheel lines run up the back left of H1 and across the gap between the
+  D-pad and the antenna zone on top. The autorouter did the rest. Every connection is made and EasyEDA's check
+  reports no errors.
 - **JLCPCB order notes:** add edge rails on the two short edges (y 0 and y 70), because the wheel (ENC1) and
   both slide switch levers (SW5, SW11) overhang the long edges on purpose; say so in the order remark. In the
   assembly preview, check D2's (blue LED) polarity mark, because D1 and D2 use footprints whose pad 1 differ.
