@@ -25,3 +25,10 @@ Use these if the CLI hits a problem.
 As of 22 December 2026, the owner has enabled the Run API Gateway extension in EasyEDA. The skill and its bridge
 server are not set up. Use official EasyEDA tools only, with no community add-ons (owner, 22 Dec). Install any new
 software on E:.
+
+## Design check from the command line
+
+`eda.pcb_Drc.checkDetailed({includeGroups: true})` runs the full design check in the background and returns
+every violation (rule name, type, objects, position), the same list as the DRC panel. `eda.pcb_Drc.check(...)`
+returns only a short error tree. The JLCPCB DFM check (`eda.pcb_Dfm`) is not available in this offline setup.
+The owner does not want any tool that takes over the screen, mouse or keyboard, so read results this way.
