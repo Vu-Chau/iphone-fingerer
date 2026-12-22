@@ -26,6 +26,19 @@ As of 22 December 2026, the owner has enabled the Run API Gateway extension in E
 server are not set up. Use official EasyEDA tools only, with no community add-ons (owner, 22 Dec). Install any new
 software on E:.
 
+## All checks in one command
+
+`python hardware/tools/easyeda_check.py` runs the schematic check (warnings included), the detailed PCB check and a
+net-for-net comparison of the two, and prints one result. Run it after every change to the schematic or the board.
+It exits 0 when nothing is found, 1 when something needs fixing and 2 when a check could not run. Put a command after
+`--` to run it only on a pass, for example the export. Set `EASYEDA_PRO` to the program's path, or pass `--exe`.
+The two sections below explain the calls behind it.
+
+These checks cannot judge layout quality. After routing, also look for right-angle or sharp corners, detours, loose
+trace ends, thin supply traces, and labels that are mirrored, covered or on a pad. Read bottom labels in the
+exported Gerber, flipped: the editor draws the back as seen through the board, so correct text looks mirrored there.
+In this version, bottom text needs its mirror flag off to print correctly.
+
 ## Design check from the command line
 
 `eda.pcb_Drc.checkDetailed({includeGroups: true})` runs the full design check in the background and returns
