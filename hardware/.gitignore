@@ -11,3 +11,5 @@ fab/
 render_output/
 __pycache__/
 *.kicad-save-*
+# EasyEDA part data, downloaded by tools/jlc.py
+remote-v1/tools/easyeda/

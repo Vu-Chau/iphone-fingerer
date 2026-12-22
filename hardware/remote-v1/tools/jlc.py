@@ -6,7 +6,7 @@ pads onto ours (rotation in 90 degree steps plus an offset, pad numbers checked 
 writes the rotation and centre JLCPCB needs. Coordinates are in the Gerber frame (x, -y of the board file).
 Hand-soldered and left out: U1 SuperMini (through-hole), J2 plug on the back, J4 battery pads, TS1-4 copper.
 Holes count in the fit too, so a part with near-symmetric pads (the slide switches) cannot come out 180 degrees off."""
-import os, json, math, csv, pcbnew
+import os, json, math, csv, urllib.request, pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', '..', 'production', 'pcb')
 LCSC = {'R12': 'C22935', 'R13': 'C22935', 'R20': 'C22935', 'R21': 'C22935', 'R22': 'C22935', 'R23': 'C22935',
@@ -25,12 +25,26 @@ COMMENT = {'C22935': '1M', 'C4190': '2.2k', 'C21190': '1k', 'C2286': 'LED red', 
 MIL = 0.254
 cache = {}
 
+def part(c):
+    """EasyEDA's library data for an LCSC part. Downloaded once into easyeda/, which git ignores because the data isn't ours."""
+    path = os.path.join(HERE, 'easyeda', c + '.json')
+    if not os.path.exists(path):
+        url = f'https://easyeda.com/api/products/{c}/components?version=6.4.19.5'
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'iphone-swiper-remote/1.0'}), timeout=30) as r:
+            data = r.read()
+        if not json.loads(data).get('success'):
+            raise RuntimeError(f'EasyEDA has no data for {c}')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(data)
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
 def easyeda(c):
     if c not in cache and c in ('C22935', 'C4190', 'C21190'):   # plain 0603 resistors: two pads 1.6 mm apart
         cache[c] = [('1', -0.8, 0.0), ('2', 0.8, 0.0)]
     if c not in cache:
-        # saved copies of https://easyeda.com/api/products/<C>/components?version=6.4.19.5 (fetched 22 December 2026)
-        r = json.load(open(os.path.join(HERE, 'easyeda', c + '.json'), encoding='utf-8'))['result']['packageDetail']['dataStr']
+        r = part(c)['result']['packageDetail']['dataStr']
         ox, oy = float(r['head']['x']), float(r['head']['y'])
         pads = []
         for s in r['shape']:
