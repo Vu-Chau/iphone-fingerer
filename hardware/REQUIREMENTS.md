@@ -1,10 +1,10 @@
 # Swiper remote: hardware requirements
 
 This is the living requirements document for the swiper remote PCB. It is updated and
-committed every time a decision changes (owner, 21 December 2026). Commits stay local on
-The owner's PC and are not pushed.
+committed every time a decision changes (owner, 21 December 2026). The repo is public: significant changes
+are pushed once the privacy check passes (owner, 22 December 2026).
 
-Last updated: 21 December 2026.
+Last updated: 22 December 2026.
 
 ## What it is for
 
