@@ -32,3 +32,5 @@ software on E:.
 every violation (rule name, type, objects, position), the same list as the DRC panel. `eda.pcb_Drc.check(...)`
 returns only a short error tree. The JLCPCB DFM check (`eda.pcb_Dfm`) is not available in this offline setup.
 The owner does not want any tool that takes over the screen, mouse or keyboard, so read results this way.
+Run `checkDetailed` against the active rule set after every board change and before calling a board ready,
+and report its total. If a report covers errors only (`check()`), say so.
