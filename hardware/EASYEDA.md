@@ -34,3 +34,15 @@ returns only a short error tree. The JLCPCB DFM check (`eda.pcb_Dfm`) is not ava
 The owner does not want any tool that takes over the screen, mouse or keyboard, so read results this way.
 Run `checkDetailed` against the active rule set after every board change and before calling a board ready,
 and report its total. If a report covers errors only (`check()`), say so.
+
+## Schematic check from the command line
+
+`eda.sch_Drc.check(true, false, true)` returns every schematic violation, warnings included, with its rule and
+parts. Run it after every schematic change, as well as the PCB check above. The PCB check does not cover it.
+On 22 December 2026 it listed 100 warnings: 98 `OBJECTOUTSIDESHEET` (parts and wires drawn off the A4 sheet),
+1 `CHECKFLOATPIN` (19 unused pins) and 1 `SHOWDANDLING` (the battery net `VCELL` had one pin). All were fixed
+in the schematic and no rule was changed: everything moved onto the sheet, the unused pins got no-connect
+marks, and the battery was added as `BT1`. `BT1` stands for the cell's wires on the BAT pads. It is left out of
+the BOM and the board. The 93 part pins kept their nets and match the board.
+`BT1` borrows a 2-pin connector symbol (C124375), so it shows that part number. Do not order it. Renaming it
+raises an `ATTRMATCHCODE` warning, and the API would not clear the part number.
