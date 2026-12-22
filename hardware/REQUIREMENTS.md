@@ -68,8 +68,22 @@ Board y runs from the top edge (0) to the USB edge (70); x from the left edge (0
 - **As drawn (22 Dec):** Q1 sits at (6.6, 42.3), turned 90°, clear of the battery pads and H1. The battery pads are
   plated through-holes (2.5 × 3 mm, 1.0 mm hole), so a wire can pass through for strain relief and be soldered
   from either side. The D-pad pitch is 7 mm left to right and 6.5 mm up and down; left and right are turned 90° so
-  their pads clear the centre key. Test pads: GND, VCC, VBAT, VCELL, NRESET and MODE at the bottom left
-  (TP1 to TP6), and ENC_A, ENC_B, TOUCH_DRV, TOUCH1, LED_STATUS and LED_FAULT at the bottom right (TP7 to TP12).
-  The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMini); the rest can be assembled.
+  their pads clear the centre key. Test pads (1.3 mm, named on the silk), in two rows of three in each bottom corner:
+  GND, VCC, VBAT / VCELL, NRESET, MODE at the left (TP1 to TP6), and ENC_A, ENC_B, TOUCH_DRV / TOUCH1,
+  LED_STATUS, LED_FAULT at the right (TP7 to TP12). Each touch segment has a 0.8 mm pad (S1 to S4) inside its
+  fill so the router has a fixed connection point.
+The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMini); the rest can be assembled.
+- **Review fixes (22 Dec):** BTN_LEFT moved from P0.10 (NFC2) to the unused P0.08 (H1 pin 2), which also let the
+  board route. BTN_A stays on P0.09 (NFC1), so the firmware must set the NFC pins as GPIO
+  (`CONFIG_NFCT_PINS_AS_GPIOS`). R31 changed from 1 kΩ to 470 Ω (C17710) so the blue LED is not too dim.
+  H1 and H2 are kept out of the BOM and CPL.
+- **Firmware notes:** VCC on the nice!nano is switched by P0.13; keep it on, because the wheel pull-ups and the
+  mode switch use it. Only TOUCH1 (P0.02) and TOUCH_DRV (P0.29) are analog pins, so touch sensing uses RC timing
+  on digital pins, as in rev 3.
+- **Charging:** the module's charger feeds B+ through the power switch, so the cell charges only with the switch
+  ON. Same as rev 3; say so in the case and user notes.
+- **Silkscreen:** designators hidden; D-pad ring and arrows; SWIPE, SCROLL; WHL/ALL/PAD and MODE; ON/OFF and PWR;
+  battery + and − on both sides; test pad names; cell, module and wire outlines on the back. The chevrons point
+  up as in rev 3.
 - **Strap:** the case carries the strap loop, not the board.
 - **Case:** a new case is needed; USB-C and the SuperMini's charge LED now face the back.
