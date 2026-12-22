@@ -65,5 +65,11 @@ Board y runs from the top edge (0) to the USB edge (70); x from the left edge (0
   the antenna zone (x 11.5 to 23.5, y 37 to 47) on either side.
 - **Thickness:** about 1.6 (board) + 5 (cell) + 0.5 (swelling, about 10 %) + 0.3 (tape) + 4 (wheel) ≈ 11.4 mm,
   close to rev 3. The wires lie flat in the side channel, never over or under the cell.
+- **As drawn (22 Dec):** Q1 sits at (6.6, 42.3), turned 90°, clear of the battery pads and H1. The battery pads are
+  plated through-holes (2.5 × 3 mm, 1.0 mm hole), so a wire can pass through for strain relief and be soldered
+  from either side. The D-pad pitch is 7 mm left to right and 6.5 mm up and down; left and right are turned 90° so
+  their pads clear the centre key. Test pads: GND, VCC, VBAT, VCELL, NRESET and MODE at the bottom left
+  (TP1 to TP6), and ENC_A, ENC_B, TOUCH_DRV, TOUCH1, LED_STATUS and LED_FAULT at the bottom right (TP7 to TP12).
+  The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMini); the rest can be assembled.
 - **Strap:** the case carries the strap loop, not the board.
 - **Case:** a new case is needed; USB-C and the SuperMini's charge LED now face the back.

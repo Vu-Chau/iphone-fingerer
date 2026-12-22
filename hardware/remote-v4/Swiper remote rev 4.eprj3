@@ -1,0 +1,96 @@
+{
+  "name": "Swiper remote rev 4",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-22 13:49:43",
+  "updated_at": "2026-12-22 13:49:43",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "BLE iPhone swiper remote, rev 4 (35 x 70 mm, SuperMini and cell on the back)",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "24a17d6b0ff7393a",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "4d5ca1162e6f4209": {
+        "uuid": "4d5ca1162e6f4209",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "bbd6f7ec7cd83bbc": {
+        "uuid": "bbd6f7ec7cd83bbc",
+        "name": "Schematic1",
+        "board": "4d5ca1162e6f4209",
+        "source": "",
+        "version": "1797907968307",
+        "updateTime": 1797907968307
+      }
+    },
+    "sheets": {
+      "afa179190c2c25e6": {
+        "uuid": "afa179190c2c25e6",
+        "title": "P1",
+        "schematic_uuid": "bbd6f7ec7cd83bbc",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797907968307",
+        "updateTime": 1797907968307
+      }
+    },
+    "pcbs": {
+      "f1837009d0bda608": {
+        "uuid": "f1837009d0bda608",
+        "title": "PCB1",
+        "board": "4d5ca1162e6f4209",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797908489616",
+        "updateTime": 1797908489616
+      }
+    },
+    "panels": {
+      "987e44af6b5163e0": {
+        "uuid": "987e44af6b5163e0",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "24a17d6b0ff7393a",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}
