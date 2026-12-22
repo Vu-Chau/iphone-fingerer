@@ -92,7 +92,7 @@ The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMi
   S1 to S4 covered by mask with no paste; ground pour kept out of x 10.6 to 24.4, y 32.2 to 47.8 on both layers
   for the antenna; touch-strip wires routed outside the D-pad circle; GND stitching vias added.
 - **Before ordering:** rev 4 waits on the owner measuring a real SuperMini (header pitch and row spacing, pin 1
-  position, antenna end, board size and USB-C overhang) and checking them against H1/H2 and the back silk.
+  position, antenna end, board size and USB-C overhang, plus the charge current and an open boost jumper) and checking them against H1/H2 and the back silk.
   Do not order until that check passes.
 - **Stock (22 Dec):** every assembled part is in stock at JLCPCB; R31 470 Ω C17710 is a Basic part
   (1.87M at JLCPCB, 829k at LCSC).
@@ -110,6 +110,18 @@ The headers H1 and H2 are hand-soldered (use the ones that come with the SuperMi
   stays 0.25 mm. The back labels would have printed mirrored and now read correctly from the back, where the cell pads
   also have + and -. The module label moved off the header holes, and MODE and OFF moved clear of the switch outlines.
   No part moved. Schematic check, PCB check and net comparison: 0 found.
+- **Heat, worked out by hand (22 Dec):** a heat simulation is not needed, as long as the module charges at about 100 mA.
+  The warmest moment is charging a flat cell. The charger is a linear type, so it gives off (5.5 V USB − 3.0 V cell) ×
+  100 mA = 0.25 W. The rest of the board adds about 0.07 W (10 mA at 5.5 V, plus the cell's own loss), so 0.32 W in
+  all. Spread over the smallest likely case (35 × 70 × 11.4 mm, 73 cm²) at 10 W per m² per °C, the outside rises about
+  4 °C in the open and 9 °C with half of it covered. A normal charge is about 2 °C, and use on battery about 1 °C.
+  In a 30 °C room that is 39 °C at worst, against 45 °C for a typical cell while charging and 48 °C for plastic held
+  over a minute. With 1.5 times margin the rise is 13 °C of the 15 °C available.
+  **Not confirmed yet:** 100 mA is the usual figure for these modules (10 kΩ setting resistor), and nobody has measured
+  ours. With the boost jumper bridged, the resistors in the published schematic suggest about 500 to 600 mA, which would
+  be far too hot in the hand and too fast for a small cell. So when the module arrives, check that the jumper is open
+  and measure the charge current. Up to 110 mA is fine. Above that, redo this sum before closing the case. At first
+  power-up, measure the case temperature after 20 minutes of charging.
 - **JLCPCB order notes:** add edge rails on the two short edges (y 0 and y 70), because the wheel (ENC1) and
   both slide switch levers (SW5, SW11) overhang the long edges on purpose; say so in the order remark. In the
   assembly preview, check D2's (blue LED) polarity mark, because D1 and D2 use footprints whose pad 1 differ.
