@@ -39,3 +39,24 @@ Windows prototype in `iPhoneButtonRemote/` proved.
 | U20 | Rev 4: a bigger touch strip (target about 30 × 8 mm, up from about 22 × 5). | Owner, 22 Dec |
 | U21 | Rev 4: board at most 35 × 70 mm. | Owner, 22 Dec |
 | U22 | Rev 4 is drawn in EasyEDA Pro (installed on E:), driven only through its official built-in CLI, so the owner can watch live. Rev 3 in KiCad stays as the fallback. New software goes on E:. | Owner, 22 Dec |
+
+### Rev 4 layout (owner, 22 December 2026)
+
+Board 35 × 70 mm. The owner chose the SuperMini on the back, end to end with the cell, as long as there is room.
+Board y runs from the top edge (0) to the USB edge (70); x from the left edge (0).
+
+- **Back:** cell up to 30 × 30 × 5 mm (about 450 mAh; the owner's 160 mAh 402030 also fits) at x 2.5 to 32.5,
+  y 2 to 33, with 1 mm left for wires and swelling. The SuperMini (18 × 33 mm, estimate) at x 8.5 to 26.5,
+  y 37 to 70, components and USB-C facing away from the board, USB-C at the bottom edge. Its antenna end
+  (y 37 to 47) is 4 mm from the cell (rev 3 had about 0). Mounted on two 1 × 12 header strips at x 9.88 and
+  25.12, pin 1 row at y 66.19 (3.81 mm from the USB edge, from the nice!nano drawing; measure first). The
+  header positions are kept as two parameters so they can be moved once the owner has measured a real module.
+- **Front:** touch strip 30 × 8 mm down the left (x 1 to 9, y 3 to 33); wheel at the top right, centre about
+  (31.5, 10), poking about 3.5 mm out of the right edge; 5-way D-pad of 5 mm buttons centred about (20, 28);
+  A, B and reset between the header rows at y about 52 and 60, buttons turned so their legs point up and down,
+  more than 1 mm from the header joints; power switch on the left edge and mode switch on the right edge
+  (y 44 to 57); two LEDs and 12 labelled test pads at the USB end; three fiducials. No copper or parts over
+  the antenna zone (x 11.5 to 23.5, y 37 to 47) on either side.
+- **Thickness:** about 1.6 (board) + 5.7 (cell, swell and tape) + 4 (wheel) ≈ 11.3 mm, close to rev 3.
+- **Strap:** the case carries the strap loop, not the board.
+- **Case:** a new case is needed; USB-C and the SuperMini's charge LED now face the back.
